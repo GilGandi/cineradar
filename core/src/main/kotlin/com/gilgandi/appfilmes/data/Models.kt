@@ -19,7 +19,8 @@ data class Offer(
 }
 
 val STREAMING_TYPES = setOf("FLATRATE", "FREE", "ADS")
-val ALL_TYPES = STREAMING_TYPES + setOf("RENT", "BUY")
+val PAID_TYPES = setOf("RENT", "BUY")
+val ALL_TYPES = STREAMING_TYPES + PAID_TYPES
 
 enum class Kind { MOVIE, SHOW, SEASON }
 
@@ -89,14 +90,8 @@ data class Title(
     /** Primeira vez que apareceu num streaming no Brasil. */
     val firstOnStreaming: String? get() = streaming.mapNotNull { it.dateCreated?.take(10) }.minOrNull()
 
-    /** Ainda sem streaming: "aluguel" ou "compra". Nulo se já está em algum streaming. */
-    val paidOnly: String?
-        get() = when {
-            streaming.isNotEmpty() -> null
-            offers.any { it.monetization == "RENT" } -> "aluguel"
-            offers.any { it.monetization == "BUY" } -> "compra"
-            else -> null
-        }
+    /** Só dá para alugar ou comprar: ainda não está em nenhum streaming. */
+    val paidOnly: Boolean get() = streaming.isEmpty() && offers.any { it.isKnownType }
 
     /** Dia da última novidade: episódio novo ou, sem ele, a chegada. */
     val newsAt: String? get() = episodeAt ?: addedAt

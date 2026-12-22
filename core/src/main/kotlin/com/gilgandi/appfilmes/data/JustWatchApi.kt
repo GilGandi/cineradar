@@ -50,8 +50,8 @@ class JustWatchApi(
 
     data class NewPage(val titles: List<Title>, val endCursor: String?, val hasNext: Boolean)
 
-    /** Títulos que entraram em streaming, aluguel ou compra no Brasil no dia [date] (yyyy-MM-dd). */
-    suspend fun newTitles(date: String, after: String?): NewPage = withFallback { rich ->
+    /** Títulos que entraram no Brasil no dia [date] (yyyy-MM-dd) com ofertas dos tipos [types]. */
+    suspend fun newTitles(date: String, types: Set<String>, after: String?): NewPage = withFallback { rich ->
         val vars = buildJsonObject {
             put("country", COUNTRY)
             put("language", LANGUAGE)
@@ -62,7 +62,7 @@ class JustWatchApi(
             put("platform", "WEB")
             if (after != null) put("after", after)
             put("filter", buildJsonObject {
-                put("monetizationTypes", JsonArray(ALL_TYPES.map { JsonPrimitive(it) }))
+                put("monetizationTypes", JsonArray(types.map { JsonPrimitive(it) }))
             })
         }
         val data = post("GetNewTitles", newTitlesQuery(rich), vars)

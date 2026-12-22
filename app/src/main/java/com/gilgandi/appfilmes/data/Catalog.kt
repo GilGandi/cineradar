@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Lançamentos: a lista fica no ramo "dados" do repositório, atualizada pelo GitHub Actions
  * (lancamentos.yml). O aparelho só guarda uma cópia para abrir rápido e sem internet.
- * Se o repositório não responder ou estiver parado, baixa direto do JustWatch.
+ * Se ela tiver mais de 3 horas ou não responder, o app completa direto do JustWatch.
  */
 class ReleasesRepository(context: Context, private val jw: JustWatchApi) {
     private val file = File(context.filesDir, "lancamentos.json")
@@ -45,13 +45,17 @@ class ReleasesRepository(context: Context, private val jw: JustWatchApi) {
             if (!force && cached != null && cached.day == today.toString() && recent) return@withLock cached
             val remote = runCatching { decode(download()) }.getOrNull()
             ensureActive()
-            // Lista parada há mais de um dia: o agendamento falhou, então vale mais ir ao JustWatch.
-            if (remote != null && (remote.syncedThrough ?: "") >= today.minusDays(1).toString()) {
+            if (remote != null && System.currentTimeMillis() - remote.loadedAt < STALE_MS) {
                 writeCache(remote)
                 return@withLock remote
             }
-            if (!force && cached != null && cached.day == today.toString()) return@withLock cached
-            ReleaseFetcher(jw).update(cached, today).also(::writeCache)
+            // O agendamento do GitHub às vezes atrasa ou falha: completa o que falta direto do JustWatch.
+            val base = listOfNotNull(remote, cached).maxByOrNull { it.loadedAt }
+            try {
+                ReleaseFetcher(jw).update(base, today).also(::writeCache)
+            } catch (e: ApiException) {
+                remote?.also(::writeCache) ?: throw e
+            }
         }
     }
 
@@ -65,6 +69,7 @@ class ReleasesRepository(context: Context, private val jw: JustWatchApi) {
         const val URL = "https://raw.githubusercontent.com/GilGandi/cineradar/dados/lancamentos.json"
         val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
         const val RECHECK_MS = 60 * 60 * 1000L
+        const val STALE_MS = 3 * 60 * 60 * 1000L
         val lock = Mutex()
     }
 }
