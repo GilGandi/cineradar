@@ -1,0 +1,59 @@
+name: Atualizar lançamentos
+
+# Baixa as novidades do JustWatch e salva no ramo "dados", de onde o app lê.
+on:
+  schedule:
+    # 6h17, 12h17, 17h17 e 18h17 de Brasília: a última é logo antes da notificação das 19h.
+    - cron: "17 9,15,20,21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["core/**", ".github/workflows/lancamentos.yml"]
+  pull_request: # só confere se funciona, sem salvar
+    paths: ["core/**", ".github/workflows/lancamentos.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lancamentos-${{ github.event_name == 'pull_request' && github.ref || 'dados' }}
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Abrir o ramo de dados
+        run: |
+          if git ls-remote --exit-code --heads origin dados >/dev/null; then
+            git fetch --depth=1 origin dados
+            git worktree add dados FETCH_HEAD
+          else
+            git worktree add --detach dados
+            cd dados
+            git checkout --orphan dados
+            git rm -rfq .
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Atualizar
+        run: ./gradlew :core:run --args="$PWD/dados" --stacktrace
+
+      - name: Salvar
+        if: github.event_name != 'pull_request'
+        working-directory: dados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lancamentos.json chegadas.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Lançamentos de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          git push origin HEAD:refs/heads/dados

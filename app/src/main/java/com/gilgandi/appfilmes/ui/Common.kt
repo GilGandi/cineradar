@@ -1,0 +1,211 @@
+package com.gilgandi.appfilmes.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.gilgandi.appfilmes.data.Kind
+import com.gilgandi.appfilmes.data.Title
+import java.util.Locale
+
+val PT_BR: Locale = Locale("pt", "BR")
+
+fun Context.openUrl(url: String?) {
+    if (url.isNullOrBlank()) return
+    runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+}
+
+fun formatIsoDate(iso: String?): String? = iso?.takeIf { it.length >= 10 }?.let {
+    "${it.substring(8, 10)}/${it.substring(5, 7)}/${it.substring(0, 4)}"
+}
+
+fun formatScore(v: Double): String = String.format(PT_BR, "%.1f", v)
+
+// ---------------- Rótulos coloridos ----------------
+
+/** Um rótulo: texto e cor de fundo (o texto é sempre branco). */
+data class Tag(val text: String, val color: Color)
+
+object TagColors {
+    val movie = Color(0xFF6A3FB5) // roxo
+    val show = Color(0xFFB83280) // rosa
+    val newShow = Color(0xFFD9560F) // laranja
+    val newSeason = Color(0xFF0E7C86) // azul-petróleo
+    val newEpisode = Color(0xFF4A5568) // cinza-azulado
+    val dubbed = Color(0xFF2E7D32) // verde
+    val subtitled = Color(0xFF9A6700) // âmbar
+    val national = Color(0xFF00883A) // verde-bandeira
+    val seasons = Color(0xFF1E5FB3) // azul
+}
+
+/** Rótulos do título: tipo, temporadas e dublado. */
+fun Title.tags(): List<Tag> = listOfNotNull(
+    when (kind) {
+        Kind.MOVIE -> Tag("Filme", TagColors.movie)
+        Kind.SHOW -> Tag("Série", TagColors.show)
+        Kind.SEASON -> if (episodeAt != null) Tag(
+            (if ((newEpisodes ?: 1) > 1) "$newEpisodes episódios novos" else "Episódio novo") + (season?.let { " · T$it" } ?: ""),
+            TagColors.newEpisode,
+        )
+        else if (season == 1) Tag("Série nova", TagColors.newShow)
+        else Tag("Nova temporada" + (season?.let { " $it" } ?: ""), TagColors.newSeason)
+    },
+    totalSeasons?.takeIf { kind != Kind.MOVIE }?.let { Tag("$it temporada" + if (it > 1) "s" else "", TagColors.seasons) },
+    audioTag(),
+)
+
+/** Nacional (produção brasileira), Dublado ou Legendado. */
+fun Title.audioTag(): Tag? = when {
+    national -> Tag("Nacional", TagColors.national)
+    dubbed -> Tag("Dublado", TagColors.dubbed)
+    subtitled -> Tag("Legendado", TagColors.subtitled)
+    else -> null
+}
+
+@Composable
+fun TagChip(tag: Tag, small: Boolean = false) {
+    Text(
+        tag.text,
+        style = if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = Color.White,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(tag.color)
+            .padding(horizontal = if (small) 5.dp else 7.dp, vertical = 2.dp),
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TagRow(tags: List<Tag>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        tags.forEach { TagChip(it) }
+    }
+}
+
+/** Rótulo neutro (gêneros). */
+@Composable
+fun Badge(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+    )
+}
+
+/** Notas resumidas: IMDb e Rotten Tomatoes. */
+fun Title.scoresShort(): String = listOfNotNull(
+    imdbScore?.let { "IMDb " + formatScore(it) },
+    tomatoMeter?.let { "Rotten $it%" },
+).joinToString(" · ")
+
+@Composable
+fun Centered(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+fun MovieRow(
+    posterUrl: String?,
+    title: String,
+    tags: List<Tag>,
+    lines: List<String>,
+    overview: String?,
+    onClick: () -> Unit,
+) {
+    // onClick no próprio Card: o efeito do toque respeita os cantos arredondados.
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp)) {
+            AsyncImage(
+                model = posterUrl,
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.width(80.dp).height(120.dp).clip(RoundedCornerShape(8.dp)),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                if (tags.isNotEmpty()) { TagRow(tags); Spacer(Modifier.height(6.dp)) }
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                lines.forEach {
+                    Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                overview?.takeIf { it.isNotBlank() }?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/** Cartão de pôster para a grade da busca. */
+@Composable
+fun PosterCard(t: Title, onClick: () -> Unit) {
+    // Sem clip na coluna: os cantos arredondados cortavam o começo da última linha (o ano).
+    Column(Modifier.clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+            AsyncImage(
+                model = t.posterUrl,
+                contentDescription = t.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            t.audioTag()?.let { tag ->
+                Box(Modifier.align(Alignment.TopStart).padding(6.dp)) { TagChip(tag, small = true) }
+            }
+            t.imdbScore?.let { s ->
+                Text(
+                    "★ " + formatScore(s),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color(0xCC000000))
+                        .padding(horizontal = 5.dp, vertical = 2.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(t.title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        t.originalTitle?.takeIf { !it.equals(t.title, ignoreCase = true) }?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text(
+            listOfNotNull(
+                t.year?.toString(),
+                if (t.kind == Kind.MOVIE) "Filme" else t.totalSeasons?.let { "$it temp." } ?: "Série",
+            ).joinToString(" · "),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

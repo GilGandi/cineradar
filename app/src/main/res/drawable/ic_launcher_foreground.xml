@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- tela -->
+    <path
+        android:pathData="M32,40h36a4,4 0,0 1,4 4v24a4,4 0,0 1,-4 4h-36a4,4 0,0 1,-4 -4v-24a4,4 0,0 1,4 -4z"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFF"
+        android:fillColor="#00000000" />
+    <!-- base -->
+    <path
+        android:pathData="M41,79h18"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFFFFF" />
+    <!-- play -->
+    <path
+        android:pathData="M45,48L58,56L45,64Z"
+        android:fillColor="#FF6B57" />
+    <!-- brilho de "novo" -->
+    <path
+        android:pathData="M78,23Q79,31 87,32Q79,33 78,41Q77,33 69,32Q77,31 78,23Z"
+        android:fillColor="#FFC94A" />
+</vector>
