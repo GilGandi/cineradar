@@ -50,9 +50,10 @@ object TagColors {
     val subtitled = Color(0xFF9A6700) // âmbar
     val national = Color(0xFF00883A) // verde-bandeira
     val seasons = Color(0xFF1E5FB3) // azul
+    val paid = Color(0xFF8D3B2F) // tijolo
 }
 
-/** Rótulos do título: tipo, temporadas e dublado. */
+/** Rótulos do título: tipo, temporadas, dublado e se só dá para alugar ou comprar. */
 fun Title.tags(): List<Tag> = listOfNotNull(
     when (kind) {
         Kind.MOVIE -> Tag("Filme", TagColors.movie)
@@ -66,6 +67,7 @@ fun Title.tags(): List<Tag> = listOfNotNull(
     },
     totalSeasons?.takeIf { kind != Kind.MOVIE }?.let { Tag("$it temporada" + if (it > 1) "s" else "", TagColors.seasons) },
     audioTag(),
+    if (paidOnly) Tag("Aluguel ou compra", TagColors.paid) else null,
 )
 
 /** Nacional (produção brasileira), Dublado ou Legendado. */

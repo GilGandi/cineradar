@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gilgandi.appfilmes.BuildConfig
 import com.gilgandi.appfilmes.data.Title
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -29,6 +31,8 @@ import java.util.Date
 fun MainScreen(vm: MainViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
     var showAbout by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     // Guardados aqui para a lista voltar no mesmo lugar depois de fechar os detalhes.
     val newListState = rememberLazyListState()
     val searchGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -37,7 +41,7 @@ fun MainScreen(vm: MainViewModel) {
     val detailScroll = remember { mutableMapOf<String, androidx.compose.foundation.ScrollState>() }
 
     // Filtro mudou: a lista volta ao topo (antes ficava no meio da lista nova).
-    LaunchedEffect(state.genre, state.showMovies, state.showSeries, state.dubbedOnly) {
+    LaunchedEffect(state.period, state.genre, state.showMovies, state.showSeries, state.dubbedOnly) {
         if (newListState.firstVisibleItemIndex > 0) newListState.scrollToItem(0)
     }
     LaunchedEffect(state.resultsVersion) {
@@ -95,6 +99,7 @@ fun MainScreen(vm: MainViewModel) {
                             Icon(Icons.Filled.Refresh, "Atualizar agora")
                         }
                     }
+                    IconButton(onClick = { showSettings = true }) { Icon(Icons.Filled.Settings, "Configurações") }
                     IconButton(onClick = { showAbout = true }) { Icon(Icons.Filled.Info, "Sobre") }
                 },
             )
@@ -131,15 +136,19 @@ fun MainScreen(vm: MainViewModel) {
         }
     }
 
+    if (showSettings) {
+        SettingsDialog(onDismiss = { showSettings = false }, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
+    }
+
     if (showAbout) {
         AlertDialog(
             onDismissRequest = { showAbout = false },
             title = { Text("CineRadar ${BuildConfig.VERSION_NAME}") },
             text = {
                 Text(
-                    "Dados do JustWatch (Brasil). Os lançamentos são atualizados quatro vezes por dia no repositório " +
-                        "do app; os filtros funcionam sem internet. A notificação com as novidades do dia " +
-                        "chega por volta das 19h.",
+                    "Dados do JustWatch (Brasil). Os lançamentos são atualizados várias vezes por dia no repositório " +
+                        "do app; os filtros funcionam sem internet. A hora da notificação diária " +
+                        "fica em Configurações.",
                 )
             },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("OK") } },
@@ -165,7 +174,15 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState) 
     val genres = state.genres
     Column(Modifier.fillMaxSize()) {
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-        Spacer(Modifier.height(4.dp))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+            Period.entries.forEachIndexed { i, p ->
+                SegmentedButton(
+                    selected = state.period == p,
+                    onClick = { vm.selectPeriod(p) },
+                    shape = SegmentedButtonDefaults.itemShape(index = i, count = Period.entries.size),
+                ) { Text(p.label) }
+            }
+        }
         ChipRow {
             FilterChip(
                 selected = state.showMovies,
@@ -200,7 +217,7 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState) 
         }
         val updated = state.loadedAt?.let { SimpleDateFormat("dd/MM 'às' HH:mm", PT_BR).format(Date(it)) }
         Text(
-            listOfNotNull("${visible.size} lançamentos dos últimos 30 dias", updated?.let { "atualizado $it" }).joinToString(" · "),
+            listOfNotNull("${visible.size} ${if (visible.size == 1) "novidade" else "novidades"} ${state.period.text}", updated?.let { "atualizado $it" }).joinToString(" · "),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
@@ -208,8 +225,10 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState) 
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
         }
         when {
-            visible.isEmpty() && state.loading -> Centered { Text("Carregando os lançamentos dos últimos 30 dias…") }
-            visible.isEmpty() && state.all.isNotEmpty() -> Centered { Text("Nada com esses filtros.") }
+            visible.isEmpty() && state.loading -> Centered { Text("Carregando os lançamentos…") }
+            visible.isEmpty() && state.all.isNotEmpty() -> Centered {
+                Text(if (state.period == Period.MONTH) "Nada com esses filtros." else "Nada ${state.period.text} com esses filtros. Veja um período maior.")
+            }
             visible.isEmpty() -> Centered { Text("Nenhum lançamento encontrado.") }
             else -> LazyColumn(state = listState, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(visible, key = { it.jwId }) { t -> TitleCard(t, showAdded = true) { vm.open(t) } }
@@ -229,7 +248,7 @@ fun TitleCard(t: Title, showAdded: Boolean, onClick: () -> Unit) {
             original?.let { "Original: $it" },
             listOfNotNull(
                 t.scoresShort().ifBlank { null },
-                if (showAdded) formatIsoDate(t.newsAt)?.let { (if (t.episodeAt != null) "episódio em " else "chegou ") + it.take(5) + (t.paidOnly?.let { p -> " ($p)" } ?: "") } else null,
+                if (showAdded) formatIsoDate(t.newsAt)?.let { (if (t.episodeAt != null) "episódio em " else "chegou ") + it.take(5) } else null,
             ).joinToString(" · ").ifBlank { null },
             t.genres.take(3).takeIf { it.isNotEmpty() }?.joinToString(),
         ),

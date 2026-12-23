@@ -3,8 +3,8 @@ name: Atualizar lançamentos
 # Baixa as novidades do JustWatch e salva no ramo "dados", de onde o app lê.
 on:
   schedule:
-    # 6h17, 12h17, 17h17 e 18h17 de Brasília: a última é logo antes da notificação das 19h.
-    - cron: "17 9,15,20,21 * * *"
+    # A cada 2 horas. O GitHub atrasa ou pula execuções, por isso são mais do que o necessário.
+    - cron: "23 */2 * * *"
   workflow_dispatch:
   push:
     branches: [main]

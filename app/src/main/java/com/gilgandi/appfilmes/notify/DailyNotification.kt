@@ -40,18 +40,30 @@ object DailyNotification {
     private const val CHANNEL = "novidades"
     private const val ID = 1
     private const val MAX_LINES = 15
-    private val TIME: LocalTime = LocalTime.of(19, 0)
 
     fun allowed(context: Context): Boolean =
         NotificationManagerCompat.from(context).areNotificationsEnabled() &&
             (Build.VERSION.SDK_INT < 33 ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
-    /** Agenda a próxima: hoje às 19h (ou já, se passou da hora e a de hoje não saiu); senão, amanhã. */
+    fun time(context: Context): LocalTime = NotifiedStore(context).time
+
+    /** Troca a hora e reagenda. Se ela já passou hoje, a próxima é amanhã. Devolve o texto para mostrar à pessoa. */
+    fun setTime(context: Context, time: LocalTime): String {
+        val now = LocalDateTime.now()
+        val today = now.toLocalDate()
+        val isToday = time > now.toLocalTime()
+        NotifiedStore(context).setTime(time, nextDay = if (isToday) today else today.plusDays(1))
+        val hour = "%02d:%02d".format(time.hour, time.minute)
+        if (!allowed(context)) return "Hora salva: $hour. Falta permitir as notificações."
+        schedule(context)
+        return "Próxima notificação: ${if (isToday) "hoje" else "amanhã"} às $hour"
+    }
+
+    /** Agenda a próxima no dia e hora guardados, ou já, se a hora passou sem ela sair. */
     fun schedule(context: Context) {
-        val today = LocalDate.now()
-        val doneToday = NotifiedStore(context).lastDay == today
-        val next = (if (doneToday) today.plusDays(1) else today).atTime(TIME)
+        val store = NotifiedStore(context)
+        val next = maxOf(store.nextDay, LocalDate.now()).atTime(store.time)
         val at = maxOf(next, LocalDateTime.now()).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val work = PeriodicWorkRequestBuilder<DailyWorker>(1, TimeUnit.DAYS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -102,7 +114,7 @@ object DailyNotification {
             t.season == 1 -> "Série nova"
             else -> "Temporada ${t.season ?: "nova"}"
         }
-        val where = t.platforms.take(2).joinToString { it.name }.ifEmpty { t.paidOnly.orEmpty() }
+        val where = if (t.paidOnly) "aluguel ou compra" else t.platforms.take(2).joinToString { it.name }
         return "$what: ${t.title}" + if (where.isEmpty()) "" else " ($where)"
     }
 }
@@ -111,7 +123,18 @@ object DailyNotification {
 class NotifiedStore(context: Context) {
     private val prefs = context.getSharedPreferences("notificacoes", Context.MODE_PRIVATE)
 
-    val lastDay: LocalDate? get() = prefs.getString("dia", null)?.let(LocalDate::parse)
+    private val lastDay: LocalDate? get() = prefs.getString("dia", null)?.let(LocalDate::parse)
+
+    /** Hora escolhida nas configurações. */
+    val time: LocalTime get() = LocalTime.ofSecondOfDay(prefs.getInt("hora", DEFAULT_MINUTES) * 60L)
+
+    /** Dia da próxima notificação. */
+    val nextDay: LocalDate
+        get() = prefs.getString("proxima", null)?.let(LocalDate::parse) ?: lastDay?.plusDays(1) ?: LocalDate.now()
+
+    fun setTime(time: LocalTime, nextDay: LocalDate) {
+        prefs.edit().putInt("hora", time.hour * 60 + time.minute).putString("proxima", nextDay.toString()).apply()
+    }
 
     /** Até que dia iam os dados do último aviso. */
     val dataUntil: LocalDate? get() = prefs.getString("dados_ate", null)?.let(LocalDate::parse) ?: lastDay
@@ -123,9 +146,14 @@ class NotifiedStore(context: Context) {
         val keepFrom = day.minusDays(60).toString()
         prefs.edit()
             .putString("dia", day.toString())
+            .putString("proxima", day.plusDays(1).toString())
             .putString("dados_ate", dataUntil.toString())
             .putStringSet("avisados", entries.filter { it >= keepFrom }.toSet() + items.map { "$day|${it.jwId}" })
             .apply()
+    }
+
+    private companion object {
+        const val DEFAULT_MINUTES = 19 * 60
     }
 }
 
@@ -145,7 +173,7 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val dataUntil = cache.syncedThrough?.let(LocalDate::parse) ?: return Result.retry()
         if (dataUntil < today.minusDays(1)) return Result.retry() // faltou baixar algum dia
         val store = NotifiedStore(context)
-        // Desde os últimos dados avisados: pega o que entrou depois das 19h, dias com o celular
+        // Desde os últimos dados avisados: pega o que entrou depois do último aviso, dias com o celular
         // desligado e dias em que a lista do repositório atrasou.
         val since = maxOf(store.dataUntil ?: today, today.minusDays(7))
         val saved = SavedRepository(context).load().map { it.title.detailsId }.toSet()

@@ -1,7 +1,9 @@
 package com.gilgandi.appfilmes.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -49,8 +51,8 @@ class ReleaseFeedTest {
         val rent = offer("itu", "2026-12-05").copy(monetization = "RENT")
         val t = feed(movie("a", offer("prv", "2026-12-22"), rent), "2026-12-22")
         assertEquals("2026-12-05", t.addedAt)
-        assertNull(t.paidOnly)
-        assertEquals("aluguel", feed(movie("b", rent), "2026-12-05").paidOnly)
+        assertFalse(t.paidOnly)
+        assertTrue(feed(movie("b", rent), "2026-12-05").paidOnly)
     }
 
     @Test fun `data guardada vence a que o JustWatch mudou depois`() {
@@ -111,14 +113,24 @@ class ReleaseFeedTest {
         val items = listOf(
             feed(movie("dublado", o), "2026-12-22"),
             feed(movie("legendado", en), "2026-12-22"),
-            feed(season("nova", 1, en), "2026-12-22"),
+            feed(season("nova", 1, o), "2026-12-22"),
+            feed(season("nova-legendada", 1, en), "2026-12-22"),
+            feed(season("salva-legendada", 2, en), "2026-12-22"),
             feed(season("salva", 3, o), "2026-12-22"),
             feed(season("outra", 3, o), "2026-12-22"),
             feed(season("salva-episodio", 1, o), "2026-12-22", new = 1, total = 4),
         )
-        val out = ReleaseFeed.toNotify(items, setOf("salva", "salva-episodio"), "2026-12-22", emptySet())
+        val out = ReleaseFeed.toNotify(items, setOf("salva", "salva-episodio", "salva-legendada"), "2026-12-22", emptySet())
         assertEquals(listOf("dublado", "nova-1", "salva-3"), out.map { it.jwId })
         assertEquals(listOf("nova-1", "salva-3"), ReleaseFeed.toNotify(items, setOf("salva"), "2026-12-22", setOf("dublado")).map { it.jwId })
+    }
+
+    @Test fun `filtro de hoje, semana e mes conta o dia atual`() {
+        val items = listOf("2026-12-22", "2026-12-21", "2026-12-16", "2026-12-15", "2026-11-23")
+            .map { feed(movie(it, offer("nfx", it)), it) }
+        assertEquals(1, ReleaseFeed.since(items, 1, today).size)
+        assertEquals(3, ReleaseFeed.since(items, 7, today).size)
+        assertEquals(5, ReleaseFeed.since(items, 30, today).size)
     }
 
     @Test fun `filme que ganha dublagem depois entra na notificacao sem mudar a chegada`() {

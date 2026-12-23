@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.2.0**
+Versão atual: **1.3.0**
 
 ## O que faz
 
@@ -11,10 +11,11 @@ Versão atual: **1.2.0**
   Só conta como lançamento o que estreou nos últimos 12 meses.
   Filtros locais por plataforma, tipo, gênero e "só dublados".
   "Chegou" é o dia em que o título entrou na **primeira** plataforma, contando aluguel e compra; entrar em outra
-  depois não muda a data. O que só dá para alugar ou comprar aparece com "(aluguel)" ou "(compra)".
+  depois não muda a data. O que só dá para alugar ou comprar tem o rótulo "Aluguel ou compra".
+  A tela abre nas novidades de **hoje**; dá para trocar para semana (7 dias) ou mês (30 dias).
   Temporada que já estava no ar e ganhou episódio aparece como **Episódio novo**.
-- **Notificação diária (por volta das 19h):** filmes com áudio em português, séries novas e temporadas novas das
-  séries salvas. Dias sem novidade não geram notificação.
+- **Notificação diária:** filmes, séries novas e temporadas novas das séries salvas, só com áudio em português (dublado ou
+  nacional). A hora é escolhida em Configurações (padrão: 19h). Dias sem novidade não geram notificação.
 - **Buscar (avançada):** título em português ou no original, filme/série, vários gêneros (todos juntos ou qualquer um),
   ocultar infantis, só dublados, só legendados, ano de lançamento, ano em que chegou ao streaming no Brasil,
   número de temporadas e ordenação.
@@ -29,15 +30,15 @@ Não precisa de chave. Uso pessoal.
 
 ## Atualização dos lançamentos
 
-O workflow `lancamentos.yml` roda quatro vezes por dia (por volta de 6h, 12h, 17h e 18h de Brasília) e salva no ramo `dados`:
+O workflow `lancamentos.yml` roda a cada 2 horas e salva no ramo `dados`:
 
 - `lancamentos.json`: a lista dos últimos 30 dias, que o app lê;
 - `chegadas.json`: a primeira data de chegada de cada título, guardada por 400 dias. Se o JustWatch mudar a data depois,
   vale a que já estava guardada.
 
 Cada execução baixa só ontem e hoje; uma vez por semana os 30 dias são conferidos de novo.
-O aparelho guarda uma cópia para abrir rápido e sem internet. Se o repositório não responder ou a lista estiver parada
-há mais de um dia, o app baixa direto do JustWatch.
+O aparelho guarda uma cópia para abrir rápido e sem internet. O GitHub às vezes atrasa ou pula
+execuções: se a lista tiver mais de 3 horas, o app completa o que falta direto do JustWatch.
 
 As regras ficam no módulo `core`, usado pelo app e pelo workflow. Para rodar à mão: `./gradlew :core:run --args="/caminho/da/pasta"`.
 

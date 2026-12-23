@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.Kind
+import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleasesRepository
 import com.gilgandi.appfilmes.data.SavedItem
 import com.gilgandi.appfilmes.data.SavedRepository
@@ -19,8 +20,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 enum class Tab { NEW, SEARCH, SAVED }
+
+/** Período mostrado nos lançamentos, contando hoje. */
+enum class Period(val label: String, val days: Int, val text: String) {
+    DAY("Hoje", 1, "hoje"),
+    WEEK("Semana", 7, "nos últimos 7 dias"),
+    MONTH("Mês", ReleaseFeed.DAYS, "nos últimos 30 dias"),
+}
 
 data class DetailsState(
     val jwId: String,
@@ -36,6 +45,7 @@ data class UiState(
     // Lançamentos (cache diário) e filtros locais
     val all: List<Title> = emptyList(),
     val loadedAt: Long? = null,
+    val period: Period = Period.DAY,
     val genre: String? = null,
     val showMovies: Boolean = true,
     val showSeries: Boolean = true,
@@ -63,7 +73,7 @@ data class UiState(
     val lastRemoved: Pair<Int, SavedItem>? = null, // para "Desfazer"
 ) {
     private val byKind: List<Title>
-        get() = all.filter { if (it.kind == Kind.MOVIE) showMovies else showSeries }
+        get() = ReleaseFeed.since(all, period.days, LocalDate.now()).filter { if (it.kind == Kind.MOVIE) showMovies else showSeries }
 
     val genres: List<String>
         get() = byKind
@@ -102,6 +112,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun selectTab(tab: Tab) = _state.update { it.copy(tab = tab) }
+    fun selectPeriod(p: Period) = _state.update { it.copy(period = p, genre = null) }
     fun selectGenre(g: String?) = _state.update { it.copy(genre = if (it.genre == g) null else g) }
     /** Liga/desliga filmes ou séries; pelo menos um fica ligado. */
     fun toggleMovies() = _state.update { if (it.showMovies && !it.showSeries) it else it.copy(showMovies = !it.showMovies, genre = null) }

@@ -100,16 +100,24 @@ object ReleaseFeed {
         }.sortedWith(compareByDescending<Title> { it.newsAt ?: "" }.thenByDescending { it.imdbScore ?: 0.0 })
     }
 
+    /** O que teve novidade nos últimos [days] dias, contando hoje. */
+    fun since(items: List<Title>, days: Int, today: LocalDate): List<Title> {
+        val from = today.minusDays(days - 1L).toString()
+        return items.filter { (it.newsAt ?: "") >= from }
+    }
+
     /**
-     * O que entra na notificação diária: filmes com áudio em português, séries novas e, só para as
-     * séries salvas, temporadas novas. Episódios ficam de fora.
+     * O que entra na notificação diária: filmes e séries novas e, só para as séries salvas, temporadas
+     * novas. Tudo só com áudio em português (dublado ou nacional). Episódios ficam de fora.
      */
     fun toNotify(items: List<Title>, savedIds: Set<String>, since: String, alreadyNotified: Set<String>): List<Title> =
         items.filter { t ->
-            t.jwId !in alreadyNotified && when (t.kind) {
-                Kind.MOVIE -> t.portugueseAudio && (t.dubbedAt ?: t.addedAt ?: "") >= since
-                Kind.SEASON -> (t.addedAt ?: "") >= since && (t.season == 1 || t.detailsId in savedIds)
+            val wanted = when (t.kind) {
+                Kind.MOVIE -> true
+                // Sem data de chegada, a temporada já estava em andamento.
+                Kind.SEASON -> t.addedAt != null && (t.season == 1 || t.detailsId in savedIds)
                 Kind.SHOW -> false
             }
+            wanted && t.portugueseAudio && t.jwId !in alreadyNotified && (t.dubbedAt ?: t.addedAt ?: "") >= since
         }.distinctBy { it.detailsId }
 }
