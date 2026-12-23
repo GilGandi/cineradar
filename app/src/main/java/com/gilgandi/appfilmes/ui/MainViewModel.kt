@@ -84,6 +84,7 @@ data class UiState(
     val highlighted: Set<String> = emptySet(), // títulos da notificação tocada: a lista mostra só eles
     val upcoming: List<Upcoming> = emptyList(),
     val reminders: Map<String, Upcoming> = emptyMap(),
+    val soonPortuguese: Boolean = true, // "Em breve" só com o que deve ter áudio em português
     val plans: List<Plan> = emptyList(), // preço das assinaturas
     // Busca avançada
     val filters: SearchFilters = SearchFilters(),
@@ -173,6 +174,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 dubbedOnly = prefs.get("dublados", "") == "sim",
                 filters = SearchFilters(hideKids = prefs.get("infantis", "ocultar") == "ocultar"),
                 reminders = currentReminders(),
+                soonPortuguese = prefs.get("breve_portugues", "sim") == "sim",
             )
         }
         repo.readCache()?.let(::show)
@@ -198,6 +200,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleDubbedOnly() {
         _state.update { it.copy(dubbedOnly = !it.dubbedOnly) }
         prefs.put("dublados", if (_state.value.dubbedOnly) "sim" else "")
+    }
+
+    fun toggleSoonPortuguese() {
+        _state.update { it.copy(soonPortuguese = !it.soonPortuguese) }
+        prefs.put("breve_portugues", if (_state.value.soonPortuguese) "sim" else "nao")
     }
 
     fun clearNewFilters() {

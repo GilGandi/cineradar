@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
@@ -30,7 +31,8 @@ fun SoonTab(state: UiState, vm: MainViewModel, listState: LazyListState, onMessa
     val context = LocalContext.current
     val today = LocalDate.now()
     var filter by rememberSaveable { mutableStateOf(SoonFilter.ALL) }
-    val all = when (filter) {
+    val onlyPortuguese = state.soonPortuguese && filter != SoonFilter.REMINDERS // o lembrete foi escolha da pessoa
+    val dated = when (filter) {
         SoonFilter.REMINDERS -> state.reminders.values.sortedBy { it.day }
         else -> state.upcoming.filter {
             it.day >= today.toString() && when (filter) {
@@ -40,20 +42,35 @@ fun SoonTab(state: UiState, vm: MainViewModel, listState: LazyListState, onMessa
             }
         }
     }
+    val all = if (onlyPortuguese) dated.filter { it.portugueseAudio } else dated
+    val hidden = dated.size - all.size
     Column(Modifier.fillMaxSize()) {
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         ChipRow {
+            if (filter != SoonFilter.REMINDERS) FilterChip(
+                selected = state.soonPortuguese,
+                onClick = vm::toggleSoonPortuguese,
+                label = { Text("Em português") },
+                leadingIcon = if (state.soonPortuguese) { { Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) } } else null,
+            )
             SoonFilter.entries.forEach { f ->
                 val n = if (f == SoonFilter.REMINDERS && state.reminders.isNotEmpty()) " · ${state.reminders.size}" else ""
                 FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f.label + n) })
             }
         }
+        if (hidden > 0) Text(
+            (if (hidden == 1) "1 estreia ficou de fora" else "$hidden estreias ficaram de fora") + ": a dublagem ainda não foi informada.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
         if (all.isEmpty()) {
             Centered {
                 Text(
                     when {
                         filter == SoonFilter.REMINDERS -> "Nenhum lembrete. Toque no sino de uma estreia para ser avisado no dia."
                         state.loading -> "Carregando as estreias…"
+                        hidden > 0 -> "Nenhuma estreia em português confirmada. Desligue \"Em português\" para ver todas."
                         else -> "Nenhuma estreia com data marcada."
                     },
                 )
@@ -98,7 +115,16 @@ private fun SoonCard(u: Upcoming, reminder: Boolean, onOpen: () -> Unit, onToggl
     MovieRow(
         posterUrl = t.posterUrl,
         title = t.title,
-        tags = listOfNotNull(tag, if (u.where.isEmpty()) Tag("Nos cinemas", TagColors.paid) else null),
+        tags = listOfNotNull(
+            tag,
+            when {
+                t.national -> Tag("Nacional", TagColors.national)
+                !u.dubbed -> null
+                t.kind == Kind.MOVIE -> Tag("Dublado", TagColors.dubbed)
+                else -> Tag("Série dublada", TagColors.dubbed)
+            },
+            if (u.where.isEmpty()) Tag("Nos cinemas", TagColors.paid) else null,
+        ),
         lines = listOfNotNull(t.genres.take(3).joinToString().ifEmpty { null }),
         overview = t.overview,
         platforms = brands(u.where),

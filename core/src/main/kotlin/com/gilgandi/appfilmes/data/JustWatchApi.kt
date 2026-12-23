@@ -125,7 +125,8 @@ class JustWatchApi(
         }
         val day = releases.minOfOrNull { it.first } ?: return null
         val title = parseTitle(node, emptyList(), addedAt = null) ?: return null
-        return Upcoming(title, day, releases.filter { it.first == day }.mapNotNull { it.second }.distinctBy { it.packageId })
+        val dubbed = (node.a("audio") + node.o("show").a("audio")).any { "pt" in langs(it.obj() ?: return@any false, "audioLanguages") }
+        return Upcoming(title, day, releases.filter { it.first == day }.mapNotNull { it.second }.distinctBy { it.packageId }, dubbed)
     }
 
     /** Dados atuais de vários títulos de uma vez (usado pelo coletor). */
@@ -506,11 +507,16 @@ class JustWatchApi(
         fun upcomingQuery() = """
             query GetUpcomingTitles(${'$'}country: Country!, ${'$'}date: Date!, ${'$'}language: Language!, ${'$'}after: String) {
               newTitles(country: ${'$'}country, date: ${'$'}date, after: ${'$'}after, first: 100, priceDrops: false, pageType: UPCOMING) {
-                edges { node { ${nodeFields(rich = true, extra = UPCOMING_FIELDS, offers = false)} } }
+                edges { node { ${nodeFields(rich = true, extra = UPCOMING_FIELDS, offers = false)} $UPCOMING_AUDIO } }
                 pageInfo { endCursor hasNextPage }
               }
             }
         """.trimIndent()
+
+        /** Áudio do que já está disponível: o próprio título ou as outras temporadas da série. */
+        private const val UPCOMING_AUDIO =
+            "... on MovieOrSeason { audio: offers(country: \$country, platform: WEB) { audioLanguages } } " +
+                "... on Season { show { audio: offers(country: \$country, platform: WEB) { audioLanguages } } }"
 
         private const val UPCOMING_FIELDS =
             "upcomingReleases { releaseDate label package { shortName clearName icon(profile: S100, format: PNG) monetizationTypes } }"
