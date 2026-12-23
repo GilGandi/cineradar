@@ -48,10 +48,12 @@ class JustWatchApi(
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build(),
-    /** Quanto esperar (ms) antes de cada nova tentativa. O coletor espera; no app, a pessoa decide se tenta de novo. */
-    private val waits: List<Long> = emptyList(),
+    /** Por quanto tempo (ms), somando tudo, insistir em pedidos recusados. No app é zero: a pessoa decide se tenta de novo. */
+    patience: Long = 0,
+    private val firstWait: Long = 5_000,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+    private val giveUpAt = System.currentTimeMillis() + patience
 
     // ---------------- Lançamentos ----------------
 
@@ -367,16 +369,19 @@ class JustWatchApi(
             block(false)
         }
 
-    /** Repete o pedido quando o JustWatch está ocupado, se quem usa pode esperar ([waits]). */
+    /** Repete o pedido quando o JustWatch está ocupado, até acabar a paciência. */
     private suspend fun post(operation: String, query: String, variables: JsonObject): JsonObject {
-        for (wait in waits) {
+        var wait = firstWait
+        while (true) {
             try {
                 return postOnce(operation, query, variables)
-            } catch (_: BusyException) {
-                delay(wait + Random.nextLong(wait / 2 + 1)) // cada pedido volta num momento diferente
+            } catch (e: BusyException) {
+                val pause = wait + Random.nextLong(wait / 2 + 1) // cada pedido volta num momento diferente
+                if (System.currentTimeMillis() + pause > giveUpAt) throw e
+                delay(pause)
+                wait = minOf(wait * 2, 60_000)
             }
         }
-        return postOnce(operation, query, variables)
     }
 
     private suspend fun postOnce(operation: String, query: String, variables: JsonObject): JsonObject =

@@ -40,7 +40,7 @@ fun main(args: Array<String>) = runBlocking {
     val news = if (newsFile.exists()) json.decodeFromString(NewsFile.serializer(), newsFile.readText())
         .takeIf { it.version == version }?.events.orEmpty() else emptyList()
 
-    val jw = JustWatchApi(waits = listOf(5_000, 15_000, 30_000, 60_000))
+    val jw = JustWatchApi(patience = 5 * 60_000) // depois disso, publica o que veio
     val (updated, events) = ReleaseFetcher(jw).update(previous, today, arrivals, news)
     val known = ReleaseFeed.rememberArrivals(arrivals, updated.items, today)
     listFile.writeText(json.encodeToString(DailyCache.serializer(), updated))

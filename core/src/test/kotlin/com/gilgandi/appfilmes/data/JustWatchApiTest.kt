@@ -23,7 +23,7 @@ class JustWatchApiTest {
     }.build()
 
     @Test fun `coletor espera e tenta de novo quando o JustWatch recusa por excesso`() = runBlocking {
-        assertEquals(emptyList<Upcoming>(), JustWatchApi(client(2), waits = listOf(1, 1, 1)).upcoming("2026-12-22"))
+        assertEquals(emptyList<Upcoming>(), JustWatchApi(client(2), patience = 10_000, firstWait = 1).upcoming("2026-12-22"))
         assertEquals(3, calls)
     }
 
