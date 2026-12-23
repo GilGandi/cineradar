@@ -45,7 +45,7 @@ fun formatScore(v: Double): String = String.format(PT_BR, "%.1f", v)
 
 fun formatRuntime(min: Int): String = if (min >= 60) "${min / 60}h${"%02d".format(min % 60)}" else "$min min"
 
-fun formatPrice(v: Double): String = String.format(PT_BR, "R$ %.2f", v)
+fun formatPrice(v: Double): String = String.format(PT_BR, "R$ %,.2f", v)
 
 /** "Hoje", "Ontem", "Amanhã" ou "sexta, 19/12" (com o ano se for outro). */
 fun dayLabel(iso: String, today: LocalDate): String {

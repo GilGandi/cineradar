@@ -160,7 +160,7 @@ private val PLAN_SUFFIX = Regex("\\s+(amazon channel|apple tv channel|standard w
 fun brandName(name: String): String = PLAN_SUFFIX.replace(name.trim(), "")
 
 /** O JustWatch escreve "Paramount+" num canal e "Paramount Plus" em outro. */
-private fun brandKey(name: String): String = brandName(name).lowercase().replace(" plus", "+")
+internal fun brandKey(name: String): String = brandName(name).lowercase().replace(" plus", "+")
 
 /** O que a oferta tem de diferente da plataforma, para mostrar na tela. Nulo = a própria. */
 fun planLabel(name: String): String? = when (PLAN_SUFFIX.find(name.trim())?.groupValues?.get(1)?.lowercase()) {

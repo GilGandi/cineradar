@@ -2,15 +2,19 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.4.0**
+Versão atual: **1.5.0**
 
 ## O que faz
 
 - **Estreias:** filmes, séries novas e temporadas novas que chegaram a qualquer streaming no Brasil, ou para alugar ou
-  comprar, hoje, na semana ou no mês. Só conta o que estreou nos últimos 12 meses.
+  comprar, hoje, nos últimos 7 dias ou nos últimos 30 dias (sempre contando hoje, não o mês do calendário). Só conta o que estreou nos últimos 12 meses.
   Filmes, Séries e Episódios novos ficam em seções próprias, com filtros por gênero e "Em português" (dublado ou nacional).
   A data é a da chegada à **primeira** plataforma, contando aluguel e compra; entrar em outra depois não a muda.
   Os filtros continuam na próxima vez que o app abrir.
+- **Custo:** junto dos filtros, quanto custa ter tudo o que está na lista: a combinação mais barata de assinaturas por um
+  mês, mais a compra do que só existe nas lojas. Também mostra o valor alugando e o de comprar tudo o que está à venda.
+  Usa o plano mensal mais barato de cada plataforma (pode ter anúncios); canal do Prime Video soma o Prime. O que não tem
+  preço informado fica fora da soma e é avisado.
 - **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete.
 - **Buscar:** pelo título ou explorando por tipo, gêneros (todos juntos ou qualquer um), áudio em português, ano de
   lançamento, número de temporadas, nota e ordenação. "Ocultar infantis" só vale ao explorar: quem digita um nome vê tudo.
@@ -35,6 +39,7 @@ O workflow `lancamentos.yml` roda a cada 2 horas e salva no ramo `dados`:
 - `avisos.json`: chegadas, temporadas, dublagens e quedas de preço dos últimos 14 dias, de títulos de qualquer ano. O app usa
   as que são de títulos salvos;
 - `embreve.json`: estreias com dia marcado;
+- `planos.json`: o plano mensal mais barato de cada plataforma, para o custo;
 - `chegadas.json`: a primeira data de chegada de cada título, guardada por 400 dias. Se o JustWatch mudar a data depois,
   vale a que já estava guardada.
 
