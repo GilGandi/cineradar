@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.5.0**
+Versão atual: **1.5.1**
 
 ## O que faz
 
@@ -30,6 +30,9 @@ Uma só: a API GraphQL que o site [justwatch.com](https://www.justwatch.com/br) 
 **Não é oficial**: pode mudar sem aviso. Se algum campo deixar de existir, o app tenta de novo com uma consulta mínima.
 Os textos são pedidos em `pt-BR`; `pt` traz títulos e sinopses de Portugal.
 Não precisa de chave. Uso pessoal.
+
+O JustWatch marca toda a Claro tv+ como assinatura, até o que é aluguel. Filme que outra loja aluga ou vende conta como aluguel
+também na Claro. Ela só aparece no feed de novidades, então os detalhes a completam com o que está na lista.
 
 ## Atualização dos lançamentos
 

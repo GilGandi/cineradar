@@ -42,6 +42,10 @@ fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Perio
                 HorizontalDivider()
                 Line("Assinaturas · ${titles(costs.subscribed)}", costs.monthly, header = true)
             }
+            if (state.plans.isEmpty()) {
+                HorizontalDivider()
+                Note("Os preços das assinaturas ainda não chegaram, então a soma só tem as lojas. Puxe a lista para baixo para atualizar.")
+            }
             if (costs.store > 0) {
                 HorizontalDivider()
                 Line("Comprar o que falta · ${titles(costs.store)}", costs.storeBuy, header = true)
