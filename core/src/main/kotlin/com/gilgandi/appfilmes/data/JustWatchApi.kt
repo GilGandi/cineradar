@@ -1,6 +1,7 @@
 package com.gilgandi.appfilmes.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -19,8 +20,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
+import kotlin.random.Random
 
-class ApiException(message: String) : Exception(message)
+open class ApiException(message: String) : Exception(message)
+
+/** O JustWatch recusou por excesso de pedidos ou está fora do ar por um momento. */
+private class BusyException(code: Int) : ApiException("JustWatch respondeu HTTP $code. Tente de novo mais tarde.")
 
 /** Erro devolvido pelo GraphQL (ex.: campo que o JustWatch mudou). */
 class GraphQlException(message: String) : Exception(message)
@@ -43,6 +48,8 @@ class JustWatchApi(
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build(),
+    /** Quanto esperar (ms) antes de cada nova tentativa. O coletor espera; no app, a pessoa decide se tenta de novo. */
+    private val waits: List<Long> = emptyList(),
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -360,7 +367,19 @@ class JustWatchApi(
             block(false)
         }
 
-    private suspend fun post(operation: String, query: String, variables: JsonObject): JsonObject =
+    /** Repete o pedido quando o JustWatch está ocupado, se quem usa pode esperar ([waits]). */
+    private suspend fun post(operation: String, query: String, variables: JsonObject): JsonObject {
+        for (wait in waits) {
+            try {
+                return postOnce(operation, query, variables)
+            } catch (_: BusyException) {
+                delay(wait + Random.nextLong(wait / 2 + 1)) // cada pedido volta num momento diferente
+            }
+        }
+        return postOnce(operation, query, variables)
+    }
+
+    private suspend fun postOnce(operation: String, query: String, variables: JsonObject): JsonObject =
         withContext(Dispatchers.IO) {
             val body = buildJsonObject {
                 put("operationName", operation)
@@ -375,6 +394,7 @@ class JustWatchApi(
                 .build()
             val text = try {
                 client.newCall(req).execute().use { resp ->
+                    if (resp.code in BUSY) throw BusyException(resp.code)
                     val t = resp.body?.string().orEmpty()
                     if (!resp.isSuccessful && !t.trimStart().startsWith("{")) {
                         throw ApiException("JustWatch respondeu HTTP ${resp.code}. Tente de novo mais tarde.")
@@ -399,6 +419,7 @@ class JustWatchApi(
         const val IMAGES = "https://images.justwatch.com"
         const val COUNTRY = "BR"
         const val LANGUAGE = "pt-BR" // só "pt" traz títulos e sinopses de Portugal
+        private val BUSY = setOf(429, 502, 503, 504)
         private val EXACT_DAY = setOf("DATE", "TODAY", "TOMORROW")
         private val CINEMA_SITES = setOf("adc") // AdoroCinema: datas dos cinemas do Brasil
 

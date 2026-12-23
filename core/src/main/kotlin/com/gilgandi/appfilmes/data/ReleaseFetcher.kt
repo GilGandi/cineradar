@@ -17,7 +17,7 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
     /** [arrivals] = datas de chegada já conhecidas (id -> yyyy-MM-dd), mesmo de títulos que saíram da lista. */
     suspend fun update(cached: DailyCache?, today: LocalDate, arrivals: Map<String, String> = emptyMap(), news: List<NewsEvent> = emptyList()): Update {
         val days = ReleaseFeed.daysToFetch(cached, today)
-        val sem = Semaphore(8) // vários dias baixando ao mesmo tempo
+        val sem = Semaphore(3) // com mais que isso, o JustWatch chega a recusar pedidos (HTTP 429)
         // Cada dia é independente: um dia que falhar não derruba os outros.
         val pages = coroutineScope {
             days.map { day -> async { sem.withPermit { runCatching { fetchDay(day.toString()) } } } }.awaitAll()
