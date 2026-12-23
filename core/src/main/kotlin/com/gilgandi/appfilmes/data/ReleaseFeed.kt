@@ -17,7 +17,8 @@ object ReleaseFeed {
 
     /**
      * Dias que faltam baixar. Sem cache (ou uma vez por semana) são os 30; no dia a dia, só de um dia
-     * antes da última atualização até hoje, porque o último dia baixado ainda não tinha terminado.
+     * antes da última atualização até hoje, porque o último dia baixado ainda não tinha terminado, mais
+     * os que falharam antes.
      */
     fun daysToFetch(cached: DailyCache?, today: LocalDate): List<LocalDate> {
         val oldest = today.minusDays(DAYS - 1L)
@@ -25,7 +26,8 @@ object ReleaseFeed {
         val lastFull = cached?.fullAt?.let(LocalDate::parse)
         val needsFull = synced == null || lastFull == null || lastFull.plusDays(FULL_EVERY_DAYS) <= today
         val from = if (needsFull) oldest else maxOf(oldest, minOf(synced!!, today).minusDays(1))
-        return generateSequence(today) { it.minusDays(1) }.takeWhile { it >= from }.toList()
+        val pending = cached?.pending.orEmpty().toSet()
+        return generateSequence(today) { it.minusDays(1) }.takeWhile { it >= oldest }.filter { it >= from || it.toString() in pending }.toList()
     }
 
     /**

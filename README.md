@@ -39,7 +39,7 @@ O workflow `lancamentos.yml` roda a cada 2 horas e salva no ramo `dados`:
   vale a que já estava guardada.
 
 Cada execução baixa só ontem e hoje; uma vez por dia confere notas, áudio e ofertas da lista, e uma vez por semana os 30 dias.
-O JustWatch recusa quem faz pedidos demais (HTTP 429): o coletor espera e insiste por até 5 minutos, e publica o que veio.
+O JustWatch recusa quem faz pedidos demais (HTTP 429): o coletor espera e insiste por até 2 minutos, publica o que veio e pede só os dias que faltaram na execução seguinte.
 
 **O app só lê esses arquivos**: nunca monta a lista direto do JustWatch. Guarda uma cópia para abrir rápido e sem internet.
 Se o GitHub atrasar, a lista fica como estava e o app avisa depois de 12 horas. Busca, detalhes e sugestões consultam o JustWatch

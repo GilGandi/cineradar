@@ -40,15 +40,16 @@ fun main(args: Array<String>) = runBlocking {
     val news = if (newsFile.exists()) json.decodeFromString(NewsFile.serializer(), newsFile.readText())
         .takeIf { it.version == version }?.events.orEmpty() else emptyList()
 
-    val jw = JustWatchApi(patience = 5 * 60_000) // depois disso, publica o que veio
+    val jw = JustWatchApi(patience = 2 * 60_000) // depois disso, publica o que veio e continua na próxima execução
+    // Primeiro, porque são poucos pedidos. Se falharem, ficam as estreias publicadas antes.
+    val upcoming = runCatching { jw.upcoming(today.toString()) }
     val (updated, events) = ReleaseFetcher(jw).update(previous, today, arrivals, news)
     val known = ReleaseFeed.rememberArrivals(arrivals, updated.items, today)
     listFile.writeText(json.encodeToString(DailyCache.serializer(), updated))
     arrivalsFile.writeText(pretty.encodeToString(arrivalsType, known))
     newsFile.writeText(json.encodeToString(NewsFile.serializer(), NewsFile(version, updated.loadedAt, events)))
-    // Se as estreias futuras falharem, ficam as publicadas antes.
-    runCatching { jw.upcoming(today.toString()) }
+    upcoming
         .onSuccess { upcomingFile.writeText(json.encodeToString(UpcomingFile.serializer(), UpcomingFile(version, updated.loadedAt, it))) }
         .onFailure { println("::warning::Estreias futuras não atualizadas: ${it.message}") }
-    println("${events.size} avisos. " + "${updated.items.size} lançamentos, ${known.size} datas de chegada" + if (updated.day.isEmpty()) " (faltaram dias)" else "")
+    println("${events.size} avisos. " + "${updated.items.size} lançamentos, ${known.size} datas de chegada" + if (updated.day.isEmpty()) " (faltaram ${updated.pending.size} dias)" else "")
 }
