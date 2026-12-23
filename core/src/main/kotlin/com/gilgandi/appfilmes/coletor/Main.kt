@@ -2,8 +2,10 @@ package com.gilgandi.appfilmes.coletor
 
 import com.gilgandi.appfilmes.data.DailyCache
 import com.gilgandi.appfilmes.data.JustWatchApi
+import com.gilgandi.appfilmes.data.NewsFile
 import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleaseFetcher
+import com.gilgandi.appfilmes.data.UpcomingFile
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -13,8 +15,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Atualiza, na pasta recebida, os dois arquivos do ramo "dados":
+ * Atualiza, na pasta recebida, os arquivos do ramo "dados":
  * - lancamentos.json: a lista que o app mostra;
+ * - avisos.json: chegadas, dublagens e preços de títulos de qualquer ano, para os salvos;
+ * - embreve.json: estreias com dia marcado;
  * - chegadas.json: a primeira data de chegada de cada título, guardada por mais de um ano.
  */
 fun main(args: Array<String>) = runBlocking {
@@ -22,6 +26,9 @@ fun main(args: Array<String>) = runBlocking {
     val listFile = File(dir, "lancamentos.json")
     val arrivalsFile = File(dir, "chegadas.json")
     val json = Json { ignoreUnknownKeys = true }
+    val newsFile = File(dir, "avisos.json")
+    val upcomingFile = File(dir, "embreve.json")
+    val version = ReleaseFetcher.CACHE_VERSION
     val pretty = Json { prettyPrint = true }
     val arrivalsType = MapSerializer(String.serializer(), String.serializer())
 
@@ -29,11 +36,19 @@ fun main(args: Array<String>) = runBlocking {
     // Arquivo estragado deve parar aqui, e não apagar as datas já guardadas.
     val arrivals = if (arrivalsFile.exists()) json.decodeFromString(arrivalsType, arrivalsFile.readText()) else emptyMap()
     val previous = if (listFile.exists()) json.decodeFromString(DailyCache.serializer(), listFile.readText())
-        .takeIf { it.version == ReleaseFetcher.CACHE_VERSION } else null
+        .takeIf { it.version == version } else null
+    val news = if (newsFile.exists()) json.decodeFromString(NewsFile.serializer(), newsFile.readText())
+        .takeIf { it.version == version }?.events.orEmpty() else emptyList()
 
-    val updated = ReleaseFetcher(JustWatchApi()).update(previous, today, arrivals)
+    val jw = JustWatchApi()
+    val (updated, events) = ReleaseFetcher(jw).update(previous, today, arrivals, news)
     val known = ReleaseFeed.rememberArrivals(arrivals, updated.items, today)
     listFile.writeText(json.encodeToString(DailyCache.serializer(), updated))
     arrivalsFile.writeText(pretty.encodeToString(arrivalsType, known))
-    println("${updated.items.size} lançamentos, ${known.size} datas de chegada" + if (updated.day.isEmpty()) " (faltaram dias)" else "")
+    newsFile.writeText(json.encodeToString(NewsFile.serializer(), NewsFile(version, updated.loadedAt, events)))
+    // Se as estreias futuras falharem, ficam as publicadas antes.
+    runCatching { jw.upcoming(today.toString()) }
+        .onSuccess { upcomingFile.writeText(json.encodeToString(UpcomingFile.serializer(), UpcomingFile(version, updated.loadedAt, it))) }
+        .onFailure { println("::warning::Estreias futuras não atualizadas: ${it.message}") }
+    println("${events.size} avisos. " + "${updated.items.size} lançamentos, ${known.size} datas de chegada" + if (updated.day.isEmpty()) " (faltaram dias)" else "")
 }

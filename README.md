@@ -2,30 +2,29 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.3.0**
+Versão atual: **1.4.0**
 
 ## O que faz
 
-- **Lançamentos:** filmes, séries novas e temporadas novas que entraram em qualquer streaming no Brasil, ou para alugar ou comprar,
-  (Netflix, Prime, Disney+, Max, Globoplay, Apple TV+, Paramount+…) nos últimos 30 dias.
-  Só conta como lançamento o que estreou nos últimos 12 meses.
-  Filtros locais por plataforma, tipo, gênero e "só dublados".
-  "Chegou" é o dia em que o título entrou na **primeira** plataforma, contando aluguel e compra; entrar em outra
-  depois não muda a data. O que só dá para alugar ou comprar tem o rótulo "Aluguel ou compra".
-  A tela abre nas novidades de **hoje**; dá para trocar para semana (7 dias) ou mês (30 dias).
-  Temporada que já estava no ar e ganhou episódio aparece como **Episódio novo**.
-- **Notificação diária:** filmes, séries novas e temporadas novas das séries salvas, só com áudio em português (dublado ou
-  nacional). A hora é escolhida em Configurações (padrão: 19h). Dias sem novidade não geram notificação.
-- **Buscar (avançada):** título em português ou no original, filme/série, vários gêneros (todos juntos ou qualquer um),
-  ocultar infantis, só dublados, só legendados, ano de lançamento, ano em que chegou ao streaming no Brasil,
-  número de temporadas e ordenação.
-- **Detalhes (página própria):** trailer, sinopse, elenco, direção, notas IMDb/TMDB e, para cada plataforma,
-  **áudio e legendas disponíveis**, com link direto.
+- **Estreias:** filmes, séries novas e temporadas novas que chegaram a qualquer streaming no Brasil, ou para alugar ou
+  comprar, hoje, na semana ou no mês. Só conta o que estreou nos últimos 12 meses.
+  Filmes, Séries e Episódios novos ficam em seções próprias, com filtros por gênero e "Em português" (dublado ou nacional).
+  A data é a da chegada à **primeira** plataforma, contando aluguel e compra; entrar em outra depois não a muda.
+  Os filtros continuam na próxima vez que o app abrir.
+- **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete.
+- **Buscar:** pelo título ou explorando por tipo, gêneros (todos juntos ou qualquer um), áudio em português, ano de
+  lançamento, número de temporadas, nota e ordenação. "Ocultar infantis" só vale ao explorar: quem digita um nome vê tudo.
+- **Detalhes:** onde assistir com áudio, legendas, planos e preços; notas, sinopse, elenco, trailer, parecidos e compartilhar.
+- **Salvos:** para ver e assistidos, acompanhamento de séries por episódio, sorteio "O que ver hoje?" e sugestões "Para você".
+- **Notificação diária** (padrão: 19h): filmes e séries novos em português; e, para os salvos, chegada ao streaming, dublagem,
+  temporada nova e preço menor. Cada tipo pode ser desligado em Configurações. Dias sem novidade não geram notificação.
+- **Widget** com as estreias do último dia.
 
 ## Fonte de dados
 
 Uma só: a API GraphQL que o site [justwatch.com](https://www.justwatch.com/br) usa (`apis.justwatch.com/graphql`).
 **Não é oficial**: pode mudar sem aviso. Se algum campo deixar de existir, o app tenta de novo com uma consulta mínima.
+Os textos são pedidos em `pt-BR`; `pt` traz títulos e sinopses de Portugal.
 Não precisa de chave. Uso pessoal.
 
 ## Atualização dos lançamentos
@@ -33,12 +32,17 @@ Não precisa de chave. Uso pessoal.
 O workflow `lancamentos.yml` roda a cada 2 horas e salva no ramo `dados`:
 
 - `lancamentos.json`: a lista dos últimos 30 dias, que o app lê;
+- `avisos.json`: chegadas, temporadas, dublagens e quedas de preço dos últimos 14 dias, de títulos de qualquer ano. O app usa
+  as que são de títulos salvos;
+- `embreve.json`: estreias com dia marcado;
 - `chegadas.json`: a primeira data de chegada de cada título, guardada por 400 dias. Se o JustWatch mudar a data depois,
   vale a que já estava guardada.
 
-Cada execução baixa só ontem e hoje; uma vez por semana os 30 dias são conferidos de novo.
-O aparelho guarda uma cópia para abrir rápido e sem internet. O GitHub às vezes atrasa ou pula
-execuções: se a lista tiver mais de 3 horas, o app completa o que falta direto do JustWatch.
+Cada execução baixa só ontem e hoje; uma vez por dia confere notas, áudio e ofertas da lista, e uma vez por semana os 30 dias.
+
+**O app só lê esses arquivos**: nunca monta a lista direto do JustWatch. Guarda uma cópia para abrir rápido e sem internet.
+Se o GitHub atrasar, a lista fica como estava e o app avisa depois de 12 horas. Busca, detalhes e sugestões consultam o JustWatch
+na hora, porque dependem do que a pessoa pediu.
 
 As regras ficam no módulo `core`, usado pelo app e pelo workflow. Para rodar à mão: `./gradlew :core:run --args="/caminho/da/pasta"`.
 

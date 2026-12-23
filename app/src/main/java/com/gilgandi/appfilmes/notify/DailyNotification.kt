@@ -21,12 +21,19 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.gilgandi.appfilmes.MainActivity
 import com.gilgandi.appfilmes.R
-import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.Kind
+import com.gilgandi.appfilmes.data.NewsEvent
+import com.gilgandi.appfilmes.data.NewsKind
+import com.gilgandi.appfilmes.data.PAID_TYPES
+import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleasesRepository
 import com.gilgandi.appfilmes.data.SavedRepository
 import com.gilgandi.appfilmes.data.Title
+import com.gilgandi.appfilmes.data.brands
+import com.gilgandi.appfilmes.notify.DailyNotification.Option
+import com.gilgandi.appfilmes.ui.formatIsoDate
+import com.gilgandi.appfilmes.ui.formatPrice
 import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -38,6 +45,7 @@ import java.util.concurrent.TimeUnit
 object DailyNotification {
     private const val WORK = "novidades-do-dia"
     private const val CHANNEL = "novidades"
+    private const val CHANNEL_SAVED = "salvos"
     private const val ID = 1
     private const val MAX_LINES = 15
 
@@ -45,6 +53,24 @@ object DailyNotification {
         NotificationManagerCompat.from(context).areNotificationsEnabled() &&
             (Build.VERSION.SDK_INT < 33 ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+
+    /** O que pode ser ligado e desligado em Configurações. */
+    enum class Option(val label: String, val detail: String, val default: Boolean) {
+        ALL("Receber notificações", "Uma vez por dia, só quando houver novidade", true),
+        MOVIES("Filmes novos", "Chegaram ao streaming, ao aluguel ou à compra", true),
+        SHOWS("Séries novas", "Primeira temporada", true),
+        SAVED("Títulos salvos", "Chegou ao streaming, ganhou dublagem ou temporada", true),
+        PRICES("Preço dos salvos", "Aluguel ou compra ficou mais barato", true),
+        ANY_AUDIO("Incluir legendados", "Nos filmes e séries novos. Os salvos avisam sempre", false),
+    }
+
+    fun isOn(context: Context, o: Option): Boolean = NotifiedStore(context).isOn(o)
+
+    fun set(context: Context, o: Option, on: Boolean) {
+        NotifiedStore(context).set(o, on)
+        if (o != Option.ALL) return
+        if (!on) WorkManager.getInstance(context).cancelUniqueWork(WORK) else if (allowed(context)) schedule(context)
+    }
 
     fun time(context: Context): LocalTime = NotifiedStore(context).time
 
@@ -56,6 +82,7 @@ object DailyNotification {
         NotifiedStore(context).setTime(time, nextDay = if (isToday) today else today.plusDays(1))
         val hour = "%02d:%02d".format(time.hour, time.minute)
         if (!allowed(context)) return "Hora salva: $hour. Falta permitir as notificações."
+        if (!isOn(context, Option.ALL)) return "Hora salva: $hour. As notificações estão desligadas."
         schedule(context)
         return "Próxima notificação: ${if (isToday) "hoje" else "amanhã"} às $hour"
     }
@@ -63,6 +90,7 @@ object DailyNotification {
     /** Agenda a próxima no dia e hora guardados, ou já, se a hora passou sem ela sair. */
     fun schedule(context: Context) {
         val store = NotifiedStore(context)
+        if (!store.isOn(Option.ALL)) return
         val next = maxOf(store.nextDay, LocalDate.now()).atTime(store.time)
         val at = maxOf(next, LocalDateTime.now()).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val work = PeriodicWorkRequestBuilder<DailyWorker>(1, TimeUnit.DAYS)
@@ -72,21 +100,64 @@ object DailyNotification {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, work)
     }
 
+    /** Abre o app nos títulos anunciados, ou direto em um deles. */
+    private fun open(context: Context, code: Int, fill: Intent.() -> Unit): PendingIntent = PendingIntent.getActivity(
+        context, code,
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).apply(fill),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun openTitle(context: Context, code: Int, id: String, title: String) = open(context, code) {
+        putExtra(MainActivity.EXTRA_ID, id)
+        putExtra(MainActivity.EXTRA_TITLE, title)
+    }
+
+    private fun createChannels(context: Context) = NotificationManagerCompat.from(context).createNotificationChannels(
+        listOf(
+            NotificationChannel(CHANNEL, "Novidades do dia", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL_SAVED, "Títulos salvos e lembretes", NotificationManager.IMPORTANCE_DEFAULT),
+        ),
+    )
+
+    /** Um aviso por título salvo ou lembrete: tocar abre o título. */
+    @SuppressLint("MissingPermission") // conferido em allowed()
+    fun showTitle(context: Context, id: String, title: String, text: String) {
+        createChannels(context)
+        NotificationManagerCompat.from(context).notify(
+            id, ID,
+            NotificationCompat.Builder(context, CHANNEL_SAVED)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(openTitle(context, id.hashCode(), id, title))
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    fun describe(e: NewsEvent): String {
+        val offers = e.offers.filter { if (e.kind == NewsKind.RENT) it.monetization in PAID_TYPES else it.isStreaming }
+        val where = brands(offers.ifEmpty { e.offers }).take(2).joinToString(" e ") { it.name }
+        val at = if (where.isEmpty()) "" else ": $where"
+        return when (e.kind) {
+            NewsKind.STREAMING -> "Chegou ao streaming$at"
+            NewsKind.RENT -> "Já dá para alugar ou comprar$at"
+            NewsKind.SEASON -> "Temporada ${e.season ?: "nova"} chegou$at"
+            NewsKind.DUBBED -> "Ganhou dublagem em português$at"
+            NewsKind.PRICE -> "Ficou mais barato, de ${formatPrice(e.oldPrice ?: 0.0)} por ${formatPrice(e.price ?: 0.0)}$at"
+        }
+    }
+
     @SuppressLint("MissingPermission") // conferido em allowed()
     fun show(context: Context, items: List<Title>) {
-        val manager = NotificationManagerCompat.from(context)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Novidades do dia", NotificationManager.IMPORTANCE_DEFAULT),
-        )
-        val open = PendingIntent.getActivity(
-            context, 0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        createChannels(context)
+        val open = items.singleOrNull()?.let { openTitle(context, 0, it.detailsId, it.title) }
+            ?: open(context, 0) { putExtra(MainActivity.EXTRA_IDS, items.map { it.jwId }.toTypedArray()) }
         val ordered = items.sortedBy { if (it.kind == Kind.MOVIE) 2 else if (it.season == 1) 1 else 0 }
         val lines = ordered.take(MAX_LINES).map(::line) +
             listOfNotNull((ordered.size - MAX_LINES).takeIf { it > 0 }?.let { "e mais $it no app" })
-        manager.notify(
+        NotificationManagerCompat.from(context).notify(
             ID,
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
@@ -104,7 +175,7 @@ object DailyNotification {
         return listOfNotNull(
             count(items.count { it.kind != Kind.MOVIE && it.season != 1 }, "temporada nova", "temporadas novas"),
             count(items.count { it.kind != Kind.MOVIE && it.season == 1 }, "série nova", "séries novas"),
-            count(items.count { it.kind == Kind.MOVIE }, "filme dublado", "filmes dublados"),
+            count(items.count { it.kind == Kind.MOVIE }, "filme novo", "filmes novos"),
         ).joinToString(", ")
     }
 
@@ -125,6 +196,9 @@ class NotifiedStore(context: Context) {
 
     private val lastDay: LocalDate? get() = prefs.getString("dia", null)?.let(LocalDate::parse)
 
+    fun isOn(o: Option): Boolean = prefs.getBoolean("op_${o.name}", o.default)
+    fun set(o: Option, on: Boolean) = prefs.edit().putBoolean("op_${o.name}", on).apply()
+
     /** Hora escolhida nas configurações. */
     val time: LocalTime get() = LocalTime.ofSecondOfDay(prefs.getInt("hora", DEFAULT_MINUTES) * 60L)
 
@@ -142,13 +216,13 @@ class NotifiedStore(context: Context) {
     private val entries: Set<String> get() = prefs.getStringSet("avisados", null).orEmpty() // "yyyy-MM-dd|id"
     val ids: Set<String> get() = entries.map { it.substringAfter('|') }.toSet()
 
-    fun done(day: LocalDate, dataUntil: LocalDate, items: List<Title>) {
+    fun done(day: LocalDate, dataUntil: LocalDate, keys: List<String>) {
         val keepFrom = day.minusDays(60).toString()
         prefs.edit()
             .putString("dia", day.toString())
             .putString("proxima", day.plusDays(1).toString())
             .putString("dados_ate", dataUntil.toString())
-            .putStringSet("avisados", entries.filter { it >= keepFrom }.toSet() + items.map { "$day|${it.jwId}" })
+            .putStringSet("avisados", entries.filter { it >= keepFrom }.toSet() + keys.map { "$day|$it" })
             .apply()
     }
 
@@ -160,27 +234,59 @@ class NotifiedStore(context: Context) {
 class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val context = applicationContext
+        val store = NotifiedStore(context)
         // Sem permissão não marca nada como avisado; o app agenda de novo quando ela for dada.
-        if (!DailyNotification.allowed(context)) return Result.success()
+        if (!DailyNotification.allowed(context) || !store.isOn(Option.ALL)) return Result.success()
         val today = LocalDate.now()
-        val cache = try {
-            ReleasesRepository(context, JustWatchApi()).load(force = true)
+        remind(context, today)
+        val data = try {
+            ReleasesRepository(context).load(force = true)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             return Result.retry()
         }
-        val dataUntil = cache.syncedThrough?.let(LocalDate::parse) ?: return Result.retry()
-        if (dataUntil < today.minusDays(1)) return Result.retry() // faltou baixar algum dia
-        val store = NotifiedStore(context)
+        val dataUntil = data.releases.syncedThrough?.let(LocalDate::parse) ?: return Result.retry()
+        if (dataUntil < today.minusDays(1)) return Result.retry() // a lista do repositório atrasou
         // Desde os últimos dados avisados: pega o que entrou depois do último aviso, dias com o celular
         // desligado e dias em que a lista do repositório atrasou.
-        val since = maxOf(store.dataUntil ?: today, today.minusDays(7))
-        val saved = SavedRepository(context).load().map { it.title.detailsId }.toSet()
-        val items = ReleaseFeed.toNotify(cache.items, saved, since.toString(), store.ids)
+        val since = maxOf(store.dataUntil ?: today, today.minusDays(7)).toString()
+        val saved = SavedRepository(context).load().associateBy { it.title.jwId }
+
+        val news = ReleaseFeed.savedNews(data.news, saved.keys, since, store.ids).filter { e ->
+            val item = saved.getValue(e.id)
+            when (e.kind) {
+                NewsKind.PRICE -> store.isOn(Option.PRICES) && !item.watched && item.title.platforms.isEmpty()
+                NewsKind.SEASON -> store.isOn(Option.SAVED)
+                else -> store.isOn(Option.SAVED) && !item.watched
+            }
+        }
+        // Tudo do mesmo título cabe num aviso só.
+        news.groupBy { it.id }.values.forEach { list ->
+            val text = list.map(DailyNotification::describe).distinct().joinToString("\n")
+            DailyNotification.showTitle(context, list.first().id, list.first().title, text)
+        }
+
+        val items = ReleaseFeed.toNotify(data.releases.items, saved.keys, since, store.ids, store.isOn(Option.ANY_AUDIO))
+            .filter { store.isOn(if (it.kind == Kind.MOVIE) Option.MOVIES else Option.SHOWS) }
         if (items.isNotEmpty()) DailyNotification.show(context, items)
-        store.done(today, dataUntil, items)
+
+        store.done(today, dataUntil, items.map { it.jwId } + news.map { it.key })
         DailyNotification.schedule(context)
         return Result.success()
+    }
+
+    /** Lembretes de "Em breve" cujo dia chegou. Vêm antes da lista: não dependem dela. */
+    private fun remind(context: Context, today: LocalDate) {
+        val prefs = Prefs(context)
+        val all = prefs.reminders
+        val due = all.filterValues { it.day <= today.toString() }
+        due.values.forEach { u ->
+            val season = u.title.season?.let { "Temporada $it" } ?: "Estreia"
+            val day = if (u.day == today.toString()) "hoje" else "em ${formatIsoDate(u.day)}"
+            val where = brands(u.where).joinToString(" e ") { it.name }.ifEmpty { "nos cinemas" }
+            DailyNotification.showTitle(context, u.title.detailsId, u.title.title, "$season $day: $where")
+        }
+        if (due.isNotEmpty()) prefs.reminders = all - due.keys
     }
 }

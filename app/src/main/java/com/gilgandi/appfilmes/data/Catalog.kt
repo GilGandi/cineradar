@@ -14,62 +14,82 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.time.LocalDate
+import com.gilgandi.appfilmes.widget.NewsWidget
 import java.util.concurrent.TimeUnit
 
+/** Tudo o que o coletor publica. */
+data class Published(val releases: DailyCache, val news: List<NewsEvent>, val upcoming: List<Upcoming>)
+
 /**
- * Lançamentos: a lista fica no ramo "dados" do repositório, atualizada pelo GitHub Actions
- * (lancamentos.yml). O aparelho só guarda uma cópia para abrir rápido e sem internet.
- * Se ela tiver mais de 3 horas ou não responder, o app completa direto do JustWatch.
+ * Lançamentos, avisos dos salvos e estreias futuras: só vêm do ramo "dados" do repositório, atualizado
+ * pelo GitHub Actions (lancamentos.yml). O aparelho guarda uma cópia para abrir rápido e sem internet
+ * e nunca monta a lista por conta própria.
  */
-class ReleasesRepository(context: Context, private val jw: JustWatchApi) {
-    private val file = File(context.filesDir, "lancamentos.json")
+class ReleasesRepository(private val context: Context) {
+    private val dir = context.filesDir
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    fun readCache(): DailyCache? = runCatching { if (file.exists()) decode(file.readText()) else null }.getOrNull()
-
-    private fun decode(text: String): DailyCache? =
-        json.decodeFromString(DailyCache.serializer(), text).takeIf { it.version == ReleaseFetcher.CACHE_VERSION }
-
-    private fun writeCache(c: DailyCache) {
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(json.encodeToString(DailyCache.serializer(), c))
-        tmp.renameTo(file)
+    fun readCache(): Published? {
+        val releases = read(RELEASES, ::decodeReleases) ?: return null
+        return Published(releases, read(NEWS, ::decodeNews).orEmpty(), read(UPCOMING, ::decodeUpcoming).orEmpty())
     }
 
-    /** [force] = busca de novo mesmo que a cópia do aparelho ainda seja recente. */
-    suspend fun load(force: Boolean): DailyCache = withContext(Dispatchers.IO) {
-        lock.withLock { // o app e a notificação diária usam o mesmo arquivo
-            val today = LocalDate.now()
+    private fun decodeReleases(text: String): DailyCache? = json.decodeFromString(DailyCache.serializer(), text).takeIf { it.version == VERSION }
+    private fun decodeNews(text: String): List<NewsEvent>? = json.decodeFromString(NewsFile.serializer(), text).takeIf { it.version == VERSION }?.events
+    private fun decodeUpcoming(text: String): List<Upcoming>? = json.decodeFromString(UpcomingFile.serializer(), text).takeIf { it.version == VERSION }?.items
+
+    private fun <T> read(name: String, decode: (String) -> T?): T? =
+        runCatching { File(dir, name).takeIf { it.exists() }?.let { decode(it.readText()) } }.getOrNull()
+
+    private fun write(name: String, text: String) {
+        val tmp = File(dir, "$name.tmp")
+        tmp.writeText(text)
+        tmp.renameTo(File(dir, name))
+    }
+
+    /** [force] = busca de novo mesmo que a cópia do aparelho ainda seja recente. Sem resposta, a cópia continua valendo. */
+    suspend fun load(force: Boolean): Published = withContext(Dispatchers.IO) {
+        lock.withLock { // o app, o widget e a notificação diária usam os mesmos arquivos
             val cached = readCache()
-            val recent = System.currentTimeMillis() - file.lastModified() < RECHECK_MS
-            if (!force && cached != null && cached.day == today.toString() && recent) return@withLock cached
-            val remote = runCatching { decode(download()) }.getOrNull()
+            val recent = System.currentTimeMillis() - File(dir, RELEASES).lastModified() < RECHECK_MS
+            if (!force && cached != null && recent) return@withLock cached
+            val text = try {
+                download(RELEASES)
+            } catch (e: java.io.IOException) {
+                throw ApiException("Sem conexão com o GitHub. Verifique a internet.")
+            }
             ensureActive()
-            if (remote != null && System.currentTimeMillis() - remote.loadedAt < STALE_MS) {
-                writeCache(remote)
-                return@withLock remote
-            }
-            // O agendamento do GitHub às vezes atrasa ou falha: completa o que falta direto do JustWatch.
-            val base = listOfNotNull(remote, cached).maxByOrNull { it.loadedAt }
-            try {
-                ReleaseFetcher(jw).update(base, today).also(::writeCache)
-            } catch (e: ApiException) {
-                remote?.also(::writeCache) ?: throw e
-            }
+            val releases = runCatching { decodeReleases(text) }.getOrNull()
+                ?: throw ApiException("A lista ainda está sendo preparada para esta versão do app. Tente em alguns minutos.")
+            // Os outros dois são complementos: se um falhar, fica o que já se tinha.
+            val news = extra(NEWS, ::decodeNews) ?: cached?.news.orEmpty()
+            val upcoming = extra(UPCOMING, ::decodeUpcoming) ?: cached?.upcoming.orEmpty()
+            write(RELEASES, text)
+            SavedRepository(context).refresh(releases.items, news)
+            NewsWidget.refresh(context)
+            Published(releases, news, upcoming)
         }
     }
 
-    private fun download(): String =
-        client.newCall(Request.Builder().url(URL).build()).execute().use { resp ->
-            if (!resp.isSuccessful) throw ApiException("O repositório respondeu HTTP ${resp.code}.")
+    private fun <T> extra(name: String, decode: (String) -> T?): T? = runCatching {
+        val text = download(name)
+        decode(text)?.also { write(name, text) }
+    }.getOrNull()
+
+    private fun download(name: String): String =
+        client.newCall(Request.Builder().url(BASE + name).build()).execute().use { resp ->
+            if (!resp.isSuccessful) throw ApiException("O GitHub respondeu HTTP ${resp.code}. Tente de novo mais tarde.")
             resp.body?.string().orEmpty()
         }
 
     private companion object {
-        const val URL = "https://raw.githubusercontent.com/GilGandi/cineradar/dados/lancamentos.json"
+        const val VERSION = ReleaseFetcher.CACHE_VERSION
+        const val BASE = "https://raw.githubusercontent.com/GilGandi/cineradar/dados/"
+        const val RELEASES = "lancamentos.json"
+        const val NEWS = "avisos.json"
+        const val UPCOMING = "embreve.json"
         val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
         const val RECHECK_MS = 60 * 60 * 1000L
-        const val STALE_MS = 3 * 60 * 60 * 1000L
         val lock = Mutex()
     }
 }
@@ -83,14 +103,14 @@ enum class SearchType(val label: String, val objectTypes: List<String>) {
 }
 
 /**
- * [api] = ordenação feita pelo JustWatch. Sem [api], o app pega os mais populares
- * que passam nos filtros e ordena no aparelho (evita títulos obscuros no topo).
+ * [pooled] = o app pega os mais populares que passam nos filtros e ordena no aparelho
+ * (a ordem do JustWatch traz títulos obscuros, e "recentes" começa em 2099).
  */
-enum class SortBy(val label: String, val api: String?) {
-    POPULAR("Populares", "POPULAR"),
-    RATING("Melhor nota IMDb", null),
-    NEWEST("Mais recentes", "RELEASE_YEAR"),
-    SEASONS("Mais temporadas", null),
+enum class SortBy(val label: String, val heading: String, val pooled: Boolean) {
+    POPULAR("Populares", "Populares no Brasil", false),
+    RATING("Melhor nota IMDb", "Melhores notas no IMDb", true),
+    NEWEST("Mais recentes", "Estreias mais recentes", true),
+    SEASONS("Mais temporadas", "Séries com mais temporadas", true),
 }
 
 data class SearchFilters(
@@ -110,12 +130,16 @@ data class SearchFilters(
         get() = query.isBlank() && genres.isEmpty() && yearFrom == null &&
             !seasonsActive && minImdb == null && !dubbed && type == SearchType.BOTH
 
+    /** Quem digita um nome já sabe o que quer: "Ocultar infantis" só vale para explorar. */
+    val hidingKids: Boolean get() = hideKids && query.isBlank() && "ani" !in genres
+
     /** Filtro de temporadas só vale quando séries estão ligadas. */
     val seasonsActive: Boolean get() = seasonsMin != null && type != SearchType.MOVIE
 
     /** Filtros que o JustWatch não faz: aplicados no aparelho. */
     fun matchesLocally(t: Title): Boolean {
         if (matchAll && genres.size > 1 && !genres.all { it in t.genreCodes }) return false
+        if (hidingKids && t.isKids) return false
         if (dubbed && !t.portugueseAudio) return false
         if (seasonsActive) {
             if (t.kind == Kind.MOVIE) return false // "3 temporadas ou mais" não inclui filmes
@@ -187,80 +211,182 @@ class SearchEngine(private val jw: JustWatchApi, context: Context) {
     }
 
     private suspend fun fetch(f: SearchFilters, offset: Int, want: Int): Pair<Result, Boolean> = coroutineScope {
-        // Infantis são filtrados aqui pela classificação indicativa (o JustWatch não sabe fazer isso).
-        val hideKids = f.hideKids && "ani" !in f.genres
+        val typed = f.query.isNotBlank()
+        val today = LocalDate.now()
         val objectTypes = if (f.sort == SortBy.SEASONS || f.seasonsActive) listOf("SHOW") else f.type.objectTypes
         // Ordenação local: junta um "bolo" dos populares e ordena aqui, sem paginação.
-        val pooled = f.sort.api == null
+        val pooled = f.sort.pooled
         if (pooled && offset > 0) return@coroutineScope Result(emptyList(), offset, false) to true
-        // Para nota, exige um mínimo para não trazer títulos com poucos votos.
-        val imdbMin = f.minImdb ?: if (f.sort == SortBy.RATING) 7.0 else null
+        // Explorando pela nota, pula o que é fraco. Com nome digitado, só ordena.
+        val imdbMin = f.minImdb ?: if (f.sort == SortBy.RATING && !typed) 7.0 else null
+        val recent = f.sort == SortBy.NEWEST
 
         suspend fun page(off: Int) = jw.search(
             query = f.query,
             objectTypes = objectTypes,
             genres = f.genres.toList(),
             excludeGenres = emptyList(),
-            yearMin = f.yearFrom,
-            yearMax = null,
+            yearMin = f.yearFrom ?: if (recent && !typed) today.year - 1 else null,
+            yearMax = if (recent) today.year else null,
             imdbMin = imdbMin,
-            sortBy = f.sort.api ?: "POPULAR",
+            sortBy = "POPULAR",
             offset = off,
         )
-        fun keep(list: List<Title>) = list.filter { f.matchesLocally(it) && !(hideKids && it.isKids) }
+        fun keep(list: List<Title>) = list.filter { t ->
+            f.matchesLocally(t) && when (f.sort) {
+                SortBy.RATING -> typed || (t.imdbVotes ?: 0) >= MIN_VOTES
+                SortBy.NEWEST -> t.available && t.releaseDate != null && t.releaseDate!! <= today.toString()
+                else -> true
+            }
+        }
+        // Uma falha passageira não pode sumir com 40 títulos: tenta duas vezes.
+        suspend fun tryPage(off: Int) = runCatching { page(off) }.recoverCatching { e ->
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            page(off)
+        }
 
         val out = mutableListOf<Title>()
         var off = offset
         var more = true
-        // Primeira leva em paralelo: 8 páginas no modo "bolo", 2 no normal.
+        var failure: Throwable? = null
+        // Primeira leva em paralelo: 8 páginas no modo "bolo", 2 no normal. Para na primeira que falhar,
+        // e "carregar mais" recomeça dela.
         val first = if (pooled) 8 else 2
-        val pages = (0 until first).map { i -> async { runCatching { page(offset + i * 40) } } }.awaitAll()
-        pages.forEach { r -> r.getOrNull()?.let { p -> out += keep(p.titles); more = p.hasMore } }
-        if (pages.all { it.isFailure }) throw pages.first().exceptionOrNull()!!
-        off += first * 40
+        val pages = (0 until first).map { i -> async { tryPage(offset + i * 40) } }.awaitAll()
+        ensureActive()
+        for (r in pages) {
+            val p = r.getOrElse { failure = it; null } ?: break
+            out += keep(p.titles)
+            more = p.hasMore
+            off += 40
+        }
+        if (off == offset) throw failure!!
         // Normal: se os filtros locais cortaram muito, busca mais algumas páginas.
         var tries = 0
-        var extraFailed = false
-        while (!pooled && out.size < want && more && tries < 3) {
-            val p = runCatching { page(off) }.getOrNull()
-            if (p == null) { extraFailed = true; break }
+        while (!pooled && failure == null && out.size < want && more && tries < 8) {
+            val p = tryPage(off).getOrElse { failure = it; null } ?: break
             out += keep(p.titles)
             more = p.hasMore
             off += 40
             tries++
         }
+        ensureActive()
         val unique = out.distinctBy { it.jwId }
         val result = when (f.sort) {
             SortBy.RATING -> Result(unique.sortedByDescending { it.imdbScore ?: 0.0 }, off, false)
             SortBy.SEASONS -> Result(unique.sortedByDescending { it.totalSeasons ?: 0 }, off, false)
-            else -> Result(unique, off, more)
+            SortBy.NEWEST -> Result(unique.sortedByDescending { it.releaseDate }, off, false)
+            SortBy.POPULAR -> Result(unique, off, more)
         }
-        result to (pages.none { it.isFailure } && !extraFailed)
+        result to (failure == null)
     }
 
     companion object {
         const val TTL_MS = 12 * 60 * 60 * 1000L
-        const val CACHE_VERSION = 5
+        const val CACHE_VERSION = 6
+        private const val MIN_VOTES = 1000
     }
 }
 
 // ---------------- Salvos ----------------
 
+/**
+ * [episodes] = episódios de cada temporada e [seen] = até qual a pessoa já viu, para séries.
+ */
 @kotlinx.serialization.Serializable
-data class SavedItem(val title: Title, val savedAt: Long, val watched: Boolean = false)
+data class SavedItem(
+    val title: Title,
+    val savedAt: Long,
+    val watched: Boolean = false,
+    val episodes: Map<Int, Int> = emptyMap(),
+    val seen: Map<Int, Int> = emptyMap(),
+) {
+    val seenCount: Int get() = seen.values.sum()
+    val left: Int get() = episodes.entries.sumOf { (s, n) -> (n - (seen[s] ?: 0)).coerceAtLeast(0) }
+
+    /** Próximo episódio a ver: temporada e número. Nulo = nada marcado ou tudo visto. */
+    val next: Pair<Int, Int>?
+        get() = if (seenCount == 0) null
+        else episodes.toSortedMap().entries.firstOrNull { (s, n) -> (seen[s] ?: 0) < n }?.let { it.key to (seen[it.key] ?: 0) + 1 }
+}
+
+/** Troca a contagem de episódios. Uma série já toda vista volta para "Para ver" se ganhou episódios. */
+fun SavedItem.withEpisodes(counts: Map<Int, Int>): SavedItem {
+    val new = copy(episodes = counts)
+    return if (watched && seen.isNotEmpty() && new.left > 0) new.copy(watched = false) else new
+}
 
 /** Títulos salvos pela pessoa, guardados no aparelho. */
 class SavedRepository(context: Context) {
     private val file = File(context.filesDir, "salvos.json")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val type = kotlinx.serialization.builtins.ListSerializer(SavedItem.serializer())
 
-    fun load(): List<SavedItem> = runCatching {
-        if (file.exists()) json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(SavedItem.serializer()), file.readText()) else emptyList()
-    }.getOrDefault(emptyList())
+    fun load(): List<SavedItem> = synchronized(LOCK) {
+        runCatching { if (file.exists()) json.decodeFromString(type, file.readText()) else emptyList() }.getOrDefault(emptyList())
+    }
 
-    fun save(items: List<SavedItem>) {
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(json.encodeToString(kotlinx.serialization.builtins.ListSerializer(SavedItem.serializer()), items))
-        tmp.renameTo(file)
+    /** Lê, muda e grava de uma vez: o app e a notificação podem mexer ao mesmo tempo. */
+    fun update(change: (List<SavedItem>) -> List<SavedItem>): List<SavedItem> = synchronized(LOCK) {
+        val old = load()
+        val new = change(old)
+        if (new != old) {
+            val tmp = File(file.parentFile, file.name + ".tmp")
+            tmp.writeText(json.encodeToString(type, new))
+            tmp.renameTo(file)
+        }
+        new
+    }
+
+    /** Atualiza notas, áudio e plataformas dos salvos com o que o repositório publicou. */
+    fun refresh(releases: List<Title>, news: List<NewsEvent>) = update { list -> list.map { it.refreshed(releases, news) } }
+
+    private companion object {
+        val LOCK = Any()
+    }
+}
+
+/** O salvo com os dados novos que aparecerem para ele nos lançamentos e nos avisos. */
+fun SavedItem.refreshed(releases: List<Title>, news: List<NewsEvent>): SavedItem {
+    val fresh = releases.filter { it.detailsId == title.jwId }.maxByOrNull { it.season ?: 0 }
+    var t = title
+    if (fresh != null) t = t.copy(
+        title = fresh.title,
+        originalTitle = fresh.originalTitle ?: t.originalTitle,
+        genres = fresh.genres,
+        genreCodes = fresh.genreCodes,
+        totalSeasons = maxOf(fresh.totalSeasons ?: 0, t.totalSeasons ?: 0).takeIf { it > 0 },
+        imdbScore = fresh.imdbScore ?: t.imdbScore,
+        imdbVotes = fresh.imdbVotes ?: t.imdbVotes,
+        tomatoMeter = fresh.tomatoMeter ?: t.tomatoMeter,
+        offers = fresh.offers,
+    )
+    // Avisos trazem as ofertas de títulos antigos, que não entram na lista de lançamentos.
+    else news.firstOrNull { it.id == title.jwId && it.kind != NewsKind.PRICE && it.offers.isNotEmpty() }?.let { t = t.copy(offers = it.offers) }
+    // Temporada nova de uma série acompanhada entra na conta do que falta ver.
+    val season = fresh?.season
+    val total = fresh?.episodes
+    if (episodes.isEmpty() || season == null || total == null) return copy(title = t)
+    return copy(title = t).withEpisodes(episodes + (season to total))
+}
+
+// ---------------- Preferências ----------------
+
+/** Escolhas que valem na próxima vez que o app abrir. */
+class Prefs(context: Context) {
+    private val p = context.getSharedPreferences("preferencias", Context.MODE_PRIVATE)
+
+    fun get(key: String, default: String): String = p.getString(key, null) ?: default
+    fun put(key: String, value: String) = p.edit().putString(key, value).apply()
+
+    /** Lembretes de "Em breve": id do título -> estreia. */
+    var reminders: Map<String, Upcoming>
+        get() = runCatching { json.decodeFromString(type, get(REMINDERS, "{}")) }.getOrDefault(emptyMap())
+        set(v) = put(REMINDERS, json.encodeToString(type, v))
+
+    private companion object {
+        const val REMINDERS = "lembretes"
+        val json = Json { ignoreUnknownKeys = true }
+        val type = kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.serializer<String>(), Upcoming.serializer())
     }
 }

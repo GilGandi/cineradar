@@ -1,6 +1,7 @@
 package com.gilgandi.appfilmes.ui
 
 import android.net.Uri
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,27 +12,40 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.gilgandi.appfilmes.data.Brand
+import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.Offer
+import com.gilgandi.appfilmes.data.SavedItem
+import com.gilgandi.appfilmes.data.brands
+import com.gilgandi.appfilmes.data.planLabel
+import java.util.Locale
 
-private val LANG_PT = mapOf(
-    "pt" to "português", "en" to "inglês", "es" to "espanhol", "fr" to "francês", "de" to "alemão",
-    "it" to "italiano", "ja" to "japonês", "ko" to "coreano", "zh" to "chinês", "hi" to "hindi",
-)
-
-private fun langList(codes: List<String>): String =
-    codes.sortedByDescending { it == "pt" }.joinToString { LANG_PT[it] ?: it }
+/** Português e inglês primeiro; a Netflix informa mais de 30 línguas, então o resto vira uma contagem. */
+private fun langList(codes: List<String>): String {
+    val names = codes.sortedBy { listOf("pt", "en").indexOf(it).takeIf { i -> i >= 0 } ?: 2 }.map { Locale(it).getDisplayLanguage(PT_BR) }
+    return if (names.size <= 5) names.joinToString() else names.take(4).joinToString() + " e mais ${names.size - 4}"
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -44,6 +58,9 @@ fun DetailsScreen(
     onToggleSave: () -> Unit = {},
     onToggleWatched: () -> Unit = {},
     onRetry: () -> Unit = {},
+    progress: SavedItem? = null,
+    onSeen: (season: Int, count: Int) -> Unit = { _, _ -> },
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
     scroll: androidx.compose.foundation.ScrollState = rememberScrollState(),
 ) {
     val context = LocalContext.current
@@ -52,10 +69,14 @@ fun DetailsScreen(
     val preview = ds.preview
     val name = t?.title ?: ""
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") } },
+                actions = {
+                    t?.let { title -> IconButton(onClick = { context.shareTitle(title, d?.justWatchUrl) }) { Icon(Icons.Filled.Share, "Compartilhar") } }
+                },
             )
         },
     ) { padding ->
@@ -101,7 +122,7 @@ fun DetailsScreen(
                         Spacer(Modifier.height(6.dp))
                         val info = listOfNotNull(
                             t?.year?.toString(),
-                            d?.runtime?.let { if (it >= 60) "${it / 60}h${"%02d".format(it % 60)}" else "$it min" },
+                            d?.runtime?.let(::formatRuntime),
                             d?.ageCertification?.let { "Classificação $it" },
                         ).joinToString(" · ")
                         if (info.isNotBlank()) Text(info, style = MaterialTheme.typography.labelLarge)
@@ -118,7 +139,12 @@ fun DetailsScreen(
                     )
                     if (scores.isNotEmpty()) {
                         Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Letra grande: dois por linha, para nada ficar cortado.
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.1f) 2 else 4,
+                        ) {
                             scores.forEach { (site, value, sub) -> ScoreBox(site, value, sub, Modifier.weight(1f)) }
                         }
                     }
@@ -127,11 +153,11 @@ fun DetailsScreen(
                 Spacer(Modifier.height(10.dp))
                 formatIsoDate(t?.releaseDate)?.let { Text("Lançamento: $it", style = MaterialTheme.typography.bodyMedium) }
                 if (preview?.kind == Kind.SEASON) {
-                    val s = d?.seasons?.find { it.first == preview.season }
+                    val s = d?.seasons?.find { it.number == preview.season }
                     Text(
                         listOfNotNull(
                             "Temporada ${preview.season ?: "?"}",
-                            formatIsoDate(s?.second ?: preview.releaseDate)?.let { "estreou $it" },
+                            formatIsoDate(s?.date ?: preview.releaseDate)?.let { "estreou $it" },
                             formatIsoDate(preview.addedAt)?.let { "chegou em $it" },
                             formatIsoDate(preview.episodeAt)?.let { "episódio novo em $it" },
                         ).joinToString(" · "),
@@ -161,7 +187,7 @@ fun DetailsScreen(
                     if (saved) {
                         FilledTonalButton(onClick = onToggleWatched) {
                             if (watched) { Icon(Icons.Filled.Check, null); Spacer(Modifier.width(4.dp)) }
-                            Text(if (watched) "Assistido" else "Marcar assistido")
+                            Text(if (watched) "Assistido" else "Já vi")
                         }
                     }
                     Button(onClick = { context.openUrl(trailer) }) {
@@ -169,12 +195,35 @@ fun DetailsScreen(
                         Spacer(Modifier.width(4.dp))
                         Text("Trailer")
                     }
-                    d?.imdbUrl?.let { url -> OutlinedButton(onClick = { context.openUrl(url) }) { Text("IMDb") } }
-                    d?.justWatchUrl?.let { url -> OutlinedButton(onClick = { context.openUrl(url) }) { Text("JustWatch") } }
                 }
 
+                // Onde assistir, com áudio e legendas
+                Spacer(Modifier.height(16.dp))
+                Text("Onde assistir no Brasil", style = MaterialTheme.typography.titleMedium)
+                val offers = t?.offers.orEmpty()
+                if (offers.any { it.monetization == "CINEMA" }) {
+                    Text("Em cartaz nos cinemas.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                } else if (t?.available != true && !ds.loading) {
+                    Text("Não está em nenhuma plataforma no Brasil agora.", style = MaterialTheme.typography.bodySmall)
+                }
+                listOf(
+                    "Assinatura ou grátis" to brands(offers.filter { it.isStreaming }),
+                    "Aluguel" to brands(offers.filter { it.monetization == "RENT" }).sortedBy { it.main.price ?: Double.MAX_VALUE },
+                    "Compra" to brands(offers.filter { it.monetization == "BUY" }).sortedBy { it.main.price ?: Double.MAX_VALUE },
+                ).forEach { (label, list) ->
+                    if (list.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(label, style = MaterialTheme.typography.labelLarge)
+                        list.forEach { b -> BrandRow(b, national = t?.national == true) { context.openUrl(it.url) } }
+                    }
+                }
+
+                if (d != null && d.seasons.isNotEmpty()) Seasons(d.seasons, progress, preview?.season, onSeen)
+
                 t?.overview?.let {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(16.dp))
+                    Text("Sinopse", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
                     Text(it, style = MaterialTheme.typography.bodyMedium)
                 }
 
@@ -192,34 +241,16 @@ fun DetailsScreen(
                     )
                 }
 
-                // Comentários e críticas em português
+                // Outros sites
                 Spacer(Modifier.height(16.dp))
-                Text("Comentários em português", style = MaterialTheme.typography.titleMedium)
+                Text("Ver em outros sites", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 val qPt = Uri.encode(name)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     FilledTonalButton(onClick = { context.openUrl("https://filmow.com/buscar/?q=$qPt") }) { Text("Filmow") }
                     FilledTonalButton(onClick = { context.openUrl("https://www.adorocinema.com/pesquisar/?q=$qPt") }) { Text("AdoroCinema") }
-                }
-
-                // Onde assistir, com áudio e legendas
-                Spacer(Modifier.height(16.dp))
-                Text("Onde assistir no Brasil", style = MaterialTheme.typography.titleMedium)
-                val offers = t?.offers.orEmpty()
-                if (offers.isEmpty() && !ds.loading) {
-                    Text("Não está em nenhuma plataforma no Brasil agora.", style = MaterialTheme.typography.bodySmall)
-                }
-                listOf(
-                    "Assinatura ou grátis" to offers.filter { it.isStreaming },
-                    "Aluguel" to offers.filter { it.monetization == "RENT" },
-                    "Compra" to offers.filter { it.monetization == "BUY" },
-                ).forEach { (label, list) ->
-                    val unique = list.distinctBy { it.packageId }
-                    if (unique.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(label, style = MaterialTheme.typography.labelLarge)
-                        unique.forEach { o -> OfferRow(o, national = t?.national == true) { context.openUrl(o.url) } }
-                    }
+                    d?.imdbUrl?.let { url -> OutlinedButton(onClick = { context.openUrl(url) }) { Text("IMDb") } }
+                    d?.justWatchUrl?.let { url -> OutlinedButton(onClick = { context.openUrl(url) }) { Text("JustWatch") } }
                 }
 
                 // Parecidos (recomendações do JustWatch)
@@ -242,28 +273,83 @@ fun DetailsScreen(
     }
 }
 
+/** Uma plataforma. Planos e canais dela ficam na mesma linha, cada um com seu link. */
 @Composable
-private fun OfferRow(o: Offer, national: Boolean, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), enabled = o.url != null) {
+private fun BrandRow(b: Brand, national: Boolean, onOpen: (Offer) -> Unit) {
+    val o = b.main
+    Card(onClick = { onOpen(o) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), enabled = o.url != null) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(
-                model = o.icon,
-                contentDescription = o.name,
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)),
-            )
+            PlatformIcon(b, 40.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(o.name, style = MaterialTheme.typography.titleSmall)
-                val dub = if (national) "Nacional" else if ("pt" in o.audio) "Dublado" else if (o.audio.isNotEmpty()) "Sem dublagem" else null
-                val sub = if ("pt" in o.subtitles) "legendado" else if (o.subtitles.isNotEmpty()) "sem legenda em pt" else null
+                Text(b.name, style = MaterialTheme.typography.titleSmall)
+                planLabel(o.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                val dub = if (national) "Nacional" else if ("pt" in b.audio) "Dublado" else if (b.audio.isNotEmpty()) "Sem dublagem" else null
+                val sub = if ("pt" in b.subtitles) "legendado" else if (b.subtitles.isNotEmpty()) "sem legenda em português" else null
                 listOfNotNull(dub, sub).joinToString(" · ").takeIf { it.isNotBlank() }?.let {
-                    Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(it.replaceFirstChar { c -> c.uppercase() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
-                if (o.audio.isNotEmpty()) Text("Áudio: " + langList(o.audio), style = MaterialTheme.typography.bodySmall)
-                if (o.subtitles.isNotEmpty()) Text("Legendas: " + langList(o.subtitles), style = MaterialTheme.typography.bodySmall)
+                if (b.audio.isNotEmpty()) Text("Áudio: " + langList(b.audio), style = MaterialTheme.typography.bodySmall)
+                if (b.subtitles.isNotEmpty()) Text("Legendas: " + langList(b.subtitles), style = MaterialTheme.typography.bodySmall)
+                val others = b.offers.drop(1).filter { it.url != null }
+                if (others.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    others.forEach { v -> AssistChip(onClick = { onOpen(v) }, label = { Text(planLabel(v.name) ?: v.name) }) }
+                }
+            }
+            o.price?.let { price ->
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(formatPrice(price), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    o.oldPrice?.takeIf { it > price }?.let {
+                        Text("era ${formatPrice(it)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
         }
     }
+}
+
+/** Temporadas, com até que episódio a pessoa já viu. */
+@Composable
+private fun Seasons(seasons: List<JustWatchApi.SeasonInfo>, item: SavedItem?, current: Int?, onSeen: (Int, Int) -> Unit) {
+    Spacer(Modifier.height(16.dp))
+    Text("Temporadas", style = MaterialTheme.typography.titleMedium)
+    val next = item?.next
+    Text(
+        when {
+            item == null || item.seenCount == 0 -> "Marque os episódios que já viu para acompanhar a série."
+            next == null -> "Você viu tudo."
+            else -> "Próximo: temporada ${next.first}, episódio ${next.second}."
+        },
+        style = MaterialTheme.typography.bodySmall,
+    )
+    // Séries longas: só a temporada em curso e as vizinhas, até pedir todas.
+    var all by rememberSaveable { mutableStateOf(false) }
+    val focus = next?.first ?: current ?: seasons.first().number
+    val near = seasons.sortedBy { kotlin.math.abs(it.number - focus) }.take(4).map { it.number }.toSet()
+    seasons.filter { all || seasons.size <= 5 || it.number in near }.forEach { s ->
+        val total = s.episodes
+        val seen = item?.seen?.get(s.number) ?: 0
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(if (s.number == 0) "Especiais" else "Temporada ${s.number}", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    listOfNotNull(s.date?.take(4), total?.let { if (seen > 0) "$seen de $it vistos" else "$it episódios" }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (total != null) {
+                TextButton(onClick = { onSeen(s.number, seen - 1) }, enabled = seen > 0, modifier = Modifier.semantics { contentDescription = "Menos um episódio visto da temporada ${s.number}" }) { Text("−1") }
+                TextButton(onClick = { onSeen(s.number, seen + 1) }, enabled = seen < total, modifier = Modifier.semantics { contentDescription = "Mais um episódio visto da temporada ${s.number}" }) { Text("+1") }
+                Checkbox(
+                    checked = seen >= total,
+                    onCheckedChange = { onSeen(s.number, if (it) total else 0) },
+                    modifier = Modifier.semantics { contentDescription = "Vi a temporada ${s.number} inteira" },
+                )
+            }
+        }
+    }
+    if (!all && seasons.size > 5) TextButton(onClick = { all = true }) { Text("Ver as ${seasons.size} temporadas") }
 }
 
 private fun compact(n: Int): String = when {
@@ -272,14 +358,14 @@ private fun compact(n: Int): String = when {
     else -> n.toString()
 }
 
-/** Quadro de nota: todos com o mesmo tamanho, texto numa linha só. */
+/** Quadro de nota: texto numa linha só. */
 @Composable
 private fun ScoreBox(site: String, value: String, sub: String?, modifier: Modifier) {
-    Card(modifier.height(84.dp)) {
+    Card(modifier.heightIn(min = 84.dp)) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(site, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)

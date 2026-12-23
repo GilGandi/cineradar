@@ -9,6 +9,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
@@ -16,33 +18,50 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gilgandi.appfilmes.BuildConfig
+import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.data.Title
+import com.gilgandi.appfilmes.notify.DailyNotification
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(vm: MainViewModel) {
+fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
     val state by vm.state.collectAsStateWithLifecycle()
-    var showAbout by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // Guardados aqui para a lista voltar no mesmo lugar depois de fechar os detalhes.
     val newListState = rememberLazyListState()
+    val soonListState = rememberLazyListState()
+    val savedListState = rememberLazyListState()
     val searchGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     val snackbar = remember { SnackbarHostState() }
     // Rolagem de cada página de detalhes, para voltar no mesmo ponto ao sair de um "parecido".
     val detailScroll = remember { mutableMapOf<String, androidx.compose.foundation.ScrollState>() }
 
     // Filtro mudou: a lista volta ao topo (antes ficava no meio da lista nova).
-    LaunchedEffect(state.period, state.genre, state.showMovies, state.showSeries, state.dubbedOnly) {
-        if (newListState.firstVisibleItemIndex > 0) newListState.scrollToItem(0)
+    // Só quando muda de verdade: voltar dos detalhes não conta.
+    val newKey = listOf(state.period, state.section, state.genre, state.dubbedOnly, state.highlighted)
+    var lastNewKey by remember { mutableStateOf(newKey) }
+    LaunchedEffect(newKey) {
+        if (newKey != lastNewKey && newListState.firstVisibleItemIndex > 0) newListState.scrollToItem(0)
+        lastNewKey = newKey
     }
     LaunchedEffect(state.resultsVersion) {
         if (searchGridState.firstVisibleItemIndex > 0) searchGridState.scrollToItem(0)
@@ -68,9 +87,12 @@ fun MainScreen(vm: MainViewModel) {
                 onOpen = vm::open,
                 saved = item != null,
                 watched = item?.watched == true,
-                onToggleSave = { vm.toggleSave(details) },
+                onToggleSave = { (details.details?.title ?: details.preview)?.let(vm::toggleSave) },
                 onToggleWatched = { vm.toggleWatched(details.jwId) },
                 onRetry = vm::retryDetails,
+                progress = item,
+                onSeen = { season, n -> details.details?.title?.let { vm.setSeen(it, season, n) } },
+                snackbar = snackbar,
                 scroll = detailScroll.getOrPut(details.jwId) { androidx.compose.foundation.ScrollState(0) },
             )
         }
@@ -88,13 +110,14 @@ fun MainScreen(vm: MainViewModel) {
                     Text(
                         when (state.tab) {
                             Tab.NEW -> "Lançamentos"
+                            Tab.SOON -> "Em breve"
                             Tab.SEARCH -> "Buscar"
                             Tab.SAVED -> "Salvos"
                         },
                     )
                 },
                 actions = {
-                    if (state.tab == Tab.NEW) {
+                    if (state.tab == Tab.NEW || state.tab == Tab.SOON) {
                         IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) {
                             Icon(Icons.Filled.Refresh, "Atualizar agora")
                         }
@@ -110,7 +133,13 @@ fun MainScreen(vm: MainViewModel) {
                     selected = state.tab == Tab.NEW,
                     onClick = { vm.selectTab(Tab.NEW) },
                     icon = { Icon(Icons.Filled.Star, null) },
-                    label = { Text("Lançamentos") },
+                    label = { Text("Estreias") },
+                )
+                NavigationBarItem(
+                    selected = state.tab == Tab.SOON,
+                    onClick = { vm.selectTab(Tab.SOON) },
+                    icon = { Icon(Icons.Filled.DateRange, null) },
+                    label = { Text("Em breve") },
                 )
                 NavigationBarItem(
                     selected = state.tab == Tab.SEARCH,
@@ -129,15 +158,16 @@ fun MainScreen(vm: MainViewModel) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state.tab) {
-                Tab.NEW -> NewTab(state, vm, newListState)
+                Tab.NEW -> NewTab(state, vm, newListState, onAllowNotifications)
+                Tab.SOON -> SoonTab(state, vm, soonListState) { msg -> scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) } }
                 Tab.SEARCH -> SearchTab(state, vm, searchGridState)
-                Tab.SAVED -> SavedTab(state, vm)
+                Tab.SAVED -> SavedTab(state, vm, savedListState)
             }
         }
     }
 
     if (showSettings) {
-        SettingsDialog(onDismiss = { showSettings = false }, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
+        SettingsDialog(onDismiss = { showSettings = false }, onAllow = onAllowNotifications, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
     }
 
     if (showAbout) {
@@ -146,21 +176,21 @@ fun MainScreen(vm: MainViewModel) {
             title = { Text("CineRadar ${BuildConfig.VERSION_NAME}") },
             text = {
                 Text(
-                    "Dados do JustWatch (Brasil). Os lançamentos são atualizados várias vezes por dia no repositório " +
-                        "do app; os filtros funcionam sem internet. A hora da notificação diária " +
-                        "fica em Configurações.",
+                    "Dados do JustWatch (Brasil). Lançamentos, estreias futuras e avisos vêm do repositório do app no GitHub, " +
+                        "atualizado várias vezes por dia, e continuam no aparelho sem internet. " +
+                        "Busca e detalhes consultam o JustWatch na hora.",
                 )
             },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("OK") } },
             dismissButton = {
-                TextButton(onClick = { vm.clearCache(); showAbout = false }) { Text("Recarregar tudo") }
+                TextButton(onClick = { vm.clearCache(); showAbout = false }) { Text("Baixar tudo de novo") }
             },
         )
     }
 }
 
 @Composable
-private fun ChipRow(content: @Composable RowScope.() -> Unit) {
+fun ChipRow(content: @Composable RowScope.() -> Unit) {
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -168,83 +198,183 @@ private fun ChipRow(content: @Composable RowScope.() -> Unit) {
     )
 }
 
+/** Período, seção e gênero. Rola junto com a lista: deitado, fixo, ocuparia a tela toda. */
 @Composable
-private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState) {
-    val visible = state.visible
-    val genres = state.genres
-    Column(Modifier.fillMaxSize()) {
-        if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+private fun NewFilters(state: UiState, vm: MainViewModel) {
+    Column {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
             Period.entries.forEachIndexed { i, p ->
                 SegmentedButton(
                     selected = state.period == p,
                     onClick = { vm.selectPeriod(p) },
                     shape = SegmentedButtonDefaults.itemShape(index = i, count = Period.entries.size),
-                ) { Text(p.label) }
+                ) { Text(p.label, maxLines = 1) }
+            }
+        }
+        val main = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer)
+        ChipRow {
+            Section.entries.forEach { s ->
+                FilterChip(
+                    selected = state.section == s,
+                    onClick = { vm.selectSection(s) },
+                    label = { Text("${s.label} · ${state.count(s)}") },
+                    colors = main,
+                )
             }
         }
         ChipRow {
             FilterChip(
-                selected = state.showMovies,
-                onClick = vm::toggleMovies,
-                label = { Text("Filmes") },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
-            )
-            FilterChip(
-                selected = state.showSeries,
-                onClick = vm::toggleSeries,
-                label = { Text("Séries") },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
-            )
-            FilterChip(
                 selected = state.dubbedOnly,
                 onClick = vm::toggleDubbedOnly,
-                label = { Text("Só dublados") },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
+                label = { Text("Em português") },
+                leadingIcon = if (state.dubbedOnly) { { Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) } } else null,
+                colors = main,
             )
+            state.genres.forEach { g ->
+                FilterChip(
+                    selected = state.genre == g,
+                    onClick = { vm.selectGenre(g) },
+                    label = { Text(g) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer),
+                )
+            }
         }
-        if (genres.isNotEmpty()) {
-            ChipRow {
-                genres.forEach { g ->
-                    FilterChip(
-                        selected = state.genre == g,
-                        onClick = { vm.selectGenre(g) },
-                        label = { Text(g) },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer),
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, onAllowNotifications: () -> Unit) {
+    val today = LocalDate.now()
+    val visible = remember(state.all, state.period, state.section, state.genre, state.dubbedOnly, state.highlighted, today) { state.visible }
+    val days = remember(visible) { visible.groupBy { it.newsAt ?: "" }.toList() }
+    PullToRefreshBox(isRefreshing = state.loading, onRefresh = { vm.load(force = true) }, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item(key = "topo") {
+                if (state.highlighted.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Da notificação · ${visible.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        TextButton(onClick = vm::clearHighlight) { Text("Ver tudo") }
+                    }
+                } else NewFilters(state, vm)
+            }
+            item(key = "estado") { NewStatus(state) }
+            if (state.highlighted.isEmpty()) item(key = "avisos") { NotificationCard(onAllowNotifications) }
+            if (visible.isEmpty()) item(key = "vazio") { NewEmpty(state, vm, today) }
+            days.forEach { (day, list) ->
+                // Com "Hoje" escolhido, o título do dia só repetiria o botão.
+                if (state.period != Period.DAY || state.highlighted.isNotEmpty()) item(key = "dia-$day") {
+                    Text(
+                        dayLabel(day, today),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
                     )
                 }
-            }
-        }
-        val updated = state.loadedAt?.let { SimpleDateFormat("dd/MM 'às' HH:mm", PT_BR).format(Date(it)) }
-        Text(
-            listOfNotNull("${visible.size} ${if (visible.size == 1) "novidade" else "novidades"} ${state.period.text}", updated?.let { "atualizado $it" }).joinToString(" · "),
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
-        state.error?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
-        }
-        when {
-            visible.isEmpty() && state.loading -> Centered { Text("Carregando os lançamentos…") }
-            visible.isEmpty() && state.all.isNotEmpty() -> Centered {
-                Text(if (state.period == Period.MONTH) "Nada com esses filtros." else "Nada ${state.period.text} com esses filtros. Veja um período maior.")
-            }
-            visible.isEmpty() -> Centered { Text("Nenhum lançamento encontrado.") }
-            else -> LazyColumn(state = listState, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(visible, key = { it.jwId }) { t -> TitleCard(t, showAdded = true) { vm.open(t) } }
+                items(list, key = { it.jwId }) { t ->
+                    TitleCard(t, showAdded = false, saved = state.isSaved(t.detailsId), onToggleSave = { vm.toggleSave(t) }, modifier = Modifier.padding(horizontal = 12.dp)) { vm.open(t) }
+                }
             }
         }
     }
 }
 
 @Composable
-fun TitleCard(t: Title, showAdded: Boolean, onClick: () -> Unit) {
+private fun NewStatus(state: UiState) = Column(Modifier.padding(horizontal = 16.dp)) {
+    val late = state.loadedAt?.let { System.currentTimeMillis() - it > LATE_MS } == true
+    state.loadedAt?.let {
+        Text(
+            "Lista atualizada em " + SimpleDateFormat("dd/MM 'às' HH:mm", PT_BR).format(Date(it)) + if (late) ". O GitHub está atrasado." else "",
+            style = MaterialTheme.typography.labelMedium,
+            color = if (late) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (state.unknownAudio > 0 && state.highlighted.isEmpty()) {
+        val n = state.unknownAudio
+        Text(
+            if (n == 1) "1 título ficou de fora: a plataforma não informa o áudio." else "$n títulos ficaram de fora: a plataforma não informa o áudio.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+}
+
+private const val LATE_MS = 12 * 60 * 60 * 1000L
+
+/** Convite para ativar as notificações, no lugar do pedido do Android logo na primeira abertura. */
+@Composable
+private fun NotificationCard(onAllow: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { Prefs(context) }
+    var dismissed by remember { mutableStateOf(prefs.get("convite_notificacao", "") == "fechado") }
+    var allowed by remember { mutableStateOf(DailyNotification.allowed(context)) }
+    LifecycleResumeEffect(Unit) {
+        allowed = DailyNotification.allowed(context)
+        onPauseOrDispose {}
+    }
+    if (dismissed || allowed) return
+    val close = { dismissed = true; prefs.put("convite_notificacao", "fechado") }
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
+            Text("Quer um aviso por dia?", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Às ${DailyNotification.time(context)}, com as estreias e as novidades dos seus salvos. Dá para mudar em Configurações.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = close) { Text("Agora não") }
+                TextButton(onClick = onAllow) { Text("Ativar") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewEmpty(state: UiState, vm: MainViewModel, today: LocalDate) = Column(
+    Modifier.fillMaxWidth().padding(24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    val last = state.lastDay
+    when {
+        state.all.isEmpty() -> Text(if (state.loading) "Carregando os lançamentos…" else "Nenhum lançamento guardado. Puxe para baixo para tentar de novo.")
+        state.highlighted.isNotEmpty() -> Text("Esses títulos já saíram da lista.")
+        else -> {
+            val what = if (state.section == Section.EPISODES) "Nenhum episódio novo" else "Nenhuma estreia"
+            Text("$what ${state.period.text}" + if (state.filtered) " com esses filtros." else if (state.period == Period.DAY) " até agora." else ".")
+            if (last != null && state.period != Period.MONTH) {
+                val (day, n) = last
+                Text(
+                    "Última novidade: ${dayLabel(day, today).lowercase()}, com $n ${if (n == 1) "título" else "títulos"}.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                val wider = if (day >= today.minusDays(6).toString()) Period.WEEK else Period.MONTH
+                Button(onClick = { vm.selectPeriod(wider) }) { Text(if (wider == Period.WEEK) "Ver a semana" else "Ver o mês") }
+            }
+            if (state.filtered) TextButton(onClick = vm::clearNewFilters) { Text("Tirar filtros") }
+        }
+    }
+}
+
+@Composable
+fun TitleCard(
+    t: Title,
+    showAdded: Boolean,
+    saved: Boolean = false,
+    onToggleSave: (() -> Unit)? = null,
+    extra: String? = null,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     val original = t.originalTitle?.takeIf { !it.equals(t.title, ignoreCase = true) }
     MovieRow(
         posterUrl = t.posterUrl,
         title = t.title + (t.year?.let { " ($it)" } ?: ""),
         tags = t.tags(),
         lines = listOfNotNull(
+            extra,
             original?.let { "Original: $it" },
             listOfNotNull(
                 t.scoresShort().ifBlank { null },
@@ -253,42 +383,9 @@ fun TitleCard(t: Title, showAdded: Boolean, onClick: () -> Unit) {
             t.genres.take(3).takeIf { it.isNotEmpty() }?.joinToString(),
         ),
         overview = t.overview,
+        platforms = t.platforms,
+        modifier = modifier,
+        action = onToggleSave?.let { toggle -> { SaveHeart(t.title, saved, toggle) } },
         onClick = onClick,
     )
-}
-
-@Composable
-private fun SavedTab(state: UiState, vm: MainViewModel) {
-    val toWatch = state.saved.filter { !it.watched }
-    val watched = state.saved.filter { it.watched }
-    val list = if (state.showWatched) watched else toWatch
-    Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(4.dp))
-        ChipRow {
-            FilterChip(selected = !state.showWatched, onClick = { vm.setShowWatched(false) }, label = { Text("Para ver · ${toWatch.size}") })
-            FilterChip(selected = state.showWatched, onClick = { vm.setShowWatched(true) }, label = { Text("Assistidos · ${watched.size}") })
-        }
-        if (list.isEmpty()) {
-            Centered {
-                Text(
-                    if (state.saved.isEmpty()) "Nada salvo ainda. Abra um filme ou série e toque em Salvar."
-                    else if (state.showWatched) "Nenhum assistido ainda." else "Tudo assistido!",
-                )
-            }
-        } else {
-            LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(list, key = { it.title.jwId }) { s ->
-                    Column {
-                        TitleCard(s.title, showAdded = false) { vm.open(s.title) }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { vm.toggleWatched(s.title.jwId) }) {
-                                Text(if (s.watched) "Voltar para \"Para ver\"" else "Marcar assistido")
-                            }
-                            TextButton(onClick = { vm.removeSaved(s.title.jwId) }) { Text("Remover") }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }

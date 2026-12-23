@@ -6,6 +6,9 @@ import java.time.LocalDate
 object ReleaseFeed {
     const val DAYS = 30
 
+    /** Por quantos dias um aviso fica publicado: cobre um celular que ficou desligado. */
+    const val NEWS_DAYS = 14
+
     /** O JustWatch usa 2000-07-14 quando não sabe a data da oferta. */
     private const val OLDEST_REAL_DATE = "2010-01-01"
 
@@ -40,6 +43,47 @@ object ReleaseFeed {
         val first = offers.filter { it.isKnownType }.mapNotNull { it.dateCreated?.take(10) }
             .filter { it >= OLDEST_REAL_DATE }.minOrNull()
         return title.copy(addedAt = minOf(first ?: date, date))
+    }
+
+    /**
+     * O que aconteceu com [t] (já passado por [fromFeed]) no feed do dia [date], de qualquer ano:
+     * filme que chegou ao primeiro streaming, filme que só agora dá para alugar ou comprar, temporada nova.
+     */
+    fun event(t: Title, date: String): NewsEvent? {
+        val since = LocalDate.parse(date).minusDays(1).toString() // o feed às vezes traz a oferta um dia depois
+        fun first(types: Set<String>) = t.offers.filter { it.monetization in types }.mapNotNull { it.dateCreated?.take(10) }.minOrNull()
+        val kind = when {
+            t.kind == Kind.SEASON -> NewsKind.SEASON.takeIf { t.episodeAt == null && !t.paidOnly && (first(STREAMING_TYPES) ?: "") >= since }
+            t.kind != Kind.MOVIE -> null
+            t.platforms.isNotEmpty() -> NewsKind.STREAMING.takeIf { (first(STREAMING_TYPES) ?: "") >= since }
+            else -> NewsKind.RENT.takeIf { (first(PAID_TYPES) ?: "") >= since }
+        } ?: return null
+        return NewsEvent(t.detailsId, kind, date, t.title, t.season, slim(t.offers))
+    }
+
+    /** Só o que a lista de salvos mostra, para o arquivo não ficar grande. */
+    private fun slim(offers: List<Offer>) = offers.map { it.copy(url = null, subtitles = emptyList(), dateCreated = null) }
+
+    /** Filme cujo aluguel ou compra ficou mais barato no dia [date]. */
+    fun priceEvent(t: Title, date: String): NewsEvent? {
+        if (t.kind != Kind.MOVIE) return null
+        val o = t.offers.filter { it.price != null && it.oldPrice != null && it.price < it.oldPrice }.minByOrNull { it.price!! } ?: return null
+        return NewsEvent(t.jwId, NewsKind.PRICE, date, t.title, offers = slim(listOf(o)), price = o.price, oldPrice = o.oldPrice)
+    }
+
+    /** Junta os avisos novos aos publicados. O dia que vale é o primeiro. */
+    fun mergeNews(old: List<NewsEvent>, fresh: List<NewsEvent>, items: List<Title>, today: LocalDate): List<NewsEvent> {
+        val oldest = today.minusDays(NEWS_DAYS - 1L).toString()
+        val dubbed = items.filter { it.dubbedAt != null }.map { NewsEvent(it.detailsId, NewsKind.DUBBED, it.dubbedAt!!, it.title, it.season, slim(it.offers)) }
+        return (old + fresh + dubbed).filter { it.day >= oldest }.groupBy { it.key }.values
+            .map { same -> same.last().copy(day = same.minOf { it.day }) }
+            .sortedByDescending { it.day }
+    }
+
+    /** Dados atuais ([fresh]) dos títulos da lista: notas, áudio e ofertas. Nos [known] (já publicados antes), percebe a dublagem nova. */
+    fun refresh(items: List<Title>, fresh: List<Title>, known: Set<String>, today: LocalDate): List<Title> {
+        val byId = fresh.associateBy { it.jwId }
+        return items.map { t -> byId[t.jwId]?.let { combine(old = t, fresh = it, dubbedToday = today.toString().takeIf { _ -> t.jwId in known }) } ?: t }
     }
 
     /** O mesmo título em vários dias ou plataformas vira um só. [fresh] vence [old] nos dados. */
@@ -97,7 +141,7 @@ object ReleaseFeed {
         return items.filter { t ->
             (t.newsAt ?: "") >= oldest &&
                 if (t.releaseDate != null) t.releaseDate >= cutoff else (t.year ?: minYear) >= minYear
-        }.sortedWith(compareByDescending<Title> { it.newsAt ?: "" }.thenByDescending { it.imdbScore ?: 0.0 })
+        }.sortedWith(arrivalOrder)
     }
 
     /** O que teve novidade nos últimos [days] dias, contando hoje. */
@@ -107,17 +151,32 @@ object ReleaseFeed {
     }
 
     /**
-     * O que entra na notificação diária: filmes e séries novas e, só para as séries salvas, temporadas
-     * novas. Tudo só com áudio em português (dublado ou nacional). Episódios ficam de fora.
+     * Ordem de um mesmo dia: primeiro o que acabou de estrear, mesmo ainda sem nota; depois o que
+     * é mais antigo, pela nota.
      */
-    fun toNotify(items: List<Title>, savedIds: Set<String>, since: String, alreadyNotified: Set<String>): List<Title> =
+    val arrivalOrder: Comparator<Title> = compareByDescending<Title> { it.newsAt ?: "" }
+        .thenByDescending { t ->
+            val news = t.newsAt
+            news != null && t.releaseDate != null && t.releaseDate >= LocalDate.parse(news).minusDays(30).toString()
+        }
+        .thenByDescending { it.imdbScore ?: 0.0 }
+
+    /** O que os títulos salvos ([savedIds]) ganharam desde [since]. Vale com qualquer áudio: a pessoa escolheu esses títulos. */
+    fun savedNews(events: List<NewsEvent>, savedIds: Set<String>, since: String, alreadyNotified: Set<String>): List<NewsEvent> =
+        events.filter { it.id in savedIds && it.day >= since && it.key !in alreadyNotified }
+
+    /**
+     * O que entra na notificação diária: filmes e séries novas, com áudio em português (dublado ou
+     * nacional) a menos que [anyAudio]. Os títulos salvos têm avisos próprios ([savedNews]). Episódios ficam de fora.
+     */
+    fun toNotify(items: List<Title>, savedIds: Set<String>, since: String, alreadyNotified: Set<String>, anyAudio: Boolean = false): List<Title> =
         items.filter { t ->
             val wanted = when (t.kind) {
                 Kind.MOVIE -> true
                 // Sem data de chegada, a temporada já estava em andamento.
-                Kind.SEASON -> t.addedAt != null && (t.season == 1 || t.detailsId in savedIds)
+                Kind.SEASON -> t.addedAt != null && t.season == 1
                 Kind.SHOW -> false
             }
-            wanted && t.portugueseAudio && t.jwId !in alreadyNotified && (t.dubbedAt ?: t.addedAt ?: "") >= since
+            wanted && t.detailsId !in savedIds && (anyAudio || t.portugueseAudio) && t.jwId !in alreadyNotified && (t.dubbedAt ?: t.addedAt ?: "") >= since
         }.distinctBy { it.detailsId }
 }

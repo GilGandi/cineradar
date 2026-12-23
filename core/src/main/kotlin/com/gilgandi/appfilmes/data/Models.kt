@@ -9,10 +9,12 @@ data class Offer(
     val name: String, // ex.: "Netflix"
     val icon: String? = null,
     val url: String? = null,
-    val monetization: String? = null, // FLATRATE, FREE, ADS, RENT, BUY
+    val monetization: String? = null, // FLATRATE, FREE, ADS, RENT, BUY, CINEMA
     val audio: List<String> = emptyList(), // códigos de 2 letras, ex.: "pt", "en"
     val subtitles: List<String> = emptyList(),
     val dateCreated: String? = null, // quando a oferta apareceu
+    val price: Double? = null, // aluguel ou compra, em reais
+    val oldPrice: Double? = null, // preço anterior
 ) {
     val isStreaming: Boolean get() = monetization in STREAMING_TYPES
     val isKnownType: Boolean get() = monetization in ALL_TYPES
@@ -52,6 +54,8 @@ data class Title(
     val addedAt: String? = null, // dia em que chegou à primeira plataforma, contando aluguel e compra (lançamentos)
     val episodeAt: String? = null, // temporada que já estava no streaming: dia do último episódio novo
     val newEpisodes: Int? = null, // quantos episódios entraram em [episodeAt]
+    val runtime: Int? = null, // minutos
+    val episodes: Int? = null, // temporada: total de episódios previstos
     val dubbedAt: String? = null, // chegou sem dublagem e ganhou depois: dia em que o app percebeu
 ) {
     private val streaming: List<Offer> get() = offers.filter { it.isStreaming }
@@ -84,14 +88,20 @@ data class Title(
     val subtitled: Boolean
         get() = !national && !dubbed && offers.any { it.audio.isNotEmpty() || it.subtitles.isNotEmpty() }
 
-    /** Plataformas de streaming (sem repetir). */
-    val platforms: List<Offer> get() = streaming.distinctBy { it.packageId }
+    /** Plataformas de streaming, com os canais e planos de cada uma juntos. */
+    val platforms: List<Brand> get() = brands(streaming)
 
     /** Primeira vez que apareceu num streaming no Brasil. */
     val firstOnStreaming: String? get() = streaming.mapNotNull { it.dateCreated?.take(10) }.minOrNull()
 
     /** Só dá para alugar ou comprar: ainda não está em nenhum streaming. */
     val paidOnly: Boolean get() = streaming.isEmpty() && offers.any { it.isKnownType }
+
+    /** Só está nos cinemas. */
+    val cinemaOnly: Boolean get() = offers.isNotEmpty() && offers.all { it.monetization == "CINEMA" }
+
+    /** Dá para assistir em casa no Brasil: streaming, aluguel ou compra. */
+    val available: Boolean get() = offers.any { it.isKnownType }
 
     /** Dia da última novidade: episódio novo ou, sem ele, a chegada. */
     val newsAt: String? get() = episodeAt ?: addedAt
@@ -108,6 +118,7 @@ data class DailyCache(
     val version: Int = 6,
     val syncedThrough: String? = null, // tudo até este dia já foi baixado
     val fullAt: String? = null, // última vez que os 30 dias foram baixados
+    val refreshedAt: String? = null, // último dia em que notas, áudio e ofertas da lista foram conferidos
 )
 
 /** Gêneros do JustWatch com o nome em português. */
@@ -132,5 +143,67 @@ val GENRES = linkedMapOf(
     "rly" to "Reality",
 )
 
-/** Gêneros escondidos pela opção "ocultar infantis". */
-val KIDS_GENRES = setOf("ani", "fml")
+// ---------------- Plataformas ----------------
+
+/** Uma plataforma com todas as suas ofertas: planos, canal no Prime Video e canal na Apple TV. */
+data class Brand(val name: String, val offers: List<Offer>) {
+    /** A oferta da própria plataforma, quando existe. */
+    val main: Offer get() = offers.first()
+    val audio: List<String> get() = offers.flatMap { it.audio }.distinct()
+    val subtitles: List<String> get() = offers.flatMap { it.subtitles }.distinct()
+}
+
+private val PLAN_SUFFIX = Regex("\\s+(amazon channel|apple tv channel|standard with ads|with ads|premium)$", RegexOption.IGNORE_CASE)
+
+/** Nome da plataforma sem o plano ou canal: "Paramount Plus Premium" é "Paramount Plus". */
+fun brandName(name: String): String = PLAN_SUFFIX.replace(name.trim(), "")
+
+/** O JustWatch escreve "Paramount+" num canal e "Paramount Plus" em outro. */
+private fun brandKey(name: String): String = brandName(name).lowercase().replace(" plus", "+")
+
+/** O que a oferta tem de diferente da plataforma, para mostrar na tela. Nulo = a própria. */
+fun planLabel(name: String): String? = when (PLAN_SUFFIX.find(name.trim())?.groupValues?.get(1)?.lowercase()) {
+    "amazon channel" -> "Canal no Prime Video"
+    "apple tv channel" -> "Canal na Apple TV"
+    "standard with ads", "with ads" -> "Plano com anúncios"
+    "premium" -> "Plano Premium"
+    else -> null
+}
+
+fun brands(offers: List<Offer>): List<Brand> = offers.distinctBy { it.packageId }
+    .groupBy { brandKey(it.name) }.values
+    .map { list -> list.sortedBy { if (planLabel(it.name) == null) 0 else 1 } }
+    .map { list -> Brand(brandName(list.first().name), list) }
+
+// ---------------- Avisos e estreias futuras ----------------
+
+enum class NewsKind { STREAMING, RENT, SEASON, DUBBED, PRICE }
+
+/**
+ * Algo que aconteceu com um título, de qualquer ano. O coletor publica todos (avisos.json) e o
+ * aparelho escolhe os que são de títulos salvos.
+ */
+@Serializable
+data class NewsEvent(
+    val id: String, // id do filme ou da série
+    val kind: NewsKind,
+    val day: String, // yyyy-MM-dd
+    val title: String,
+    val season: Int? = null,
+    val offers: List<Offer> = emptyList(),
+    val price: Double? = null,
+    val oldPrice: Double? = null,
+) {
+    /** O mesmo acontecimento não se repete; preço novo é outro acontecimento. */
+    val key: String get() = listOf(id, kind, season ?: "", price ?: "").joinToString("|")
+}
+
+@Serializable
+data class NewsFile(val version: Int, val loadedAt: Long, val events: List<NewsEvent>)
+
+/** Estreia com dia marcado. [where] vazio = cinemas. */
+@Serializable
+data class Upcoming(val title: Title, val day: String, val where: List<Offer> = emptyList())
+
+@Serializable
+data class UpcomingFile(val version: Int, val loadedAt: Long, val items: List<Upcoming>)

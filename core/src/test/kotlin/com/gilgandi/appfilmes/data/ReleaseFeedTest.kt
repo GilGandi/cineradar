@@ -28,7 +28,7 @@ class ReleaseFeedTest {
         val cached = ReleaseFeed.merge(emptyList(), listOf(feed(movie("a", nfx), "2026-12-19")), today.minusDays(1))
         val out = ReleaseFeed.merge(cached, listOf(feed(movie("a", prv, nfx), "2026-12-22")), today)
         assertEquals("2026-12-19", out.single().addedAt)
-        assertEquals(setOf("nfx", "prv"), out.single().platforms.map { it.packageId }.toSet())
+        assertEquals(setOf("nfx", "prv"), out.single().platforms.map { it.main.packageId }.toSet())
     }
 
     @Test fun `mesma regra quando so as ofertas novas vierem no feed`() {
@@ -107,7 +107,7 @@ class ReleaseFeedTest {
         assertEquals(30, ReleaseFeed.daysToFetch(yesterday.copy(fullAt = "2026-12-15"), today).size)
     }
 
-    @Test fun `notifica dublados, series novas e temporadas so das salvas`() {
+    @Test fun `notifica dublados e series novas, e deixa os salvos para os avisos deles`() {
         val o = offer("nfx", "2026-12-22")
         val en = offer("nfx", "2026-12-22", audio = listOf("en"))
         val items = listOf(
@@ -121,8 +121,9 @@ class ReleaseFeedTest {
             feed(season("salva-episodio", 1, o), "2026-12-22", new = 1, total = 4),
         )
         val out = ReleaseFeed.toNotify(items, setOf("salva", "salva-episodio", "salva-legendada"), "2026-12-22", emptySet())
-        assertEquals(listOf("dublado", "nova-1", "salva-3"), out.map { it.jwId })
-        assertEquals(listOf("nova-1", "salva-3"), ReleaseFeed.toNotify(items, setOf("salva"), "2026-12-22", setOf("dublado")).map { it.jwId })
+        assertEquals(listOf("dublado", "nova-1"), out.map { it.jwId })
+        assertEquals(listOf("nova-1"), ReleaseFeed.toNotify(items, setOf("salva"), "2026-12-22", setOf("dublado")).map { it.jwId })
+        assertEquals(4, ReleaseFeed.toNotify(items, emptySet(), "2026-12-22", emptySet(), anyAudio = true).size)
     }
 
     @Test fun `filtro de hoje, semana e mes conta o dia atual`() {
@@ -140,5 +141,65 @@ class ReleaseFeedTest {
         val out = ReleaseFeed.merge(cached, listOf(feed(movie("a", pt), "2026-12-22")), today)
         assertEquals("2026-12-10", out.single().addedAt)
         assertEquals(listOf("a"), ReleaseFeed.toNotify(out, emptySet(), "2026-12-22", emptySet()).map { it.jwId })
+    }
+
+    @Test fun `filme antigo que chega ao streaming gera aviso, e entrar em outro nao`() {
+        val rent = offer("itu", "2020-05-01").copy(monetization = "RENT")
+        val old = movie("a", offer("nfx", "2026-12-22"), rent).copy(releaseDate = "1999-05-01")
+        assertEquals(NewsKind.STREAMING, ReleaseFeed.event(old, "2026-12-22")?.kind)
+        assertNull(ReleaseFeed.event(movie("b", offer("nfx", "2026-12-22"), offer("prv", "2024-01-01")), "2026-12-22"))
+        assertEquals(NewsKind.RENT, ReleaseFeed.event(movie("c", rent.copy(dateCreated = "2026-12-22")), "2026-12-22")?.kind)
+        // 2000-07-14 = o JustWatch não sabe desde quando: não é novidade.
+        assertNull(ReleaseFeed.event(movie("d", offer("nfx", "2026-12-22"), offer("prv", "2000-07-14")), "2026-12-22"))
+    }
+
+    @Test fun `temporada nova gera aviso com o id da serie, episodio nao`() {
+        val o = offer("nfx", "2026-12-22")
+        val e = ReleaseFeed.event(feed(season("s", 3, o), "2026-12-22", new = 8, total = 8), "2026-12-22")
+        assertEquals("s" to 3, e?.id to e?.season)
+        assertNull(ReleaseFeed.event(feed(season("s", 3, o), "2026-12-22", new = 1, total = 8), "2026-12-22"))
+    }
+
+    @Test fun `preco so avisa quando cai`() {
+        fun at(price: Double, old: Double?) = movie("a", offer("itu", "2024-01-01").copy(monetization = "RENT", price = price, oldPrice = old))
+        assertEquals(6.9, ReleaseFeed.priceEvent(at(6.9, 14.9), "2026-12-22")?.price)
+        assertNull(ReleaseFeed.priceEvent(at(14.9, 6.9), "2026-12-22"))
+        assertNull(ReleaseFeed.priceEvent(at(14.9, null), "2026-12-22"))
+    }
+
+    @Test fun `avisos guardam o primeiro dia, somem depois de 14 e so os salvos notificam`() {
+        val e = NewsEvent("a", NewsKind.STREAMING, "2026-12-20", "a")
+        val out = ReleaseFeed.mergeNews(listOf(e, e.copy(id = "velho", day = "2026-12-01")), listOf(e.copy(day = "2026-12-22")), emptyList(), today)
+        assertEquals(listOf(e), out)
+        assertEquals(listOf(e), ReleaseFeed.savedNews(out, setOf("a"), "2026-12-19", emptySet()))
+        assertEquals(emptyList<NewsEvent>(), ReleaseFeed.savedNews(out, setOf("a"), "2026-12-19", setOf(e.key)))
+        assertEquals(emptyList<NewsEvent>(), ReleaseFeed.savedNews(out, setOf("b"), "2026-12-19", emptySet()))
+    }
+
+    @Test fun `conferir a lista percebe dublagem nova e mantem a chegada`() {
+        val en = feed(movie("a", offer("nfx", "2026-12-10", listOf("en"))), "2026-12-10")
+        val pt = listOf(movie("a", offer("nfx", "2026-12-10")))
+        assertNull(ReleaseFeed.refresh(listOf(en), pt, emptySet(), today).single().dubbedAt)
+        val out = ReleaseFeed.refresh(listOf(en), pt, setOf("a"), today).single()
+        assertEquals("2026-12-10" to "2026-12-22", out.addedAt to out.dubbedAt)
+        assertEquals(NewsKind.DUBBED, ReleaseFeed.mergeNews(emptyList(), emptyList(), listOf(out), today).single().kind)
+    }
+
+    @Test fun `estreia sem nota vem antes de filme antigo com nota`() {
+        val o = offer("nfx", "2026-12-22")
+        val new = feed(movie("estreia", o).copy(releaseDate = "2026-12-22"), "2026-12-22")
+        val old = feed(movie("antigo", o).copy(releaseDate = "2026-02-01", imdbScore = 9.0), "2026-12-22")
+        assertEquals(listOf("estreia", "antigo"), listOf(old, new).sortedWith(ReleaseFeed.arrivalOrder).map { it.jwId })
+    }
+
+    @Test fun `planos e canais da mesma plataforma viram uma so`() {
+        fun o(id: String, name: String) = Offer(id, name, monetization = "FLATRATE")
+        val out = brands(listOf(
+            o("app", "Paramount+ Amazon Channel"), o("pmp", "Paramount Plus"), o("ppa", "Paramount Plus Apple TV channel"),
+            o("ppp", "Paramount Plus Premium"), o("nfa", "Netflix Standard with Ads"), o("nfx", "Netflix"), o("itu", "Apple TV Store"), o("atp", "Apple TV"),
+        ))
+        assertEquals(listOf("Paramount Plus", "Netflix", "Apple TV Store", "Apple TV"), out.map { it.name })
+        assertEquals("pmp", out[0].main.packageId)
+        assertEquals(4, out[0].offers.size)
     }
 }
