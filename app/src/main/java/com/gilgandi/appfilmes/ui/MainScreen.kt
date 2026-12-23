@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
@@ -51,6 +52,7 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
     // Guardados aqui para a lista voltar no mesmo lugar depois de fechar os detalhes.
     val newListState = rememberLazyListState()
     val soonListState = rememberLazyListState()
+    val popularListState = rememberLazyListState()
     val savedListState = rememberLazyListState()
     val searchGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     val snackbar = remember { SnackbarHostState() }
@@ -64,6 +66,12 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
     LaunchedEffect(newKey) {
         if (newKey != lastNewKey && newListState.firstVisibleItemIndex > 0) newListState.scrollToItem(0)
         lastNewKey = newKey
+    }
+    val popularKey = listOf(state.chartType, state.chartPeriod, state.chartPortuguese)
+    var lastPopularKey by remember { mutableStateOf(popularKey) }
+    LaunchedEffect(popularKey) {
+        if (popularKey != lastPopularKey && popularListState.firstVisibleItemIndex > 0) popularListState.scrollToItem(0)
+        lastPopularKey = popularKey
     }
     LaunchedEffect(state.resultsVersion) {
         if (searchGridState.firstVisibleItemIndex > 0) searchGridState.scrollToItem(0)
@@ -101,7 +109,7 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
         return
     }
 
-    // Voltar nas abas Buscar/Salvos leva para Lançamentos em vez de fechar o app.
+    // Voltar nas outras abas leva para Lançamentos em vez de fechar o app.
     BackHandler(enabled = state.tab != Tab.NEW) { vm.selectTab(Tab.NEW) }
 
     Scaffold(
@@ -113,6 +121,7 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
                         when (state.tab) {
                             Tab.NEW -> "Lançamentos"
                             Tab.SOON -> "Em breve"
+                            Tab.POPULAR -> "Populares no Brasil"
                             Tab.SEARCH -> "Buscar"
                             Tab.SAVED -> "Salvos"
                         },
@@ -121,6 +130,11 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
                 actions = {
                     if (state.tab == Tab.NEW || state.tab == Tab.SOON) {
                         IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) {
+                            Icon(Icons.Filled.Refresh, "Atualizar agora")
+                        }
+                    }
+                    if (state.tab == Tab.POPULAR) {
+                        IconButton(onClick = { vm.loadChart(force = true) }, enabled = !state.chartLoading) {
                             Icon(Icons.Filled.Refresh, "Atualizar agora")
                         }
                     }
@@ -144,6 +158,12 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
                     label = { Text("Em breve") },
                 )
                 NavigationBarItem(
+                    selected = state.tab == Tab.POPULAR,
+                    onClick = { vm.selectTab(Tab.POPULAR) },
+                    icon = { Icon(Icons.Filled.ThumbUp, null) },
+                    label = { Text("Populares") },
+                )
+                NavigationBarItem(
                     selected = state.tab == Tab.SEARCH,
                     onClick = { vm.selectTab(Tab.SEARCH) },
                     icon = { Icon(Icons.Filled.Search, null) },
@@ -162,6 +182,7 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
             when (state.tab) {
                 Tab.NEW -> NewTab(state, vm, newListState, onAllowNotifications)
                 Tab.SOON -> SoonTab(state, vm, soonListState) { msg -> scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) } }
+                Tab.POPULAR -> PopularTab(state, vm, popularListState)
                 Tab.SEARCH -> SearchTab(state, vm, searchGridState)
                 Tab.SAVED -> SavedTab(state, vm, savedListState)
             }
@@ -180,7 +201,7 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
                 Text(
                     "Dados do JustWatch (Brasil). Lançamentos, estreias futuras e avisos vêm do repositório do app no GitHub, " +
                         "atualizado várias vezes por dia, e continuam no aparelho sem internet. " +
-                        "Busca e detalhes consultam o JustWatch na hora.",
+                        "Populares, busca e detalhes consultam o JustWatch na hora.",
                 )
             },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("OK") } },
@@ -387,6 +408,7 @@ fun TitleCard(
     saved: Boolean = false,
     onToggleSave: (() -> Unit)? = null,
     extra: String? = null,
+    lead: Tag? = null, // rótulo antes dos do título
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -394,7 +416,7 @@ fun TitleCard(
     MovieRow(
         posterUrl = t.posterUrl,
         title = t.title + (t.year?.let { " ($it)" } ?: ""),
-        tags = t.tags(),
+        tags = listOfNotNull(lead) + t.tags(),
         lines = listOfNotNull(
             extra,
             original?.let { "Original: $it" },

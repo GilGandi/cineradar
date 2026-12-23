@@ -99,6 +99,43 @@ class ReleasesRepository(private val context: Context) {
     }
 }
 
+// ---------------- Populares ----------------
+
+/**
+ * Ranking dos mais populares no Brasil, pedido ao JustWatch quando a aba abre. A última cópia fica no
+ * aparelho e continua valendo sem internet.
+ */
+class ChartsRepository(private val jw: JustWatchApi, context: Context) {
+    private val dir = File(context.filesDir, "populares").apply { mkdirs() }
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    private fun file(type: SearchType, span: String) = File(dir, "${type.name}-$span.json")
+
+    suspend fun cached(type: SearchType, span: String): Chart? = withContext(Dispatchers.IO) {
+        runCatching { json.decodeFromString(Chart.serializer(), file(type, span).readText()) }.getOrNull()
+    }
+
+    fun isFresh(type: SearchType, span: String): Boolean =
+        System.currentTimeMillis() - file(type, span).lastModified() < TTL_MS
+
+    suspend fun load(type: SearchType, span: String): Chart {
+        val chart = jw.chart(type.objectTypes.single(), span)
+        if (chart.entries.isEmpty()) throw ApiException("O JustWatch não mandou o ranking. Tente de novo mais tarde.")
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val tmp = File(dir, "${type.name}-$span.tmp")
+                tmp.writeText(json.encodeToString(Chart.serializer(), chart))
+                tmp.renameTo(file(type, span))
+            }
+        }
+        return chart
+    }
+
+    private companion object {
+        const val TTL_MS = 3 * 60 * 60 * 1000L
+    }
+}
+
 // ---------------- Busca avançada ----------------
 
 enum class SearchType(val label: String, val objectTypes: List<String>) {
