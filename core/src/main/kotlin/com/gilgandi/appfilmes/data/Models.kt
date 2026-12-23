@@ -202,9 +202,14 @@ data class NewsEvent(
 @Serializable
 data class NewsFile(val version: Int, val loadedAt: Long, val events: List<NewsEvent>)
 
-/** Estreia com dia marcado. [where] vazio = cinemas. */
+/**
+ * Estreia com dia marcado. [where] vazio = cinemas. O áudio só é informado depois da estreia; [dubbed] = já existe
+ * áudio em português no título ou, para temporada nova, em outra temporada da série.
+ */
 @Serializable
-data class Upcoming(val title: Title, val day: String, val where: List<Offer> = emptyList())
+data class Upcoming(val title: Title, val day: String, val where: List<Offer> = emptyList(), val dubbed: Boolean = false) {
+    val portugueseAudio: Boolean get() = title.national || dubbed
+}
 
 @Serializable
 data class UpcomingFile(val version: Int, val loadedAt: Long, val items: List<Upcoming>)

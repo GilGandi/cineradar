@@ -58,4 +58,17 @@ class JustWatchApiTest {
         assertEquals(emptyList<String>(), second.pending)
         assertEquals("2026-12-22", second.day)
     }
+
+    @Test fun `estreia futura e em portugues quando a serie ja e dublada`() {
+        fun season(audio: String) = JustWatchApi().parseUpcoming(
+            kotlinx.serialization.json.Json.parseToJsonElement(
+                """{"id":"tss1","objectType":"SHOW_SEASON","audio":[],"content":{"seasonNumber":2,"upcomingReleases":[
+                {"releaseDate":"2027-01-07","label":"DATE","package":{"shortName":"mxx","clearName":"HBO Max","monetizationTypes":["FLATRATE"]}}]},
+                "show":{"id":"ts1","content":{"title":"Série"},"audio":[{"audioLanguages":[$audio]}]}}""",
+            ).obj()!!,
+            "2026-12-23",
+        )!!
+        assertTrue(season("\"en\",\"pt\"").portugueseAudio)
+        assertEquals(false, season("\"en\"").portugueseAudio)
+    }
 }

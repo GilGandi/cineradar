@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.5.1**
+Versão atual: **1.6.0**
 
 ## O que faz
 
@@ -15,7 +15,9 @@ Versão atual: **1.5.1**
   mês, mais a compra do que só existe nas lojas. Também mostra o valor alugando e o de comprar tudo o que está à venda.
   Usa o plano mensal mais barato de cada plataforma (pode ter anúncios); canal do Prime Video soma o Prime. O que não tem
   preço informado fica fora da soma e é avisado.
-- **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete.
+- **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete. "Em português" (ligado de início) mostra só
+  produções brasileiras, títulos que já têm áudio em português e temporadas novas de séries já dubladas. O JustWatch não informa
+  a dublagem antes da estreia, e a da Netflix nem depois, então o resto fica de fora e o app diz quantos são.
 - **Buscar:** pelo título ou explorando por tipo, gêneros (todos juntos ou qualquer um), áudio em português, ano de
   lançamento, número de temporadas, nota e ordenação. "Ocultar infantis" só vale ao explorar: quem digita um nome vê tudo.
 - **Detalhes:** onde assistir com áudio, legendas, planos e preços; notas, sinopse, elenco, trailer, parecidos e compartilhar.
