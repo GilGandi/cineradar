@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.6.0**
+Versão atual: **1.7.0**
 
 ## O que faz
 
@@ -18,6 +18,9 @@ Versão atual: **1.6.0**
 - **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete. "Em português" (ligado de início) mostra só
   produções brasileiras, títulos que já têm áudio em português e temporadas novas de séries já dubladas. O JustWatch não informa
   a dublagem antes da estreia, e a da Netflix nem depois, então o resto fica de fora e o app diz quantos são.
+- **Populares:** os 100 filmes ou séries mais populares no Brasil hoje, nos últimos 7 ou nos últimos 30 dias, pelo ranking do
+  JustWatch, com quem subiu, caiu ou entrou. "Em português" esconde o resto sem mudar o lugar de cada um. O ranking mede o
+  interesse de quem usa o JustWatch, não a audiência das plataformas.
 - **Buscar:** pelo título ou explorando por tipo, gêneros (todos juntos ou qualquer um), áudio em português, ano de
   lançamento, número de temporadas, nota e ordenação. "Ocultar infantis" só vale ao explorar: quem digita um nome vê tudo.
 - **Detalhes:** onde assistir com áudio, legendas, planos e preços; notas, sinopse, elenco, trailer, parecidos e compartilhar.
@@ -52,7 +55,7 @@ Cada execução baixa só ontem e hoje; uma vez por dia confere notas, áudio e 
 O JustWatch recusa quem faz pedidos demais (HTTP 429): o coletor espera e insiste por até 2 minutos, publica o que veio e pede só os dias que faltaram na execução seguinte.
 
 **O app só lê esses arquivos**: nunca monta a lista direto do JustWatch. Guarda uma cópia para abrir rápido e sem internet.
-Se o GitHub atrasar, a lista fica como estava e o app avisa depois de 12 horas. Busca, detalhes e sugestões consultam o JustWatch
+Se o GitHub atrasar, a lista fica como estava e o app avisa depois de 12 horas. Populares, busca, detalhes e sugestões consultam o JustWatch
 na hora, porque dependem do que a pessoa pediu.
 
 As regras ficam no módulo `core`, usado pelo app e pelo workflow. Para rodar à mão: `./gradlew :core:run --args="/caminho/da/pasta"`.

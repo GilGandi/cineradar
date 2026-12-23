@@ -213,3 +213,18 @@ data class Upcoming(val title: Title, val day: String, val where: List<Offer> = 
 
 @Serializable
 data class UpcomingFile(val version: Int, val loadedAt: Long, val items: List<Upcoming>)
+
+// ---------------- Populares ----------------
+
+/** Lugar de um título no ranking do JustWatch no Brasil. */
+@Serializable
+data class ChartEntry(
+    val title: Title,
+    val rank: Int,
+    val change: Int = 0, // posições que subiu (positivo) ou caiu (negativo)
+    val new: Boolean = false, // não estava no ranking antes
+)
+
+/** Ranking de filmes ou de séries. [updatedAt] = quando o JustWatch o calculou (ms). */
+@Serializable
+data class Chart(val entries: List<ChartEntry>, val updatedAt: Long? = null)

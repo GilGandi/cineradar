@@ -97,6 +97,7 @@ object TagColors {
     val national = Color(0xFF00883A) // verde-bandeira
     val seasons = Color(0xFF1E5FB3) // azul
     val paid = Color(0xFF8D3B2F) // tijolo
+    val rank = Color(0xFF1F2937) // grafite
 }
 
 /** Rótulos do título: tipo, temporadas, dublado e se só dá para alugar ou comprar. */

@@ -19,6 +19,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
@@ -209,6 +210,42 @@ class JustWatchApi(
             parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
         }
         SearchPage(titles, edges.size >= pageSize)
+    }
+
+    // ---------------- Populares ----------------
+
+    /**
+     * Os [CHART_SIZE] mais populares no Brasil, pela ordem do JustWatch.
+     * [objectType]: MOVIE ou SHOW, que têm rankings separados. [span]: DAILY, WEEKLY ou MONTHLY.
+     */
+    suspend fun chart(objectType: String, span: String): Chart = withFallback { rich ->
+        val vars = buildJsonObject {
+            put("country", COUNTRY)
+            put("language", LANGUAGE)
+            put("first", CHART_SIZE)
+            put("filter", buildJsonObject {
+                put("objectType", objectType)
+                put("category", span + "_POPULARITY_SAME_CONTENT_TYPE")
+            })
+        }
+        parseChart(post("GetStreamingCharts", chartQuery(rich), vars))
+    }
+
+    internal fun parseChart(data: JsonObject): Chart {
+        val edges = data.o("streamingCharts").a("edges").mapNotNull { it.obj() }
+        val entries = edges.mapNotNull { e ->
+            val info = e.o("streamingChartInfo")
+            val rank = info.i("rank") ?: return@mapNotNull null
+            val node = e.o("node") ?: return@mapNotNull null
+            val title = parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
+                ?: return@mapNotNull null
+            val change = info.i("trendDifference") ?: 0
+            // Quem vem de muito longe "subiu 4.616 posições": o que interessa é que entrou agora.
+            val new = info.s("trend") == "NEW" || rank + change > CHART_SIZE
+            ChartEntry(title, rank, if (new) 0 else change, new)
+        }
+        val updated = edges.firstOrNull().o("streamingChartInfo").s("updatedAt")
+        return Chart(entries, updated?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() })
     }
 
     // ---------------- Parecidos ----------------
@@ -446,6 +483,7 @@ class JustWatchApi(
         const val IMAGES = "https://images.justwatch.com"
         const val COUNTRY = "BR"
         const val LANGUAGE = "pt-BR" // só "pt" traz títulos e sinopses de Portugal
+        const val CHART_SIZE = 100
         private val BUSY = setOf(429, 502, 503, 504)
         private val EXACT_DAY = setOf("DATE", "TODAY", "TOMORROW")
         private val CINEMA_SITES = setOf("adc") // AdoroCinema: datas dos cinemas do Brasil
@@ -554,6 +592,26 @@ class JustWatchApi(
             query GetSearchTitles(${'$'}country: Country!, ${'$'}language: Language!, ${'$'}first: Int!, ${'$'}offset: Int, ${'$'}filter: TitleFilter${if (rich) ", \$sortBy: PopularTitlesSorting!" else ""}) {
               popularTitles(country: ${'$'}country, filter: ${'$'}filter, first: ${'$'}first, offset: ${'$'}offset, sortBy: ${if (rich) "\$sortBy" else "POPULAR"}, sortRandomSeed: 0) {
                 edges {
+                  node {
+                    id
+                    objectType
+                    content(country: ${'$'}country, language: ${'$'}language) {
+                      ${contentFields(rich)}
+                    }
+                    ... on MovieOrShow { ${otherOverviews(rich)} }
+                    ... on Show { totalSeasonCount }
+                    offers(country: ${'$'}country, platform: WEB) { ...Off }
+                  }
+                }
+              }
+            }
+        """.trimIndent() + "\n" + offerFragment(rich)
+
+        fun chartQuery(rich: Boolean) = """
+            query GetStreamingCharts(${'$'}country: Country!, ${'$'}language: Language!, ${'$'}first: Int!, ${'$'}filter: StreamingChartsFilter) {
+              streamingCharts(country: ${'$'}country, first: ${'$'}first, filter: ${'$'}filter) {
+                edges {
+                  streamingChartInfo { rank trend trendDifference updatedAt }
                   node {
                     id
                     objectType

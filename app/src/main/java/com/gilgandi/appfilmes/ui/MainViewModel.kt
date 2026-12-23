@@ -3,6 +3,9 @@ package com.gilgandi.appfilmes.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.gilgandi.appfilmes.data.Chart
+import com.gilgandi.appfilmes.data.ChartEntry
+import com.gilgandi.appfilmes.data.ChartsRepository
 import com.gilgandi.appfilmes.data.CostCalculator
 import com.gilgandi.appfilmes.data.Costs
 import com.gilgandi.appfilmes.data.JustWatchApi
@@ -16,6 +19,7 @@ import com.gilgandi.appfilmes.data.SavedItem
 import com.gilgandi.appfilmes.data.SavedRepository
 import com.gilgandi.appfilmes.data.SearchEngine
 import com.gilgandi.appfilmes.data.SearchFilters
+import com.gilgandi.appfilmes.data.SearchType
 import com.gilgandi.appfilmes.data.Title
 import com.gilgandi.appfilmes.data.Upcoming
 import com.gilgandi.appfilmes.data.withEpisodes
@@ -31,7 +35,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-enum class Tab { NEW, SOON, SEARCH, SAVED }
+enum class Tab { NEW, SOON, POPULAR, SEARCH, SAVED }
 
 /** O que a aba Lançamentos mostra: uma escolha por vez. */
 enum class Section(val label: String) {
@@ -49,10 +53,10 @@ enum class Section(val label: String) {
 enum class SavedView { TO_WATCH, WATCHED, FOR_YOU }
 
 /** Período mostrado nos lançamentos, contando hoje. */
-enum class Period(val label: String, val days: Int, val text: String) {
-    DAY("Hoje", 1, "hoje"),
-    WEEK("7 dias", 7, "nos últimos 7 dias"),
-    MONTH("${ReleaseFeed.DAYS} dias", ReleaseFeed.DAYS, "nos últimos ${ReleaseFeed.DAYS} dias");
+enum class Period(val label: String, val days: Int, val text: String, val chartSpan: String) {
+    DAY("Hoje", 1, "hoje", "DAILY"),
+    WEEK("7 dias", 7, "nos últimos 7 dias", "WEEKLY"),
+    MONTH("${ReleaseFeed.DAYS} dias", ReleaseFeed.DAYS, "nos últimos ${ReleaseFeed.DAYS} dias", "MONTHLY");
 
     /** As datas que o período cobre: "Últimos 30 dias, de 24/11 a 23/12". */
     fun range(today: LocalDate): String {
@@ -86,6 +90,13 @@ data class UiState(
     val reminders: Map<String, Upcoming> = emptyMap(),
     val soonPortuguese: Boolean = true, // "Em breve" só com o que deve ter áudio em português
     val plans: List<Plan> = emptyList(), // preço das assinaturas
+    // Populares no Brasil
+    val chart: Chart? = null, // nulo = ainda não carregou
+    val chartType: SearchType = SearchType.MOVIE,
+    val chartPeriod: Period = Period.WEEK,
+    val chartPortuguese: Boolean = false,
+    val chartLoading: Boolean = false,
+    val chartError: String? = null,
     // Busca avançada
     val filters: SearchFilters = SearchFilters(),
     val searching: Boolean = false,
@@ -139,6 +150,9 @@ data class UiState(
         get() = all.filter { wanted(it) && (!dubbedOnly || it.portugueseAudio) }
             .groupBy { it.newsAt ?: "" }.maxByOrNull { it.key }?.let { it.key to it.value.size }
 
+    /** O ranking com o filtro de áudio. Cada título mantém o lugar que tem na lista inteira. */
+    val popular: List<ChartEntry> get() = chart?.entries.orEmpty().filter { !chartPortuguese || it.title.portugueseAudio }
+
     val filtered: Boolean get() = dubbedOnly || genre != null
 
     fun isSaved(id: String): Boolean = saved.any { it.title.jwId == id }
@@ -149,6 +163,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = ReleasesRepository(app)
     private val prefs = Prefs(app)
     private val engine = SearchEngine(jw, app)
+    private val charts = ChartsRepository(jw, app)
     private val savedRepo = SavedRepository(app)
     // Detalhes e parecidos já abertos nesta sessão voltam na hora.
     private val detailsCache = object : LinkedHashMap<String, JustWatchApi.Details>(64, 0.75f, true) {
@@ -159,6 +174,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     private var searchJob: Job? = null
     private var loadJob: Job? = null
+    private var chartJob: Job? = null
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -175,13 +191,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 filters = SearchFilters(hideKids = prefs.get("infantis", "ocultar") == "ocultar"),
                 reminders = currentReminders(),
                 soonPortuguese = prefs.get("breve_portugues", "sim") == "sim",
+                chartType = if (prefs.get("populares_tipo", "") == SearchType.SHOW.name) SearchType.SHOW else SearchType.MOVIE,
+                chartPeriod = Period.entries.find { p -> p.name == prefs.get("populares_periodo", "") } ?: Period.WEEK,
+                chartPortuguese = prefs.get("populares_portugues", "") == "sim",
             )
         }
         repo.readCache()?.let(::show)
         search() // sem filtros: mostra os mais populares
     }
 
-    fun selectTab(tab: Tab) = _state.update { it.copy(tab = tab) }
+    fun selectTab(tab: Tab) {
+        _state.update { it.copy(tab = tab) }
+        if (tab == Tab.POPULAR) loadChart()
+    }
+
     fun selectPeriod(p: Period) {
         _state.update { it.copy(period = p, highlighted = emptySet()) }
         prefs.put("periodo", p.name)
@@ -259,6 +282,49 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 _state.update { it.copy(loading = false, error = e.message ?: e.toString()) }
+            }
+        }
+    }
+
+    // ---------------- Populares ----------------
+
+    fun selectChartType(t: SearchType) {
+        if (t == _state.value.chartType) return
+        _state.update { it.copy(chartType = t, chart = null) }
+        prefs.put("populares_tipo", t.name)
+        loadChart()
+    }
+
+    fun selectChartPeriod(p: Period) {
+        if (p == _state.value.chartPeriod) return
+        _state.update { it.copy(chartPeriod = p, chart = null) }
+        prefs.put("populares_periodo", p.name)
+        loadChart()
+    }
+
+    fun toggleChartPortuguese() {
+        _state.update { it.copy(chartPortuguese = !it.chartPortuguese) }
+        prefs.put("populares_portugues", if (_state.value.chartPortuguese) "sim" else "")
+    }
+
+    /** Mostra a cópia do aparelho na hora e pede outra se ela for antiga ou com [force]. */
+    fun loadChart(force: Boolean = false) {
+        val type = _state.value.chartType
+        val span = _state.value.chartPeriod.chartSpan
+        chartJob?.cancel()
+        _state.update { it.copy(chartLoading = true, chartError = null) }
+        chartJob = viewModelScope.launch {
+            try {
+                val old = _state.value.chart ?: charts.cached(type, span)
+                _state.update { it.copy(chart = old) }
+                if (force || old == null || !charts.isFresh(type, span)) {
+                    val new = charts.load(type, span)
+                    _state.update { it.copy(chart = new) }
+                }
+                _state.update { it.copy(chartLoading = false) }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                _state.update { it.copy(chartLoading = false, chartError = e.message ?: e.toString()) }
             }
         }
     }

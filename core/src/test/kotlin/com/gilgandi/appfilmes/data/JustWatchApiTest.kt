@@ -71,4 +71,17 @@ class JustWatchApiTest {
         assertTrue(season("\"en\",\"pt\"").portugueseAudio)
         assertEquals(false, season("\"en\"").portugueseAudio)
     }
+
+    @Test fun `ranking mostra quem subiu, quem caiu e quem entrou`() {
+        fun edge(id: String, rank: Int, trend: String, diff: Int) =
+            """{"streamingChartInfo":{"rank":$rank,"trend":"$trend","trendDifference":$diff,"updatedAt":"2026-12-23T21:39:41.443Z"},
+            "node":{"id":"$id","objectType":"MOVIE","content":{"title":"$id"},"offers":[]}}"""
+        val data = """{"streamingCharts":{"edges":[${edge("tm1", 1, "UP", 48)},${edge("tm2", 2, "DOWN", -1)},
+            ${edge("tm3", 3, "UP", 4616)},${edge("tm4", 6, "NEW", 0)}]}}"""
+        val chart = JustWatchApi().parseChart(kotlinx.serialization.json.Json.parseToJsonElement(data).obj()!!)
+        assertEquals(listOf(1, 2, 3, 6), chart.entries.map { it.rank })
+        assertEquals(listOf(48, -1, 0, 0), chart.entries.map { it.change })
+        assertEquals(listOf(false, false, true, true), chart.entries.map { it.new })
+        assertEquals(java.time.Instant.parse("2026-12-23T21:39:41.443Z").toEpochMilli(), chart.updatedAt)
+    }
 }
