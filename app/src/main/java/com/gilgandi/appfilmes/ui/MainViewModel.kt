@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.Kind
+import com.gilgandi.appfilmes.data.Prefs
+import com.gilgandi.appfilmes.data.Published
 import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleasesRepository
 import com.gilgandi.appfilmes.data.SavedItem
@@ -12,8 +14,12 @@ import com.gilgandi.appfilmes.data.SavedRepository
 import com.gilgandi.appfilmes.data.SearchEngine
 import com.gilgandi.appfilmes.data.SearchFilters
 import com.gilgandi.appfilmes.data.Title
+import com.gilgandi.appfilmes.data.Upcoming
+import com.gilgandi.appfilmes.data.withEpisodes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +28,22 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-enum class Tab { NEW, SEARCH, SAVED }
+enum class Tab { NEW, SOON, SEARCH, SAVED }
+
+/** O que a aba Lançamentos mostra: uma escolha por vez. */
+enum class Section(val label: String) {
+    ARRIVALS("Estreias"), MOVIES("Filmes"), SHOWS("Séries"), EPISODES("Episódios");
+
+    fun has(t: Title): Boolean = when (this) {
+        ARRIVALS -> t.episodeAt == null
+        MOVIES -> t.kind == Kind.MOVIE
+        SHOWS -> t.kind != Kind.MOVIE && t.episodeAt == null
+        EPISODES -> t.episodeAt != null
+    }
+}
+
+/** O que a aba Salvos mostra. */
+enum class SavedView { TO_WATCH, WATCHED, FOR_YOU }
 
 /** Período mostrado nos lançamentos, contando hoje. */
 enum class Period(val label: String, val days: Int, val text: String) {
@@ -47,14 +68,15 @@ data class UiState(
     val loadedAt: Long? = null,
     val period: Period = Period.DAY,
     val genre: String? = null,
-    val showMovies: Boolean = true,
-    val showSeries: Boolean = true,
+    val section: Section = Section.ARRIVALS,
     val dubbedOnly: Boolean = false,
     val loading: Boolean = false,
     val error: String? = null,
+    val highlighted: Set<String> = emptySet(), // títulos da notificação tocada: a lista mostra só eles
+    val upcoming: List<Upcoming> = emptyList(),
+    val reminders: Map<String, Upcoming> = emptyMap(),
     // Busca avançada
     val filters: SearchFilters = SearchFilters(),
-    val filtersOpen: Boolean = true,
     val searching: Boolean = false,
     val refreshing: Boolean = false, // nova busca (não "carregar mais"): a lista atual está desatualizada
     val results: List<Title> = emptyList(),
@@ -69,27 +91,49 @@ data class UiState(
     val detailsStack: List<DetailsState> = emptyList(),
     // Salvos
     val saved: List<SavedItem> = emptyList(),
-    val showWatched: Boolean = false,
+    val savedView: SavedView = SavedView.TO_WATCH,
+    val forYou: List<Title>? = null, // nulo = ainda não buscou
+    val forYouLoading: Boolean = false,
     val lastRemoved: Pair<Int, SavedItem>? = null, // para "Desfazer"
 ) {
-    private val byKind: List<Title>
-        get() = ReleaseFeed.since(all, period.days, LocalDate.now()).filter { if (it.kind == Kind.MOVIE) showMovies else showSeries }
+    private val released: List<Title> get() = ReleaseFeed.since(all, period.days, LocalDate.now())
 
+    /** Do período, antes de separar por seção e gênero. */
+    private val inPeriod: List<Title> get() = released.filter { !dubbedOnly || it.portugueseAudio }
+
+    private fun wanted(t: Title) = section.has(t) && (genre == null || genre in t.genres)
+
+    fun count(s: Section): Int = inPeriod.count(s::has)
+
+    /** Gêneros da seção, dos mais comuns aos mais raros. O escolhido continua ali mesmo sem títulos. */
     val genres: List<String>
-        get() = byKind
+        get() = inPeriod.filter(section::has)
             .flatMap { it.genres }.groupingBy { it }.eachCount()
             .entries.sortedByDescending { it.value }.map { it.key }
+            .let { if (genre != null && genre !in it) listOf(genre) + it else it }
 
     val visible: List<Title>
-        get() = byKind.filter { t ->
-            (genre == null || genre in t.genres) &&
-                (!dubbedOnly || t.portugueseAudio)
-        }
+        get() = (if (highlighted.isNotEmpty()) all.filter { it.jwId in highlighted } else inPeriod.filter(::wanted))
+            .sortedWith(ReleaseFeed.arrivalOrder)
+
+    /** Quantos o "Só dublados" escondeu porque a plataforma não informa o áudio. */
+    val unknownAudio: Int
+        get() = if (!dubbedOnly) 0 else released.count { wanted(it) && !it.portugueseAudio && !it.subtitled }
+
+    /** Último dia com algo na seção, para quando o período escolhido está vazio. */
+    val lastDay: Pair<String, Int>?
+        get() = all.filter { wanted(it) && (!dubbedOnly || it.portugueseAudio) }
+            .groupBy { it.newsAt ?: "" }.maxByOrNull { it.key }?.let { it.key to it.value.size }
+
+    val filtered: Boolean get() = dubbedOnly || genre != null
+
+    fun isSaved(id: String): Boolean = saved.any { it.title.jwId == id }
 }
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val jw = JustWatchApi()
-    private val repo = ReleasesRepository(app, jw)
+    private val repo = ReleasesRepository(app)
+    private val prefs = Prefs(app)
     private val engine = SearchEngine(jw, app)
     private val savedRepo = SavedRepository(app)
     // Detalhes e parecidos já abertos nesta sessão voltam na hora.
@@ -106,18 +150,80 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     init {
-        repo.readCache()?.let { c -> _state.update { it.copy(all = c.items, loadedAt = c.loadedAt) } }
-        _state.update { it.copy(saved = savedRepo.load()) }
+        fun <T : Enum<T>> List<T>.saved(key: String): T = find { it.name == prefs.get(key, "") } ?: first()
+        _state.update {
+            it.copy(
+                saved = savedRepo.load(),
+                period = Period.entries.saved("periodo"),
+                section = Section.entries.saved("secao"),
+                genre = prefs.get("genero", "").ifEmpty { null },
+                dubbedOnly = prefs.get("dublados", "") == "sim",
+                filters = SearchFilters(hideKids = prefs.get("infantis", "ocultar") == "ocultar"),
+                reminders = currentReminders(),
+            )
+        }
+        repo.readCache()?.let(::show)
         search() // sem filtros: mostra os mais populares
     }
 
     fun selectTab(tab: Tab) = _state.update { it.copy(tab = tab) }
-    fun selectPeriod(p: Period) = _state.update { it.copy(period = p, genre = null) }
-    fun selectGenre(g: String?) = _state.update { it.copy(genre = if (it.genre == g) null else g) }
-    /** Liga/desliga filmes ou séries; pelo menos um fica ligado. */
-    fun toggleMovies() = _state.update { if (it.showMovies && !it.showSeries) it else it.copy(showMovies = !it.showMovies, genre = null) }
-    fun toggleSeries() = _state.update { if (it.showSeries && !it.showMovies) it else it.copy(showSeries = !it.showSeries, genre = null) }
-    fun toggleDubbedOnly() = _state.update { it.copy(dubbedOnly = !it.dubbedOnly) }
+    fun selectPeriod(p: Period) {
+        _state.update { it.copy(period = p, highlighted = emptySet()) }
+        prefs.put("periodo", p.name)
+    }
+
+    fun selectSection(s: Section) {
+        _state.update { it.copy(section = s, highlighted = emptySet()) }
+        prefs.put("secao", s.name)
+    }
+
+    fun selectGenre(g: String?) {
+        _state.update { it.copy(genre = if (it.genre == g) null else g) }
+        prefs.put("genero", _state.value.genre.orEmpty())
+    }
+
+    fun toggleDubbedOnly() {
+        _state.update { it.copy(dubbedOnly = !it.dubbedOnly) }
+        prefs.put("dublados", if (_state.value.dubbedOnly) "sim" else "")
+    }
+
+    fun clearNewFilters() {
+        if (_state.value.dubbedOnly) toggleDubbedOnly()
+        selectGenre(null)
+    }
+
+    private fun show(p: Published) = _state.update {
+        it.copy(all = p.releases.items, loadedAt = p.releases.loadedAt, upcoming = p.upcoming)
+    }
+
+    // ---------------- Notificações e lembretes ----------------
+
+    /** Notificação tocada: mostra os títulos que ela anunciou. */
+    fun highlight(ids: Set<String>) = _state.update {
+        it.copy(tab = Tab.NEW, highlighted = ids, details = null, detailsStack = emptyList())
+    }
+
+    fun clearHighlight() = _state.update { it.copy(highlighted = emptySet()) }
+
+    /** Abre um título de que só se sabe o id e o nome (notificação ou widget). */
+    fun openById(id: String, title: String) {
+        val s = _state.value
+        val known = s.saved.find { it.title.jwId == id }?.title ?: s.all.find { it.detailsId == id }
+        _state.update { it.copy(details = null, detailsStack = emptyList()) }
+        open(known ?: Title(jwId = id, kind = if (id.startsWith("tm")) Kind.MOVIE else Kind.SHOW, title = title))
+    }
+
+    private fun currentReminders(): Map<String, Upcoming> = prefs.reminders.filterValues { it.day >= LocalDate.now().toString() }
+
+    /** Liga ou desliga o lembrete. Devolve se ficou ligado. */
+    fun toggleReminder(u: Upcoming): Boolean {
+        val id = u.title.jwId
+        val now = prefs.reminders
+        val on = id !in now
+        prefs.reminders = if (on) now + (id to u) else now - id
+        _state.update { it.copy(reminders = currentReminders()) }
+        return on
+    }
 
     /** Chamado a cada vez que o app volta à tela. [force] = botão de atualizar: ignora o cache do dia. */
     fun load(force: Boolean) {
@@ -127,7 +233,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         loadJob = viewModelScope.launch {
             try {
                 val c = repo.load(force)
-                _state.update { it.copy(loading = false, all = c.items, loadedAt = c.loadedAt) }
+                show(c)
+                // A carga também atualiza os salvos no disco.
+                _state.update { it.copy(loading = false, saved = savedRepo.load(), reminders = currentReminders()) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 _state.update { it.copy(loading = false, error = e.message ?: e.toString()) }
@@ -140,6 +248,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Qualquer mudança de filtro já busca (com uma pequena pausa). */
     fun updateFilters(change: (SearchFilters) -> SearchFilters) {
         val nf = change(_state.value.filters)
+        prefs.put("infantis", if (nf.hideKids) "ocultar" else "mostrar")
         searchJob?.cancel()
         // Busca já feita há pouco: mostra na hora, sem internet.
         engine.cached(nf, 0)?.let { r ->
@@ -177,8 +286,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(searchError = null) }
         if (s.searchErrorOnMore) loadMore() else search()
     }
-
-    fun toggleFilters() = _state.update { it.copy(filtersOpen = !it.filtersOpen) }
 
     private suspend fun runSearch(reset: Boolean) {
         val s = _state.value
@@ -227,14 +334,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (cachedDetails != null) updateDetails(id) { it.copy(loading = false, details = cachedDetails) }
         else viewModelScope.launch {
             val r = runCatching { jw.details(id) }
-            r.getOrNull()?.let { d -> synchronized(detailsCache) { detailsCache[id] = d } }
+            r.getOrNull()?.let { d ->
+                synchronized(detailsCache) { detailsCache[id] = d }
+                refreshSaved(id, d)
+            }
             updateDetails(id) { it.copy(loading = false, details = r.getOrNull(), error = r.exceptionOrNull()?.message) }
         }
         val cachedSimilar = synchronized(similarCache) { similarCache[id] }
         if (cachedSimilar != null) updateDetails(id) { it.copy(similar = cachedSimilar) }
         else viewModelScope.launch {
-            val sim = runCatching { jw.similar(id) }.getOrDefault(emptyList()).filter { s -> s.jwId != id }
-            if (sim.isNotEmpty()) synchronized(similarCache) { similarCache[id] = sim }
+            val sim = runCatching { similarTo(id) }.getOrDefault(emptyList())
             updateDetails(id) { it.copy(similar = sim) }
         }
     }
@@ -253,52 +362,105 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- Salvos ----------------
 
-    fun isSaved(id: String) = _state.value.saved.any { it.title.jwId == id }
-
-    /** Salva ou tira dos salvos. Temporadas são salvas como a série. */
-    fun toggleSave(ds: DetailsState) {
-        val id = ds.jwId
-        val list = _state.value.saved
-        val newList = if (list.any { it.title.jwId == id }) list.filterNot { it.title.jwId == id }
-        else {
-            val base = ds.details?.title ?: ds.preview ?: return
-            val t = if (base.jwId != id) base.copy(jwId = id, showJwId = null, kind = com.gilgandi.appfilmes.data.Kind.SHOW, season = null, addedAt = null) else base
-            listOf(SavedItem(t, System.currentTimeMillis())) + list
-        }
-        savedRepo.save(newList)
-        _state.update { it.copy(saved = newList) }
+    private fun updateSaved(change: (List<SavedItem>) -> List<SavedItem>) {
+        val list = savedRepo.update(change)
+        _state.update { it.copy(saved = list) }
     }
 
-    fun toggleWatched(id: String) {
-        val newList = _state.value.saved.map { if (it.title.jwId == id) it.copy(watched = !it.watched) else it }
-        savedRepo.save(newList)
-        _state.update { it.copy(saved = newList) }
+    private fun updateItem(id: String, change: (SavedItem) -> SavedItem) =
+        updateSaved { list -> list.map { if (it.title.jwId == id) change(it) else it } }
+
+    /** Detalhes abertos trazem dados mais novos que os guardados. */
+    private fun refreshSaved(id: String, d: JustWatchApi.Details) =
+        updateItem(id) { it.copy(title = d.title).withEpisodes(d.episodeCounts()) }
+
+    private fun JustWatchApi.Details.episodeCounts(): Map<Int, Int> =
+        seasons.mapNotNull { s -> s.episodes?.let { s.number to it } }.toMap()
+
+    /** Salva ou tira dos salvos. Temporadas são salvas como a série. */
+    fun toggleSave(t: Title) {
+        if (_state.value.isSaved(t.detailsId)) removeSaved(t.detailsId) else save(t)
+    }
+
+    private fun save(t: Title) {
+        val id = t.detailsId
+        val d = synchronized(detailsCache) { detailsCache[id] }
+        val base = d?.title
+            ?: if (t.jwId == id) t
+            else t.copy(jwId = id, showJwId = null, kind = Kind.SHOW, season = null, addedAt = null, episodeAt = null)
+        val item = SavedItem(base, System.currentTimeMillis(), episodes = d?.episodeCounts().orEmpty())
+        updateSaved { list -> if (list.any { it.title.jwId == id }) list else listOf(item) + list }
+    }
+
+    /** Marca até que episódio da temporada a pessoa já viu. Quem marca passa a acompanhar a série. */
+    fun setSeen(t: Title, season: Int, count: Int) {
+        save(t)
+        updateItem(t.detailsId) {
+            val n = count.coerceIn(0, it.episodes[season] ?: count)
+            val new = it.copy(seen = if (n == 0) it.seen - season else it.seen + (season to n))
+            new.copy(watched = new.seenCount > 0 && new.left == 0)
+        }
+    }
+
+    fun toggleWatched(id: String) = updateItem(id) {
+        // Quem acompanha por episódio e marca a série inteira viu todos.
+        val on = !it.watched
+        it.copy(watched = on, seen = if (on && it.seen.isNotEmpty()) it.episodes else it.seen)
     }
 
     fun removeSaved(id: String) {
         val list = _state.value.saved
         val idx = list.indexOfFirst { it.title.jwId == id }.takeIf { it >= 0 } ?: return
-        val newList = list.filterNot { it.title.jwId == id }
-        savedRepo.save(newList)
-        _state.update { it.copy(saved = newList, lastRemoved = idx to list[idx]) }
+        updateSaved { l -> l.filterNot { it.title.jwId == id } }
+        _state.update { it.copy(lastRemoved = idx to list[idx]) }
     }
 
-    /** Desfaz o último "Remover" dos salvos. */
+    /** Desfaz o último "Remover": volta para o mesmo lugar, com o que estava marcado. */
     fun undoRemove() {
         val (idx, item) = _state.value.lastRemoved ?: return
-        val list = _state.value.saved
-        if (list.any { it.title.jwId == item.title.jwId }) return
-        val newList = list.toMutableList().apply { add(idx.coerceAtMost(size), item) }
-        savedRepo.save(newList)
-        _state.update { it.copy(saved = newList, lastRemoved = null) }
+        updateSaved { list ->
+            if (list.any { it.title.jwId == item.title.jwId }) list
+            else list.toMutableList().apply { add(idx.coerceAtMost(size), item) }
+        }
+        _state.update { it.copy(lastRemoved = null) }
     }
+
+    /** Salvos ainda não vistos que já dá para ver em algum streaming ("O que ver hoje"). */
+    fun watchable(maxMinutes: Int?, genre: String?): List<Title> = _state.value.saved
+        .filter { !it.watched && it.title.platforms.isNotEmpty() }.map { it.title }
+        .filter { (maxMinutes == null || (it.runtime ?: Int.MAX_VALUE) <= maxMinutes) && (genre == null || genre in it.genres) }
+
+    private var forYouSeeds: List<String>? = null
+
+    /** Sugestões: os parecidos que mais se repetem entre os salvos mais recentes. */
+    fun loadForYou() {
+        val s = _state.value
+        val seeds = s.saved.take(8).map { it.title.jwId }
+        if (s.forYouLoading || seeds.isEmpty() || seeds == forYouSeeds) return
+        _state.update { it.copy(forYouLoading = true) }
+        viewModelScope.launch {
+            val lists = seeds.map { id -> async { runCatching { similarTo(id) }.getOrNull() } }.awaitAll()
+            forYouSeeds = seeds.takeIf { lists.all { it != null } } // com falha, tenta de novo na próxima
+            val ranked = lists.filterNotNull().flatten().filter { it.available }.groupBy { it.jwId }.values
+                .sortedWith(compareByDescending<List<Title>> { it.size }.thenByDescending { it.first().imdbScore ?: 0.0 })
+                .map { it.first() }.take(40)
+            _state.update { it.copy(forYouLoading = false, forYou = ranked.takeIf { lists.any { l -> l != null } }) }
+        }
+    }
+
+    private suspend fun similarTo(id: String): List<Title> =
+        synchronized(similarCache) { similarCache[id] } ?: jw.similar(id).filter { it.jwId != id }
+            .also { sim -> if (sim.isNotEmpty()) synchronized(similarCache) { similarCache[id] = sim } }
 
     fun clearLastRemoved() = _state.update { it.copy(lastRemoved = null) }
 
-    fun setShowWatched(v: Boolean) = _state.update { it.copy(showWatched = v) }
+    fun setSavedView(v: SavedView) {
+        _state.update { it.copy(savedView = v) }
+        if (v == SavedView.FOR_YOU) loadForYou()
+    }
 
+    /** Baixa tudo de novo. A lista guardada só é trocada quando a nova chega. */
     fun clearCache() {
-        getApplication<Application>().filesDir.listFiles()?.filter { it.name.startsWith("lancamentos") }?.forEach { it.delete() }
         engine.clear()
         synchronized(detailsCache) { detailsCache.clear() }
         synchronized(similarCache) { similarCache.clear() }

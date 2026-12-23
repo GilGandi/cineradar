@@ -7,6 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,10 +19,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.gilgandi.appfilmes.data.Brand
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.Title
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 val PT_BR: Locale = Locale("pt", "BR")
@@ -35,6 +43,44 @@ fun formatIsoDate(iso: String?): String? = iso?.takeIf { it.length >= 10 }?.let 
 
 fun formatScore(v: Double): String = String.format(PT_BR, "%.1f", v)
 
+fun formatRuntime(min: Int): String = if (min >= 60) "${min / 60}h${"%02d".format(min % 60)}" else "$min min"
+
+fun formatPrice(v: Double): String = String.format(PT_BR, "R$ %.2f", v)
+
+/** "Hoje", "Ontem", "Amanhã" ou "sexta, 19/12" (com o ano se for outro). */
+fun dayLabel(iso: String, today: LocalDate): String {
+    val day = LocalDate.parse(iso)
+    return when (ChronoUnit.DAYS.between(today, day)) {
+        0L -> "Hoje"
+        -1L -> "Ontem"
+        1L -> "Amanhã"
+        else -> {
+            val week = day.dayOfWeek.getDisplayName(TextStyle.FULL, PT_BR).substringBefore('-').replaceFirstChar { it.uppercase() }
+            "$week, " + formatIsoDate(iso)!!.let { if (day.year == today.year) it.take(5) else it }
+        }
+    }
+}
+
+/** Mensagem para compartilhar. O link do JustWatch mostra o pôster no WhatsApp. */
+fun shareText(t: Title, link: String?): String {
+    val where = when {
+        t.platforms.isNotEmpty() -> t.platforms.joinToString { it.name }
+        t.paidOnly -> "aluguel ou compra"
+        t.cinemaOnly -> "nos cinemas"
+        else -> null
+    }
+    return listOfNotNull(
+        t.title + (t.year?.let { " ($it)" } ?: "") + (t.imdbScore?.let { " · IMDb " + formatScore(it) } ?: ""),
+        where?.let { "Onde assistir: $it" },
+        link,
+    ).joinToString("\n")
+}
+
+fun Context.shareTitle(t: Title, link: String?) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText(t, link))
+    runCatching { startActivity(Intent.createChooser(send, "Compartilhar")) }
+}
+
 // ---------------- Rótulos coloridos ----------------
 
 /** Um rótulo: texto e cor de fundo (o texto é sempre branco). */
@@ -43,7 +89,7 @@ data class Tag(val text: String, val color: Color)
 object TagColors {
     val movie = Color(0xFF6A3FB5) // roxo
     val show = Color(0xFFB83280) // rosa
-    val newShow = Color(0xFFD9560F) // laranja
+    val newShow = Color(0xFFB8480B) // laranja
     val newSeason = Color(0xFF0E7C86) // azul-petróleo
     val newEpisode = Color(0xFF4A5568) // cinza-azulado
     val dubbed = Color(0xFF2E7D32) // verde
@@ -101,6 +147,40 @@ fun TagRow(tags: List<Tag>) {
     }
 }
 
+/** Logos das plataformas e o nome delas. */
+@Composable
+fun PlatformLine(brands: List<Brand>, modifier: Modifier = Modifier) {
+    if (brands.isEmpty()) return
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        brands.take(3).forEach { PlatformIcon(it, 20.dp) }
+        Text(
+            brands.joinToString { it.name },
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 2.dp),
+        )
+    }
+}
+
+@Composable
+fun PlatformIcon(b: Brand, size: Dp) {
+    AsyncImage(model = b.main.icon, contentDescription = null, modifier = Modifier.size(size).clip(RoundedCornerShape(size / 5)))
+}
+
+/** Coração dos cartões: salva sem abrir o título. */
+@Composable
+fun SaveHeart(title: String, saved: Boolean, onToggle: () -> Unit) {
+    IconButton(onClick = onToggle) {
+        Icon(
+            if (saved) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+            contentDescription = if (saved) "Tirar $title dos salvos" else "Salvar $title",
+            tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 /** Rótulo neutro (gêneros). */
 @Composable
 fun Badge(text: String) {
@@ -133,11 +213,14 @@ fun MovieRow(
     tags: List<Tag>,
     lines: List<String>,
     overview: String?,
+    platforms: List<Brand> = emptyList(),
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     // onClick no próprio Card: o efeito do toque respeita os cantos arredondados.
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(12.dp)) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = if (action == null) 12.dp else 0.dp)) {
             AsyncImage(
                 model = posterUrl,
                 contentDescription = title,
@@ -148,6 +231,7 @@ fun MovieRow(
             Column(Modifier.weight(1f)) {
                 if (tags.isNotEmpty()) { TagRow(tags); Spacer(Modifier.height(6.dp)) }
                 Text(title, style = MaterialTheme.typography.titleMedium)
+                PlatformLine(platforms, Modifier.padding(vertical = 3.dp))
                 lines.forEach {
                     Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -156,6 +240,7 @@ fun MovieRow(
                     Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
+            action?.invoke()
         }
     }
 }
@@ -174,6 +259,10 @@ fun PosterCard(t: Title, onClick: () -> Unit) {
             )
             t.audioTag()?.let { tag ->
                 Box(Modifier.align(Alignment.TopStart).padding(6.dp)) { TagChip(tag, small = true) }
+            }
+            // Até dois logos: com três, eles encostam na nota.
+            Row(Modifier.align(Alignment.BottomStart).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                t.platforms.take(2).forEach { PlatformIcon(it, 20.dp) }
             }
             t.imdbScore?.let { s ->
                 Text(
@@ -209,5 +298,12 @@ fun PosterCard(t: Title, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        val status = when {
+            t.platforms.isNotEmpty() -> t.platforms.first().name + if (t.platforms.size > 1) " +${t.platforms.size - 1}" else ""
+            t.paidOnly -> "Aluguel ou compra"
+            t.cinemaOnly -> "Nos cinemas"
+            else -> "Indisponível"
+        }
+        Text(status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -42,7 +42,7 @@ import java.time.LocalDate
 fun SearchTab(state: UiState, vm: MainViewModel, gridState: LazyGridState) {
     val f = state.filters
     val focus = LocalFocusManager.current
-    var showFilters by remember { mutableStateOf(false) }
+    var showFilters by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     // Rolagem infinita: perto do fim, carrega mais.
     val nearEnd by remember {
@@ -82,6 +82,10 @@ fun SearchTab(state: UiState, vm: MainViewModel, gridState: LazyGridState) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            SortChip(f.sort) { s ->
+                // "Mais temporadas" só faz sentido para séries.
+                vm.updateFilters { it.copy(sort = s, type = if (s == SortBy.SEASONS) SearchType.SHOW else it.type) }
+            }
             val active = activeFilterCount(f)
             FilterChip(
                 selected = active > 0,
@@ -89,46 +93,30 @@ fun SearchTab(state: UiState, vm: MainViewModel, gridState: LazyGridState) {
                 leadingIcon = { Icon(Icons.Filled.List, null, Modifier.size(18.dp)) },
                 label = { Text(if (active > 0) "Filtros · $active" else "Filtros") },
             )
+            listOf(SearchType.BOTH to "Tudo", SearchType.MOVIE to "Filmes", SearchType.SHOW to "Séries").forEach { (type, label) ->
+                FilterChip(
+                    selected = f.type == type,
+                    onClick = {
+                        vm.updateFilters {
+                            it.copy(type = type, sort = if (it.sort == SortBy.SEASONS && type != SearchType.SHOW) SortBy.POPULAR else it.sort)
+                        }
+                    },
+                    label = { Text(label) },
+                )
+            }
             FilterChip(
                 selected = f.dubbed,
                 onClick = { vm.updateFilters { it.copy(dubbed = !it.dubbed) } },
                 leadingIcon = if (f.dubbed) { { Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) } } else null,
-                label = { Text("Dublados") },
+                label = { Text("Em português") },
             )
-            // Filmes e Séries ligam/desligam; os dois ligados = tudo. Pelo menos um fica ligado.
-            val moviesOn = f.type != SearchType.SHOW
-            val seriesOn = f.type != SearchType.MOVIE
-            FilterChip(
-                selected = moviesOn,
-                onClick = {
-                    vm.updateFilters {
-                        when (it.type) {
-                            SearchType.BOTH -> it.copy(type = SearchType.SHOW)
-                            // Ligar filmes desfaz "Mais temporadas", que só existe para séries.
-                            SearchType.SHOW -> it.copy(type = SearchType.BOTH, sort = if (it.sort == SortBy.SEASONS) SortBy.POPULAR else it.sort)
-                            SearchType.MOVIE -> it
-                        }
-                    }
-                },
-                label = { Text("Filmes") },
+            // Filtro que vem ligado: fica à vista, e um toque desliga.
+            if (f.hidingKids) FilterChip(
+                selected = true,
+                onClick = { vm.updateFilters { it.copy(hideKids = false) } },
+                label = { Text("Sem infantis") },
+                trailingIcon = { Icon(Icons.Filled.Clear, "Mostrar infantis", Modifier.size(18.dp)) },
             )
-            FilterChip(
-                selected = seriesOn,
-                onClick = {
-                    vm.updateFilters {
-                        when (it.type) {
-                            SearchType.BOTH -> it.copy(type = SearchType.MOVIE)
-                            SearchType.MOVIE -> it.copy(type = SearchType.BOTH)
-                            SearchType.SHOW -> it
-                        }
-                    }
-                },
-                label = { Text("Séries") },
-            )
-            SortChip(f.sort) { s ->
-                // "Mais temporadas" só faz sentido para séries: deixa só Séries ligado.
-                vm.updateFilters { it.copy(sort = s, type = if (s == SortBy.SEASONS) SearchType.SHOW else it.type) }
-            }
         }
 
         // Indicador de busca sempre visível enquanto carrega uma nova lista.
@@ -144,7 +132,7 @@ fun SearchTab(state: UiState, vm: MainViewModel, gridState: LazyGridState) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
         }
 
-        val heading = if (f.isEmpty) "Populares no Brasil" else null
+        val heading = if (f.isEmpty) f.sort.heading else null
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Adaptive(minSize = 108.dp),
@@ -170,11 +158,16 @@ fun SearchTab(state: UiState, vm: MainViewModel, gridState: LazyGridState) {
                     }
                 }
                 state.results.isEmpty() && state.searched && !state.searching -> item(span = { GridItemSpan(maxLineSpan) }) {
-                    Centered { Text("Nada encontrado. Tente tirar algum filtro.") }
+                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (state.hasMore) {
+                            Text("Nada entre os ${state.nextOffset} títulos mais populares.")
+                            Button(onClick = vm::loadMore) { Text("Procurar mais") }
+                        } else Text("Nada encontrado." + if (f.isEmpty || activeFilterCount(f) == 0 && !f.dubbed && f.type == SearchType.BOTH) "" else " Tente tirar algum filtro.")
+                    }
                 }
                 else -> {
                     items(state.results, key = { it.jwId }) { t -> PosterCard(t) { vm.open(t) } }
-                    if (state.searching && !state.refreshing && state.results.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                    if (state.searching && !state.refreshing) item(span = { GridItemSpan(maxLineSpan) }) {
                         Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     }
                     // Falhou só o "carregar mais": a lista fica, com aviso no fim.
@@ -199,7 +192,6 @@ private fun activeFilterCount(f: SearchFilters): Int = listOf(
     f.yearFrom != null,
     f.seasonsActive,
     f.minImdb != null,
-    !f.hideKids,
 ).count { it }
 
 @Composable
@@ -235,7 +227,7 @@ private fun FiltersSheet(f: SearchFilters, vm: MainViewModel, resultsCount: Int,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Filtros", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                TextButton(onClick = { vm.updateFilters { SearchFilters(query = it.query, type = it.type, dubbed = it.dubbed, sort = it.sort) } }) {
+                TextButton(onClick = { vm.updateFilters { SearchFilters(query = it.query, type = it.type, dubbed = it.dubbed, sort = it.sort, hideKids = it.hideKids) } }) {
                     Text("Limpar")
                 }
             }
@@ -271,7 +263,7 @@ private fun FiltersSheet(f: SearchFilters, vm: MainViewModel, resultsCount: Int,
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Ocultar infantis", style = MaterialTheme.typography.titleSmall)
-                    Text("Esconde só desenhos infantis (animação Livre ou 10 anos)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Só ao explorar: buscas pelo nome mostram tudo. Vale para animação Livre ou 10 anos", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = f.hideKids, onCheckedChange = { c -> vm.updateFilters { it.copy(hideKids = c) } })
             }

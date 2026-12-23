@@ -30,7 +30,7 @@ internal fun JsonElement?.obj(): JsonObject? = this as? JsonObject
 internal fun JsonObject?.o(k: String): JsonObject? = this?.get(k) as? JsonObject
 internal fun JsonObject?.a(k: String): List<JsonElement> = (this?.get(k) as? JsonArray).orEmpty()
 internal fun JsonObject?.s(k: String): String? = (this?.get(k) as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull?.takeIf { it.isNotBlank() }
-internal fun JsonObject?.i(k: String): Int? = (this?.get(k) as? JsonPrimitive)?.intOrNull
+internal fun JsonObject?.i(k: String): Int? = (this?.get(k) as? JsonPrimitive)?.let { it.intOrNull ?: it.doubleOrNull?.toInt() } // às vezes vem "2301886.0"
 internal fun JsonObject?.d(k: String): Double? = (this?.get(k) as? JsonPrimitive)?.doubleOrNull
 internal fun JsonObject?.b(k: String): Boolean? = (this?.get(k) as? JsonPrimitive)?.booleanOrNull
 
@@ -51,14 +51,14 @@ class JustWatchApi(
     data class NewPage(val titles: List<Title>, val endCursor: String?, val hasNext: Boolean)
 
     /** Títulos que entraram no Brasil no dia [date] (yyyy-MM-dd) com ofertas dos tipos [types]. */
-    suspend fun newTitles(date: String, types: Set<String>, after: String?): NewPage = withFallback { rich ->
+    suspend fun newTitles(date: String, types: Set<String>, after: String?, priceDrops: Boolean = false): NewPage = withFallback { rich ->
         val vars = buildJsonObject {
             put("country", COUNTRY)
             put("language", LANGUAGE)
             put("date", date)
             put("first", 100)
             put("pageType", "NEW")
-            put("priceDrops", false)
+            put("priceDrops", priceDrops)
             put("platform", "WEB")
             if (after != null) put("after", after)
             put("filter", buildJsonObject {
@@ -74,11 +74,62 @@ class JustWatchApi(
             // Sem a oferta não dá para saber se é temporada nova ou só episódio.
             if (newOffer == null && node.s("objectType") == "SHOW_SEASON") return@mapNotNull null
             val offers = listOfNotNull(newOffer?.let { parseOffer(it) }) + node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }
-            parseTitle(node, offers.distinctBy { it.packageId + it.monetization }, addedAt = null)
+            parseTitle(node, cheapest(offers), addedAt = null)
                 ?.let { ReleaseFeed.fromFeed(it, offers, newOffer.i("newElementCount"), newOffer.i("elementCount"), date) }
         }
         val pi = nt.o("pageInfo")
         NewPage(titles, pi.s("endCursor"), pi.b("hasNextPage") == true)
+    }
+
+    /** Estreias com dia marcado. Datas vagas ("2027", "verão") e de sites que não exibem nada ficam de fora. */
+    suspend fun upcoming(today: String): List<Upcoming> {
+        val out = mutableListOf<Upcoming>()
+        var after: String? = null
+        for (n in 0 until 10) {
+            val vars = buildJsonObject {
+                put("country", COUNTRY)
+                put("language", LANGUAGE)
+                put("date", today)
+                if (after != null) put("after", after)
+            }
+            val page = post("GetUpcomingTitles", upcomingQuery(), vars).o("newTitles")
+            page.a("edges").forEach { e -> e.obj().o("node")?.let { parseUpcoming(it, today) }?.let(out::add) }
+            after = page.o("pageInfo").s("endCursor")
+            if (page.o("pageInfo").b("hasNextPage") != true || after == null) break
+        }
+        return out.distinctBy { it.title.jwId }.sortedBy { it.day }
+    }
+
+    internal fun parseUpcoming(node: JsonObject, today: String): Upcoming? {
+        val releases = node.o("content").a("upcomingReleases").mapNotNull { r ->
+            val o = r.obj() ?: return@mapNotNull null
+            val day = o.s("releaseDate")?.take(10)?.takeIf { it >= today } ?: return@mapNotNull null
+            if (o.s("label") !in EXACT_DAY) return@mapNotNull null
+            val pkg = o.o("package") ?: return@mapNotNull null
+            val types = pkg.a("monetizationTypes").mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            val home = types.firstOrNull { it in ALL_TYPES }
+            when {
+                home != null -> day to parsePackage(pkg)?.copy(monetization = home)
+                "CINEMA" in types || pkg.s("shortName") in CINEMA_SITES -> day to null
+                else -> null
+            }
+        }
+        val day = releases.minOfOrNull { it.first } ?: return null
+        val title = parseTitle(node, emptyList(), addedAt = null) ?: return null
+        return Upcoming(title, day, releases.filter { it.first == day }.mapNotNull { it.second }.distinctBy { it.packageId })
+    }
+
+    /** Dados atuais de vários títulos de uma vez (usado pelo coletor). */
+    suspend fun titles(ids: List<String>): List<Title> = withFallback { rich ->
+        val vars = buildJsonObject {
+            put("country", COUNTRY)
+            put("language", LANGUAGE)
+        }
+        val data = post("GetTitles", titlesQuery(ids, rich), vars)
+        ids.indices.mapNotNull { i ->
+            val node = data.o("t$i") ?: return@mapNotNull null
+            parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
+        }
     }
 
     // ---------------- Busca ----------------
@@ -87,7 +138,7 @@ class JustWatchApi(
 
     /**
      * Busca com filtros feitos no servidor do JustWatch. [objectTypes] vazio = filmes e séries.
-     * [sortBy]: POPULAR, RELEASE_YEAR ou IMDB_SCORE.
+     * [sortBy]: POPULAR ou IMDB_SCORE.
      */
     suspend fun search(
         query: String?,
@@ -124,7 +175,7 @@ class JustWatchApi(
         val edges = data.o("popularTitles").a("edges")
         val titles = edges.mapNotNull { e ->
             val node = e.obj().o("node") ?: return@mapNotNull null
-            parseTitle(node, node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }, addedAt = null)
+            parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
         }
         SearchPage(titles, edges.size >= pageSize)
     }
@@ -141,7 +192,7 @@ class JustWatchApi(
         val data = post("GetSimilarTitles", similarQuery(rich), vars)
         data.o("node").o("similarTitlesV2").a("edges").mapNotNull { e ->
             val node = e.obj().o("node") ?: return@mapNotNull null
-            parseTitle(node, node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }, addedAt = null)
+            parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
         }
     }
 
@@ -156,7 +207,7 @@ class JustWatchApi(
         val ageCertification: String?,
         val credits: List<Credit>,
         val trailerUrl: String?,
-        val seasons: List<Pair<Int, String?>>, // número e data de estreia
+        val seasons: List<SeasonInfo>,
         val fullPath: String?,
     ) {
         val justWatchUrl: String? get() = fullPath?.let { "https://www.justwatch.com$it" }
@@ -164,6 +215,8 @@ class JustWatchApi(
         val directors: List<String> get() = credits.filter { it.role == "DIRECTOR" }.map { it.name }
         val cast: List<Credit> get() = credits.filter { it.role == "ACTOR" }
     }
+
+    data class SeasonInfo(val number: Int, val date: String?, val episodes: Int?)
 
     suspend fun details(jwId: String): Details = withFallback { rich ->
         val vars = buildJsonObject {
@@ -173,7 +226,7 @@ class JustWatchApi(
         }
         val data = post("GetTitleNode", detailsQuery(rich), vars)
         val node = data.o("node") ?: throw ApiException("Título não encontrado.")
-        val title = parseTitle(node, node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }, addedAt = null)
+        val title = parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
             ?: throw ApiException("Título não encontrado.")
         val content = node.o("content")
         val clips = content.a("clips").mapNotNull { it.obj() }
@@ -181,7 +234,7 @@ class JustWatchApi(
         Details(
             title = title,
             backdropUrl = content.a("backdrops").firstOrNull()?.obj().s("backdropUrl")?.let(::image),
-            runtime = content.i("runtime")?.takeIf { it > 0 },
+            runtime = title.runtime,
             ageCertification = content.s("ageCertification"),
             credits = content.a("credits").mapNotNull { c ->
                 val o = c.obj() ?: return@mapNotNull null
@@ -190,8 +243,8 @@ class JustWatchApi(
             trailerUrl = yt?.let { "https://www.youtube.com/watch?v=${it.s("externalId")}" },
             seasons = node.a("seasons").mapNotNull { s ->
                 val c = s.obj().o("content") ?: return@mapNotNull null
-                (c.i("seasonNumber") ?: return@mapNotNull null) to c.s("originalReleaseDate")
-            }.sortedBy { it.first },
+                SeasonInfo(c.i("seasonNumber") ?: return@mapNotNull null, c.s("originalReleaseDate"), s.obj().i("totalEpisodeCount")?.takeIf { it > 0 })
+            }.sortedBy { it.number },
             fullPath = content.s("fullPath"),
         )
     }
@@ -206,25 +259,48 @@ class JustWatchApi(
     private fun langs(o: JsonObject, k: String): List<String> =
         o.a(k).mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.take(2)?.lowercase() }.distinct()
 
-    private fun parseOffer(o: JsonObject): Offer? {
-        val pkg = o.o("package") ?: return null
+    /** SD, HD e 4K vêm como ofertas separadas: fica uma por plataforma e tipo, com o menor preço. */
+    private fun cheapest(offers: List<Offer>): List<Offer> = offers.groupBy { it.packageId + it.monetization }.values.map { same ->
+        same.filter { it.price != null }.minByOrNull { it.price!! } ?: same.first()
+    }
+
+    private fun parsePackage(pkg: JsonObject): Offer? {
+        val id = pkg.s("shortName") ?: pkg.s("clearName") ?: return null
         return Offer(
-            packageId = pkg.s("shortName") ?: pkg.s("clearName") ?: return null,
-            name = pkg.s("clearName") ?: pkg.s("shortName") ?: "?",
+            packageId = id,
+            name = pkg.s("clearName") ?: id,
             icon = pkg.s("icon")?.let { IMAGES + it.replace("{profile}", "s100").replace("{format}", "png") },
+        )
+    }
+
+    private fun parseOffer(o: JsonObject): Offer? {
+        val base = parsePackage(o.o("package") ?: return null) ?: return null
+        return base.copy(
             url = o.s("standardWebURL"),
             monetization = o.s("monetizationType"),
             audio = langs(o, "audioLanguages"),
             subtitles = langs(o, "subtitleLanguages"),
             dateCreated = o.s("dateCreated"),
+            price = o.d("retailPriceValue")?.takeIf { it > 0 },
+            oldPrice = o.d("lastChangeRetailPriceValue")?.takeIf { it > 0 },
         )
     }
 
     private fun parseGenres(content: JsonObject?): Pair<List<String>, List<String>> {
         val list = content.a("genres").mapNotNull { it.obj() }
         val codes = list.mapNotNull { it.s("shortName") }
-        val names = list.mapNotNull { g -> g.s("translation") ?: g.s("shortName")?.let { GENRES[it] ?: it } }
+        // Os nomes são os do app: em "pt-BR" o JustWatch manda a tradução vazia.
+        val names = codes.map { GENRES[it] ?: it }
         return codes to names
+    }
+
+    private fun isEpisodeName(s: String) = Regex("^(episode|epis[oó]dio)\\s*\\d+$", RegexOption.IGNORE_CASE).matches(s.trim())
+
+    /** Sinopse em português do Brasil. Quando ela não existe o JustWatch manda a inglesa: aí a de Portugal é melhor. */
+    private fun overview(node: JsonObject?): String? {
+        val br = node.o("content").s("shortDescription")
+        val english = br == null || br == node.o("english").s("shortDescription")
+        return if (english) node.o("portugal").s("shortDescription") ?: br else br
     }
 
     internal fun parseTitle(node: JsonObject, offers: List<Offer>, addedAt: String?): Title? {
@@ -241,16 +317,18 @@ class JustWatchApi(
         val showContent = show.o("content")
         val main = if (kind == Kind.SEASON) showContent ?: content else content
         val (codes, names) = parseGenres(main)
+        val national = "BR" in main.a("productionCountries").mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
         return Title(
             jwId = id,
             showJwId = if (kind == Kind.SEASON) show.s("id") else null,
             kind = kind,
-            title = main.s("title") ?: content.s("title") ?: "(sem título)",
+            // Em produção brasileira o nome certo é o original: o JustWatch às vezes só tem o "pt-BR" em inglês.
+            title = main.s("originalTitle")?.takeIf { national && !isEpisodeName(it) } ?: main.s("title") ?: content.s("title") ?: "(sem título)",
             // O JustWatch às vezes manda "Episode 1" como título original: ignora.
-            originalTitle = main.s("originalTitle")?.takeUnless { Regex("^(episode|episódio|epis[oó]dio)\\s*\\d+$", RegexOption.IGNORE_CASE).matches(it.trim()) },
-            overview = content.s("shortDescription") ?: showContent.s("shortDescription"),
+            originalTitle = main.s("originalTitle")?.takeUnless(::isEpisodeName),
+            overview = overview(node) ?: overview(show),
             posterUrl = (content.s("posterUrl") ?: showContent.s("posterUrl"))?.let(::image),
-            year = content.i("originalReleaseYear"),
+            year = content.i("originalReleaseYear")?.takeIf { it > 0 },
             releaseDate = content.s("originalReleaseDate"),
             season = content.i("seasonNumber"),
             totalSeasons = node.i("totalSeasonCount") ?: show.i("totalSeasonCount"),
@@ -265,6 +343,8 @@ class JustWatchApi(
             imdbId = main.o("externalIds").s("imdbId"),
             ageCertification = main.s("ageCertification"),
             productionCountries = main.a("productionCountries").mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.uppercase() },
+            runtime = content.i("runtime")?.takeIf { it > 0 },
+            episodes = node.i("totalEpisodeCount")?.takeIf { it > 0 },
             offers = offers,
             addedAt = addedAt,
         )
@@ -318,25 +398,29 @@ class JustWatchApi(
         const val ENDPOINT = "https://apis.justwatch.com/graphql"
         const val IMAGES = "https://images.justwatch.com"
         const val COUNTRY = "BR"
-        const val LANGUAGE = "pt"
+        const val LANGUAGE = "pt-BR" // só "pt" traz títulos e sinopses de Portugal
+        private val EXACT_DAY = setOf("DATE", "TODAY", "TOMORROW")
+        private val CINEMA_SITES = setOf("adc") // AdoroCinema: datas dos cinemas do Brasil
 
         // Campos usados por bibliotecas abertas há bastante tempo: sempre pedidos.
         // Só o que é mais incerto (ordenação, elenco, trailer) fica na consulta "rica".
-        private fun offerFragment(@Suppress("UNUSED_PARAMETER") rich: Boolean) = """
+        private fun offerFragment(rich: Boolean) = """
             fragment Off on Offer {
               standardWebURL
               monetizationType
               dateCreated
               audioLanguages
               subtitleLanguages
+              ${if (rich) "retailPriceValue lastChangeRetailPriceValue" else ""}
               package { shortName clearName icon(profile: S100, format: PNG) }
             }
         """.trimIndent()
 
-        private const val GENRES_FIELD = "genres { shortName translation(language: \$language) }"
+        private const val GENRES_FIELD = "genres { shortName }"
 
         private fun contentFields(rich: Boolean) = """
             title
+            ${if (rich) "runtime" else ""}
             ${if (rich) "... on MovieOrShowContent { originalTitle productionCountries ageCertification }" else ""}
             shortDescription
             originalReleaseYear
@@ -348,37 +432,66 @@ class JustWatchApi(
             scoring { imdbScore imdbVotes tmdbScore tomatoMeter certifiedFresh jwRating }
         """.trimIndent()
 
+        /** Sinopses que servem de reserva quando falta a brasileira. */
+        private fun otherOverviews(rich: Boolean) = if (!rich) "" else """
+            portugal: content(country: ${'$'}country, language: "pt") { shortDescription }
+            english: content(country: ${'$'}country, language: "en") { shortDescription }
+        """
+
         fun newTitlesQuery(rich: Boolean) = """
             query GetNewTitles(${'$'}country: Country!, ${'$'}date: Date!, ${'$'}language: Language!, ${'$'}filter: TitleFilter, ${'$'}after: String, ${'$'}first: Int!, ${'$'}pageType: NewPageType!, ${'$'}priceDrops: Boolean!, ${'$'}platform: Platform!) {
               newTitles(country: ${'$'}country, date: ${'$'}date, filter: ${'$'}filter, after: ${'$'}after, first: ${'$'}first, priceDrops: ${'$'}priceDrops, pageType: ${'$'}pageType) {
                 edges {
                   newOffer(platform: ${'$'}platform) { ...Off ${if (rich) "newElementCount elementCount" else ""} }
                   node {
-                    __typename
-                    ... on MovieOrSeason {
-                      id
-                      objectType
-                      content(country: ${'$'}country, language: ${'$'}language) {
-                        ${contentFields(rich)}
-                        ... on SeasonContent { seasonNumber }
-                      }
-                      offers(country: ${'$'}country, platform: ${'$'}platform) { ...Off }
-                    }
-                    ... on Season {
-                      show {
-                        id
-                        totalSeasonCount
-                        content(country: ${'$'}country, language: ${'$'}language) {
-                          ${contentFields(rich)}
-                        }
-                      }
-                    }
+                    ${nodeFields(rich)}
                   }
                 }
                 pageInfo { endCursor hasNextPage }
               }
             }
         """.trimIndent() + "\n" + offerFragment(rich)
+
+        fun upcomingQuery() = """
+            query GetUpcomingTitles(${'$'}country: Country!, ${'$'}date: Date!, ${'$'}language: Language!, ${'$'}after: String) {
+              newTitles(country: ${'$'}country, date: ${'$'}date, after: ${'$'}after, first: 100, priceDrops: false, pageType: UPCOMING) {
+                edges { node { ${nodeFields(rich = true, extra = UPCOMING_FIELDS, offers = false)} } }
+                pageInfo { endCursor hasNextPage }
+              }
+            }
+        """.trimIndent()
+
+        private const val UPCOMING_FIELDS =
+            "upcomingReleases { releaseDate label package { shortName clearName icon(profile: S100, format: PNG) monetizationTypes } }"
+
+        /** Filme ou temporada (com a série dela), como nos lançamentos. */
+        private fun nodeFields(rich: Boolean, extra: String = "", offers: Boolean = true) = """
+            __typename
+            ... on MovieOrSeason {
+              id
+              objectType
+              content(country: ${'$'}country, language: ${'$'}language) {
+                ${contentFields(rich)}
+                $extra
+                ... on SeasonContent { seasonNumber }
+              }
+              ${otherOverviews(rich)}
+              ${if (offers) "offers(country: ${'$'}country, platform: WEB) { ...Off }" else ""}
+            }
+            ... on Season {
+              ${if (rich) "totalEpisodeCount" else ""}
+              show {
+                id
+                totalSeasonCount
+                content(country: ${'$'}country, language: ${'$'}language) { ${contentFields(rich)} }
+                ${otherOverviews(rich)}
+              }
+            }
+        """
+
+        fun titlesQuery(ids: List<String>, rich: Boolean) =
+            "query GetTitles(${'$'}country: Country!, ${'$'}language: Language!) {\n" +
+                ids.mapIndexed { i, id -> "t$i: node(id: \"$id\") { ${nodeFields(rich)} }" }.joinToString("\n") + "\n}\n" + offerFragment(rich)
 
         fun searchQuery(rich: Boolean) = """
             query GetSearchTitles(${'$'}country: Country!, ${'$'}language: Language!, ${'$'}first: Int!, ${'$'}offset: Int, ${'$'}filter: TitleFilter${if (rich) ", \$sortBy: PopularTitlesSorting!" else ""}) {
@@ -390,6 +503,7 @@ class JustWatchApi(
                     content(country: ${'$'}country, language: ${'$'}language) {
                       ${contentFields(rich)}
                     }
+                    ... on MovieOrShow { ${otherOverviews(rich)} }
                     ... on Show { totalSeasonCount }
                     offers(country: ${'$'}country, platform: WEB) { ...Off }
                   }
@@ -410,6 +524,7 @@ class JustWatchApi(
                         content(country: ${'$'}country, language: ${'$'}language) {
                           ${contentFields(rich)}
                         }
+                        ... on MovieOrShow { ${otherOverviews(rich)} }
                         ... on Show { totalSeasonCount }
                         offers(country: ${'$'}country, platform: WEB) { ...Off }
                       }
@@ -428,16 +543,16 @@ class JustWatchApi(
                   objectType
                   content(country: ${'$'}country, language: ${'$'}language) {
                     ${contentFields(rich)}
-                    runtime
                     backdrops(profile: S1920, format: JPG) { backdropUrl }
                     ... on MovieOrShowContent { ageCertification }
-                    ${if (rich) "credits { role name characterName }\n clips { provider externalId }" else ""}
+                    ${if (rich) "... on MovieOrShowContent { credits { role name characterName } }\n clips { provider externalId }" else ""}
                   }
+                  ${otherOverviews(rich)}
                   offers(country: ${'$'}country, platform: WEB) { ...Off }
                 }
                 ... on Show {
                   totalSeasonCount
-                  seasons(sortDirection: ASC) { content(country: ${'$'}country, language: ${'$'}language) { seasonNumber originalReleaseDate } }
+                  seasons(sortDirection: ASC) { ${if (rich) "totalEpisodeCount" else ""} content(country: ${'$'}country, language: ${'$'}language) { seasonNumber originalReleaseDate } }
                 }
               }
             }
