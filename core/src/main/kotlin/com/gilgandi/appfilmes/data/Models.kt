@@ -116,8 +116,9 @@ data class DailyCache(
     val loadedAt: Long,
     val items: List<Title>,
     val version: Int = 6,
-    val syncedThrough: String? = null, // tudo até este dia já foi baixado
-    val fullAt: String? = null, // última vez que os 30 dias foram baixados
+    val syncedThrough: String? = null, // tudo até este dia já foi baixado, fora os dias em [pending]
+    val fullAt: String? = null, // última vez que os 30 dias foram pedidos
+    val pending: List<String> = emptyList(), // dias recusados pelo JustWatch, para a próxima execução
     val refreshedAt: String? = null, // último dia em que notas, áudio e ofertas da lista foram conferidos
 )
 

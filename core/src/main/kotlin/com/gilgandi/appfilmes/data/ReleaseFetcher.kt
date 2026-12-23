@@ -19,23 +19,22 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
         val days = ReleaseFeed.daysToFetch(cached, today)
         val sem = Semaphore(3) // com mais que isso, o JustWatch chega a recusar pedidos (HTTP 429)
         val isFull = days.size == ReleaseFeed.DAYS
-        // Nos 30 dias, os preços antigos já foram vistos ou não importam mais: pedir de novo só gasta pedidos.
-        val dropsFrom = if (isFull) today.minusDays(2) else days.last()
+        val recent = today.minusDays(RECENT_DAYS - 1L)
+        val isBig = days.any { it < recent }
         // Cada dia é independente: um dia que falhar não derruba os outros.
         val pages = coroutineScope {
-            days.map { day -> async { sem.withPermit { runCatching { fetchDay(day.toString(), drops = day >= dropsFrom) } } } }.awaitAll()
+            days.map { day -> async { sem.withPermit { runCatching { fetchDay(day.toString(), drops = day >= recent) } } } }.awaitAll()
         }
         currentCoroutineContext().ensureActive()
         if (pages.all { it.isFailure }) throw pages.first().exceptionOrNull()!!
-        // Com dias faltando, fica com o que veio e recomeça do primeiro que falhou na próxima vez.
-        val firstFailed = days.filterIndexed { i, _ -> pages[i].isFailure }.minOrNull()
-        val complete = firstFailed == null
+        // Com dias faltando, fica com o que veio e pede só os que faltaram na próxima vez.
+        val failed = days.filterIndexed { i, _ -> pages[i].isFailure }
         val fetched = pages.mapNotNull { it.getOrNull() }
         var items = ReleaseFeed.merge(cached?.items.orEmpty(), fetched.flatMap { it.titles }, today, arrivals)
-        // Uma vez por dia, confere notas, áudio e ofertas da lista inteira. Nunca junto com os 30 dias, para
+        // Uma vez por dia, confere notas, áudio e ofertas da lista inteira. Nunca junto com dias antigos, para
         // não passar do limite do JustWatch: fica para a execução seguinte.
-        val stale = !isFull && cached?.refreshedAt != today.toString()
-        var refreshed = !isFull
+        val stale = !isBig && cached?.refreshedAt != today.toString()
+        var refreshed = false
         if (stale) {
             val batches = coroutineScope {
                 items.chunked(20).map { part -> async { sem.withPermit { runCatching { jw.titles(part.map { it.jwId }) } } } }.awaitAll()
@@ -45,12 +44,13 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
             items = ReleaseFeed.refresh(items, batches.flatMap { it.getOrDefault(emptyList()) }, cached?.items.orEmpty().map { it.jwId }.toSet(), today)
         }
         val cache = DailyCache(
-            day = if (complete) today.toString() else "",
+            day = if (failed.isEmpty()) today.toString() else "",
             loadedAt = System.currentTimeMillis(),
             items = items,
             version = CACHE_VERSION,
-            syncedThrough = (firstFailed?.minusDays(1) ?: today).toString(),
-            fullAt = if (isFull && complete) today.toString() else cached?.fullAt,
+            syncedThrough = (failed.lastOrNull { it >= recent }?.minusDays(1) ?: today).toString(),
+            fullAt = if (isFull) today.toString() else cached?.fullAt,
+            pending = failed.map { it.toString() },
             refreshedAt = if (refreshed) today.toString() else cached?.refreshedAt,
         )
         return Update(cache, ReleaseFeed.mergeNews(news, fetched.flatMap { it.events }, items, today))
@@ -85,5 +85,8 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
     companion object {
         /** Muda quando as regras mudam: listas de outra versão são descartadas. */
         const val CACHE_VERSION = 10
+
+        /** Quedas de preço só interessam nestes dias, e deles depende o aviso diário. */
+        private const val RECENT_DAYS = 3
     }
 }

@@ -9,6 +9,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class JustWatchApiTest {
     private var calls = 0
@@ -31,5 +32,30 @@ class JustWatchApiTest {
         val result = runCatching { JustWatchApi(client(1)).upcoming("2026-12-22") }
         assertTrue(result.exceptionOrNull() is ApiException)
         assertEquals(1, calls)
+    }
+
+    /** Servidor de mentira que aceita só [limit] pedidos. */
+    private fun limited(limit: Int) = OkHttpClient.Builder().addInterceptor { chain ->
+        val busy = ++calls > limit
+        Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+            .code(if (busy) 429 else 200).message("")
+            .body((if (busy) "" else """{"data":{"newTitles":{"edges":[],"pageInfo":{"hasNextPage":false}}}}""").toResponseBody("application/json".toMediaType()))
+            .build()
+    }.build()
+
+    @Test fun `coleta interrompida continua so dos dias que faltaram`() = runBlocking {
+        val today = LocalDate.parse("2026-12-22")
+        val first = ReleaseFetcher(JustWatchApi(limited(40))).update(null, today).cache
+        assertTrue(first.pending.size in 1..29)
+        assertEquals("os dias recentes vieram, então o aviso diário funciona", "2026-12-22", first.syncedThrough)
+        assertEquals("2026-12-22", first.fullAt)
+
+        val next = ReleaseFeed.daysToFetch(first, today).map { it.toString() }
+        assertEquals((listOf("2026-12-22", "2026-12-21") + first.pending), next)
+
+        calls = 0
+        val second = ReleaseFetcher(JustWatchApi(limited(1000))).update(first, today).cache
+        assertEquals(emptyList<String>(), second.pending)
+        assertEquals("2026-12-22", second.day)
     }
 }
