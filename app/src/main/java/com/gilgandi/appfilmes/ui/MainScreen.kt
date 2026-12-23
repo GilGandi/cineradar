@@ -239,7 +239,7 @@ private fun NewFilters(state: UiState, vm: MainViewModel, costs: Costs, today: L
         ChipRow {
             AssistChip(
                 onClick = onCosts,
-                label = { Text("Custo · " + formatPrice(costs.total)) },
+                label = { Text(if (state.plans.isEmpty()) "Custo" else "Custo · " + formatPrice(costs.total)) },
                 leadingIcon = { Icon(Icons.Filled.ShoppingCart, null, Modifier.size(18.dp)) },
             )
             FilterChip(

@@ -54,7 +54,8 @@ class ReleasesRepository(private val context: Context) {
         lock.withLock { // o app, o widget e a notificação diária usam os mesmos arquivos
             val cached = readCache()
             val recent = System.currentTimeMillis() - File(dir, RELEASES).lastModified() < RECHECK_MS
-            if (!force && cached != null && recent) return@withLock cached
+            // Sem os preços das assinaturas (cópia de uma versão antiga), o custo sairia incompleto.
+            if (!force && cached != null && cached.plans.isNotEmpty() && recent) return@withLock cached
             val text = try {
                 download(RELEASES)
             } catch (e: java.io.IOException) {

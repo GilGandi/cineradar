@@ -346,7 +346,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val cachedDetails = synchronized(detailsCache) { detailsCache[id] }
         if (cachedDetails != null) updateDetails(id) { it.copy(loading = false, details = cachedDetails) }
         else viewModelScope.launch {
-            val r = runCatching { jw.details(id) }
+            val r = runCatching { jw.details(id) }.map { d ->
+                d.copy(title = ReleaseFeed.withListed(d.title, _state.value.all.filter { it.detailsId == id }))
+            }
             r.getOrNull()?.let { d ->
                 synchronized(detailsCache) { detailsCache[id] = d }
                 refreshSaved(id, d)

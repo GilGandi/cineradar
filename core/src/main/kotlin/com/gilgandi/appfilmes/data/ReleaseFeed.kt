@@ -30,6 +30,28 @@ object ReleaseFeed {
         return generateSequence(today) { it.minusDays(1) }.takeWhile { it >= oldest }.filter { it >= from || it.toString() in pending }.toList()
     }
 
+    /** Claro tv+, que mistura assinatura e loja. */
+    private const val CLARO = "now"
+
+    /** Plataformas que só aparecem no feed: a consulta de um título não as traz. */
+    private val FEED_ONLY = setOf(CLARO, "tcv")
+
+    /**
+     * O JustWatch marca tudo da Claro tv+ como assinatura, até o aluguel. Filme que outra loja aluga ou
+     * vende também é aluguel na Claro (chega às duas quase sempre no mesmo dia), sem preço informado.
+     */
+    private fun fixClaro(t: Title): Title {
+        if (t.kind != Kind.MOVIE || t.offers.none { it.monetization in PAID_TYPES && it.packageId != CLARO }) return t
+        val offers = t.offers.map { if (it.packageId == CLARO && it.isStreaming) it.copy(monetization = "RENT") else it }
+        return t.copy(offers = offers.distinctBy { it.packageId + it.monetization })
+    }
+
+    /** Dados completos de um título ([full]) com as plataformas que só a lista ([listed]) conhece. */
+    fun withListed(full: Title, listed: List<Title>): Title {
+        val extra = listed.flatMap { it.offers }.filter { it.packageId in FEED_ONLY }
+        return full.copy(offers = (full.offers + extra).distinctBy { it.packageId + it.monetization })
+    }
+
     /**
      * Interpreta uma entrada do feed do dia [date]. O feed repete um título quando ele entra em mais uma
      * plataforma e, para séries, a cada episódio:
@@ -38,7 +60,8 @@ object ReleaseFeed {
      *   temporada já estava lá e a novidade é o episódio. Nesse caso a data das ofertas é a do episódio,
      *   então a chegada fica desconhecida (a menos que o aparelho já a tenha guardado).
      */
-    fun fromFeed(title: Title, offers: List<Offer>, newEpisodes: Int?, totalEpisodes: Int?, date: String): Title {
+    fun fromFeed(raw: Title, offers: List<Offer>, newEpisodes: Int?, totalEpisodes: Int?, date: String): Title {
+        val title = fixClaro(raw)
         val isEpisode = title.kind == Kind.SEASON && newEpisodes != null && totalEpisodes != null &&
             newEpisodes in 1 until totalEpisodes
         if (isEpisode) return title.copy(addedAt = null, episodeAt = date, newEpisodes = newEpisodes)
@@ -85,7 +108,7 @@ object ReleaseFeed {
     /** Dados atuais ([fresh]) dos títulos da lista: notas, áudio e ofertas. Nos [known] (já publicados antes), percebe a dublagem nova. */
     fun refresh(items: List<Title>, fresh: List<Title>, known: Set<String>, today: LocalDate): List<Title> {
         val byId = fresh.associateBy { it.jwId }
-        return items.map { t -> byId[t.jwId]?.let { combine(old = t, fresh = it, dubbedToday = today.toString().takeIf { _ -> t.jwId in known }) } ?: t }
+        return items.map { t -> byId[t.jwId]?.let { combine(old = t, fresh = it, dubbedToday = today.toString().takeIf { _ -> t.jwId in known }) } ?: t }.map(::fixClaro)
     }
 
     /** O mesmo título em vários dias ou plataformas vira um só. [fresh] vence [old] nos dados. */
@@ -124,7 +147,7 @@ object ReleaseFeed {
             val known = arrivals[t.jwId]
             if (known != null && known < (t.addedAt ?: today.plusDays(1).toString())) t.copy(addedAt = known) else t
         }
-        return recent(dated, today)
+        return recent(dated.map(::fixClaro), today)
     }
 
     /** Guarda a primeira chegada de cada título, por pouco mais que os 12 meses em que ele pode ser lançamento. */

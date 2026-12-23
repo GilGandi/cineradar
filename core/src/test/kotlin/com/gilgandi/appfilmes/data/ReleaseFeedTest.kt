@@ -55,6 +55,25 @@ class ReleaseFeedTest {
         assertTrue(feed(movie("b", rent), "2026-12-05").paidOnly)
     }
 
+    @Test fun `Claro com loja e aluguel, e so com streaming continua assinatura`() {
+        val claro = offer("now", "2026-12-22")
+        val store = offer("itu", "2026-12-22").copy(monetization = "BUY", price = 29.9)
+        val rented = feed(movie("a", claro, store), "2026-12-22")
+        assertTrue(rented.paidOnly)
+        assertEquals(NewsKind.RENT, ReleaseFeed.event(rented, "2026-12-22")?.kind)
+        assertFalse(feed(movie("b", claro), "2026-12-22").paidOnly)
+        // A lista já publicada, com a marcação antiga, também é corrigida.
+        val old = movie("a", claro, store).copy(addedAt = "2026-12-22")
+        val fixed = ReleaseFeed.merge(listOf(old), listOf(rented), today).single()
+        assertTrue(fixed.paidOnly)
+        assertEquals(2, fixed.offers.size)
+    }
+
+    @Test fun `detalhes ganham so as plataformas que a consulta nao traz`() {
+        val listed = movie("a", offer("now", "2026-12-22"), offer("nfx", "2026-12-22"))
+        assertEquals(listOf("prv", "now"), ReleaseFeed.withListed(movie("a", offer("prv", "2026-12-22")), listOf(listed)).offers.map { it.packageId })
+    }
+
     @Test fun `data guardada vence a que o JustWatch mudou depois`() {
         val again = feed(movie("a", offer("prv", "2026-12-22")), "2026-12-22")
         val ep = feed(season("s", 2, offer("dnp", "2026-12-22")), "2026-12-22", new = 1, total = 5)
