@@ -141,6 +141,27 @@ class JustWatchApi(
         }
     }
 
+    // ---------------- Assinaturas ----------------
+
+    /** Plano mensal mais barato, em reais, de cada plataforma que informa o preço. */
+    suspend fun plans(): List<Plan> {
+        val vars = buildJsonObject {
+            put("country", COUNTRY)
+            put("language", LANGUAGE)
+        }
+        return post("GetPlans", PLANS_QUERY, vars).a("packages").mapNotNull { p ->
+            val pkg = p.obj() ?: return@mapNotNull null
+            val price = pkg.a("planOffers").mapNotNull { it.obj() }
+                .filter { it.b("isTrial") != true && it.s("currency") == "BRL" && it.i("durationDays") in 28..31 }
+                .mapNotNull { planPrice(it.s("retailPrice")) }.minOrNull() ?: return@mapNotNull null
+            Plan(pkg.s("shortName") ?: return@mapNotNull null, pkg.s("clearName") ?: return@mapNotNull null, price)
+        }
+    }
+
+    /** Lê "1.019,90 R$": o campo numérico às vezes vem com um centavo a menos. */
+    private fun planPrice(text: String?): Double? =
+        text?.filter { it.isDigit() || it == ',' }?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it > 0 }
+
     // ---------------- Busca ----------------
 
     data class SearchPage(val titles: List<Title>, val hasMore: Boolean)
@@ -477,6 +498,10 @@ class JustWatchApi(
               }
             }
         """.trimIndent() + "\n" + offerFragment(rich)
+
+        private const val PLANS_QUERY = "query GetPlans(\$country: Country!, \$language: Language!) { " +
+            "packages(country: \$country, platform: WEB, includeAddons: true) { shortName clearName " +
+            "planOffers(country: \$country, platform: WEB) { retailPrice(language: \$language) currency durationDays isTrial } } }"
 
         fun upcomingQuery() = """
             query GetUpcomingTitles(${'$'}country: Country!, ${'$'}date: Date!, ${'$'}language: Language!, ${'$'}after: String) {

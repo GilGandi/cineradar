@@ -18,7 +18,7 @@ import com.gilgandi.appfilmes.widget.NewsWidget
 import java.util.concurrent.TimeUnit
 
 /** Tudo o que o coletor publica. */
-data class Published(val releases: DailyCache, val news: List<NewsEvent>, val upcoming: List<Upcoming>)
+data class Published(val releases: DailyCache, val news: List<NewsEvent>, val upcoming: List<Upcoming>, val plans: List<Plan>)
 
 /**
  * Lançamentos, avisos dos salvos e estreias futuras: só vêm do ramo "dados" do repositório, atualizado
@@ -31,12 +31,14 @@ class ReleasesRepository(private val context: Context) {
 
     fun readCache(): Published? {
         val releases = read(RELEASES, ::decodeReleases) ?: return null
-        return Published(releases, read(NEWS, ::decodeNews).orEmpty(), read(UPCOMING, ::decodeUpcoming).orEmpty())
+        return Published(releases, read(NEWS, ::decodeNews).orEmpty(), read(UPCOMING, ::decodeUpcoming).orEmpty(), read(PLANS, ::decodePlans).orEmpty())
     }
 
     private fun decodeReleases(text: String): DailyCache? = json.decodeFromString(DailyCache.serializer(), text).takeIf { it.version == VERSION }
     private fun decodeNews(text: String): List<NewsEvent>? = json.decodeFromString(NewsFile.serializer(), text).takeIf { it.version == VERSION }?.events
     private fun decodeUpcoming(text: String): List<Upcoming>? = json.decodeFromString(UpcomingFile.serializer(), text).takeIf { it.version == VERSION }?.items
+
+    private fun decodePlans(text: String): List<Plan>? = json.decodeFromString(PlansFile.serializer(), text).takeIf { it.version == VERSION }?.plans
 
     private fun <T> read(name: String, decode: (String) -> T?): T? =
         runCatching { File(dir, name).takeIf { it.exists() }?.let { decode(it.readText()) } }.getOrNull()
@@ -61,13 +63,14 @@ class ReleasesRepository(private val context: Context) {
             ensureActive()
             val releases = runCatching { decodeReleases(text) }.getOrNull()
                 ?: throw ApiException("A lista ainda está sendo preparada para esta versão do app. Tente em alguns minutos.")
-            // Os outros dois são complementos: se um falhar, fica o que já se tinha.
+            // Os outros são complementos: se um falhar, fica o que já se tinha.
             val news = extra(NEWS, ::decodeNews) ?: cached?.news.orEmpty()
             val upcoming = extra(UPCOMING, ::decodeUpcoming) ?: cached?.upcoming.orEmpty()
+            val plans = extra(PLANS, ::decodePlans) ?: cached?.plans.orEmpty()
             write(RELEASES, text)
             SavedRepository(context).refresh(releases.items, news)
             NewsWidget.refresh(context)
-            Published(releases, news, upcoming)
+            Published(releases, news, upcoming, plans)
         }
     }
 
@@ -88,6 +91,7 @@ class ReleasesRepository(private val context: Context) {
         const val RELEASES = "lancamentos.json"
         const val NEWS = "avisos.json"
         const val UPCOMING = "embreve.json"
+        const val PLANS = "planos.json"
         val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
         const val RECHECK_MS = 60 * 60 * 1000L
         val lock = Mutex()

@@ -3,8 +3,11 @@ package com.gilgandi.appfilmes.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.gilgandi.appfilmes.data.CostCalculator
+import com.gilgandi.appfilmes.data.Costs
 import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.Kind
+import com.gilgandi.appfilmes.data.Plan
 import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.data.Published
 import com.gilgandi.appfilmes.data.ReleaseFeed
@@ -48,8 +51,14 @@ enum class SavedView { TO_WATCH, WATCHED, FOR_YOU }
 /** Período mostrado nos lançamentos, contando hoje. */
 enum class Period(val label: String, val days: Int, val text: String) {
     DAY("Hoje", 1, "hoje"),
-    WEEK("Semana", 7, "nos últimos 7 dias"),
-    MONTH("Mês", ReleaseFeed.DAYS, "nos últimos 30 dias"),
+    WEEK("7 dias", 7, "nos últimos 7 dias"),
+    MONTH("${ReleaseFeed.DAYS} dias", ReleaseFeed.DAYS, "nos últimos ${ReleaseFeed.DAYS} dias");
+
+    /** As datas que o período cobre: "Últimos 30 dias, de 24/11 a 23/12". */
+    fun range(today: LocalDate): String {
+        fun short(d: LocalDate) = formatIsoDate(d.toString())!!.take(5)
+        return if (this == DAY) "Só hoje, ${short(today)}" else "Últimos $days dias, de ${short(today.minusDays(days - 1L))} a ${short(today)}"
+    }
 }
 
 data class DetailsState(
@@ -75,6 +84,7 @@ data class UiState(
     val highlighted: Set<String> = emptySet(), // títulos da notificação tocada: a lista mostra só eles
     val upcoming: List<Upcoming> = emptyList(),
     val reminders: Map<String, Upcoming> = emptyMap(),
+    val plans: List<Plan> = emptyList(), // preço das assinaturas
     // Busca avançada
     val filters: SearchFilters = SearchFilters(),
     val searching: Boolean = false,
@@ -115,6 +125,9 @@ data class UiState(
     val visible: List<Title>
         get() = (if (highlighted.isNotEmpty()) all.filter { it.jwId in highlighted } else inPeriod.filter(::wanted))
             .sortedWith(ReleaseFeed.arrivalOrder)
+
+    /** Quanto custa ter tudo o que os filtros mostram. */
+    val costs: Costs get() = CostCalculator.costs(visible, plans)
 
     /** Quantos o "Só dublados" escondeu porque a plataforma não informa o áudio. */
     val unknownAudio: Int
@@ -193,7 +206,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun show(p: Published) = _state.update {
-        it.copy(all = p.releases.items, loadedAt = p.releases.loadedAt, upcoming = p.upcoming)
+        it.copy(all = p.releases.items, loadedAt = p.releases.loadedAt, upcoming = p.upcoming, plans = p.plans)
     }
 
     // ---------------- Notificações e lembretes ----------------

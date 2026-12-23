@@ -3,6 +3,7 @@ package com.gilgandi.appfilmes.coletor
 import com.gilgandi.appfilmes.data.DailyCache
 import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.NewsFile
+import com.gilgandi.appfilmes.data.PlansFile
 import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleaseFetcher
 import com.gilgandi.appfilmes.data.UpcomingFile
@@ -19,6 +20,7 @@ import java.time.ZoneId
  * - lancamentos.json: a lista que o app mostra;
  * - avisos.json: chegadas, dublagens e preços de títulos de qualquer ano, para os salvos;
  * - embreve.json: estreias com dia marcado;
+ * - planos.json: preço mensal de cada plataforma, para o custo dos lançamentos;
  * - chegadas.json: a primeira data de chegada de cada título, guardada por mais de um ano.
  */
 fun main(args: Array<String>) = runBlocking {
@@ -28,6 +30,7 @@ fun main(args: Array<String>) = runBlocking {
     val json = Json { ignoreUnknownKeys = true }
     val newsFile = File(dir, "avisos.json")
     val upcomingFile = File(dir, "embreve.json")
+    val plansFile = File(dir, "planos.json")
     val version = ReleaseFetcher.CACHE_VERSION
     val pretty = Json { prettyPrint = true }
     val arrivalsType = MapSerializer(String.serializer(), String.serializer())
@@ -43,6 +46,7 @@ fun main(args: Array<String>) = runBlocking {
     val jw = JustWatchApi(patience = 2 * 60_000) // depois disso, publica o que veio e continua na próxima execução
     // Primeiro, porque são poucos pedidos. Se falharem, ficam as estreias publicadas antes.
     val upcoming = runCatching { jw.upcoming(today.toString()) }
+    val plans = runCatching { jw.plans().ifEmpty { error("nenhum preço veio") } }
     val (updated, events) = ReleaseFetcher(jw).update(previous, today, arrivals, news)
     val known = ReleaseFeed.rememberArrivals(arrivals, updated.items, today)
     listFile.writeText(json.encodeToString(DailyCache.serializer(), updated))
@@ -51,5 +55,8 @@ fun main(args: Array<String>) = runBlocking {
     upcoming
         .onSuccess { upcomingFile.writeText(json.encodeToString(UpcomingFile.serializer(), UpcomingFile(version, updated.loadedAt, it))) }
         .onFailure { println("::warning::Estreias futuras não atualizadas: ${it.message}") }
+    plans
+        .onSuccess { plansFile.writeText(json.encodeToString(PlansFile.serializer(), PlansFile(version, updated.loadedAt, it))) }
+        .onFailure { println("::warning::Preços das assinaturas não atualizados: ${it.message}") }
     println("${events.size} avisos. " + "${updated.items.size} lançamentos, ${known.size} datas de chegada" + if (updated.day.isEmpty()) " (faltaram ${updated.pending.size} dias)" else "")
 }

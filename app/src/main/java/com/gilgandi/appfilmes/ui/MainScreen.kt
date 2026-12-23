@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gilgandi.appfilmes.BuildConfig
+import com.gilgandi.appfilmes.data.Costs
 import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.data.Title
 import com.gilgandi.appfilmes.notify.DailyNotification
@@ -198,19 +200,31 @@ fun ChipRow(content: @Composable RowScope.() -> Unit) {
     )
 }
 
-/** Período, seção e gênero. Rola junto com a lista: deitado, fixo, ocuparia a tela toda. */
+/** Hoje, 7 ou 30 dias, com as datas que a escolha cobre. */
 @Composable
-private fun NewFilters(state: UiState, vm: MainViewModel) {
-    Column {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-            Period.entries.forEachIndexed { i, p ->
-                SegmentedButton(
-                    selected = state.period == p,
-                    onClick = { vm.selectPeriod(p) },
-                    shape = SegmentedButtonDefaults.itemShape(index = i, count = Period.entries.size),
-                ) { Text(p.label, maxLines = 1) }
-            }
+fun PeriodPicker(selected: Period, onSelect: (Period) -> Unit, today: LocalDate) = Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        Period.entries.forEachIndexed { i, p ->
+            SegmentedButton(
+                selected = selected == p,
+                onClick = { onSelect(p) },
+                shape = SegmentedButtonDefaults.itemShape(index = i, count = Period.entries.size),
+            ) { Text(p.label, maxLines = 1) }
         }
+    }
+    Text(
+        selected.range(today),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
+
+/** Período, custo, seção e gênero. Rola junto com a lista: deitado, fixo, ocuparia a tela toda. */
+@Composable
+private fun NewFilters(state: UiState, vm: MainViewModel, costs: Costs, today: LocalDate, onCosts: () -> Unit) {
+    Column {
+        PeriodPicker(state.period, vm::selectPeriod, today)
         val main = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer)
         ChipRow {
             Section.entries.forEach { s ->
@@ -223,6 +237,11 @@ private fun NewFilters(state: UiState, vm: MainViewModel) {
             }
         }
         ChipRow {
+            AssistChip(
+                onClick = onCosts,
+                label = { Text("Custo · " + formatPrice(costs.total)) },
+                leadingIcon = { Icon(Icons.Filled.ShoppingCart, null, Modifier.size(18.dp)) },
+            )
             FilterChip(
                 selected = state.dubbedOnly,
                 onClick = vm::toggleDubbedOnly,
@@ -247,6 +266,9 @@ private fun NewFilters(state: UiState, vm: MainViewModel) {
 private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, onAllowNotifications: () -> Unit) {
     val today = LocalDate.now()
     val visible = remember(state.all, state.period, state.section, state.genre, state.dubbedOnly, state.highlighted, today) { state.visible }
+    val costs = remember(visible, state.plans) { state.costs }
+    var showCosts by rememberSaveable { mutableStateOf(false) }
+    if (showCosts) CostSheet(state, costs, today, onPeriod = vm::selectPeriod, onDismiss = { showCosts = false })
     val days = remember(visible) { visible.groupBy { it.newsAt ?: "" }.toList() }
     PullToRefreshBox(isRefreshing = state.loading, onRefresh = { vm.load(force = true) }, modifier = Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -256,7 +278,7 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, 
                         Text("Da notificação · ${visible.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         TextButton(onClick = vm::clearHighlight) { Text("Ver tudo") }
                     }
-                } else NewFilters(state, vm)
+                } else NewFilters(state, vm, costs, today, onCosts = { showCosts = true })
             }
             item(key = "estado") { NewStatus(state) }
             if (state.highlighted.isEmpty()) item(key = "avisos") { NotificationCard(onAllowNotifications) }
@@ -351,7 +373,7 @@ private fun NewEmpty(state: UiState, vm: MainViewModel, today: LocalDate) = Colu
                     style = MaterialTheme.typography.bodySmall,
                 )
                 val wider = if (day >= today.minusDays(6).toString()) Period.WEEK else Period.MONTH
-                Button(onClick = { vm.selectPeriod(wider) }) { Text(if (wider == Period.WEEK) "Ver a semana" else "Ver o mês") }
+                Button(onClick = { vm.selectPeriod(wider) }) { Text("Ver os ${wider.text.removePrefix("nos ")}") }
             }
             if (state.filtered) TextButton(onClick = vm::clearNewFilters) { Text("Tirar filtros") }
         }
