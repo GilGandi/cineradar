@@ -122,7 +122,8 @@ As regras ficam no módulo `core`, usado pelo app e pelo workflow. Para rodar à
 
 ## Atualização dos jogos
 
-O workflow `jogos.yml` roda três vezes por dia e salva no ramo `dados-jogos`:
+O workflow `jogos.yml` monta as listas uma vez por dia e salva no ramo `dados-jogos`. As outras duas execuções do dia só leem o
+idioma dos jogos que ficaram na fila, ou tentam de novo se a primeira falhou:
 
 - `jogos.json`: a lista que o app lê;
 - `detalhes/0.json` a `detalhes/31.json`: descrição, imagens e recursos, baixados quando um jogo é aberto;

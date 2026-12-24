@@ -72,7 +72,7 @@ private fun AboutDialog(onDismiss: () -> Unit, onReload: () -> Unit) = AlertDial
                 "Filmes e séries: dados do JustWatch (Brasil). Lançamentos, estreias futuras e avisos vêm do repositório do app no GitHub, " +
                 "atualizado várias vezes por dia, e continuam no aparelho sem internet. " +
                 "Populares, busca e detalhes consultam o JustWatch na hora.\n\n" +
-                "Jogos: dados da loja do Xbox no Brasil, lidos três vezes por dia no GitHub. App sem ligação com a Microsoft.",
+                "Jogos: dados da loja do Xbox no Brasil, lidos uma vez por dia no GitHub. App sem ligação com a Microsoft.",
         )
     },
     confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },

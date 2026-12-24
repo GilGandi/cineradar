@@ -409,7 +409,7 @@ private fun Status(state: GamesState, more: @Composable () -> Unit = {}) = Colum
     more()
 }
 
-private const val LATE_MS = 36 * 60 * 60 * 1000L // três atualizações por dia
+private const val LATE_MS = 36 * 60 * 60 * 1000L // uma lista nova por dia
 
 @Composable
 private fun Empty(state: GamesState, text: String, clear: (() -> Unit)? = null) = Column(
