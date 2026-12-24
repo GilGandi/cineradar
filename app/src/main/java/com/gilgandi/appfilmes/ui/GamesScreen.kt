@@ -94,8 +94,8 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
     }
 
     // Filtro mudou: a lista volta ao topo. Voltar dos detalhes não conta.
-    ToTopOnChange(lists.getValue(GameTab.NEW), listOf(state.section, state.period, state.portuguese, state.known))
-    ToTopOnChange(lists.getValue(GameTab.SOON), state.soonPass)
+    ToTopOnChange(lists.getValue(GameTab.NEW), listOf(state.section, state.period, state.language, state.known))
+    ToTopOnChange(lists.getValue(GameTab.SOON), listOf(state.soonPass, state.soonLanguage))
     ToTopOnChange(lists.getValue(GameTab.SALES), state.sales)
     ToTopOnChange(lists.getValue(GameTab.SEARCH), state.search)
 
@@ -187,7 +187,7 @@ private fun <T> computed(vararg keys: Any?, block: () -> T): T? {
 private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyListState) {
     val today = LocalDate.now()
     val counts = computed(state.games, state.period, today) { GameSection.entries.associateWith { state.inSection(it, today).size } }
-    val shown = computed(state.games, state.section, state.period, state.portuguese, state.known, today) { state.releases(today) } ?: return
+    val shown = computed(state.games, state.section, state.period, state.language, state.known, today) { state.releases(today) } ?: return
     GameList(list) {
         item(key = "topo") {
             Column {
@@ -198,7 +198,7 @@ private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyListState)
                     }
                 }
                 ChipRow {
-                    CheckChip("Em português", state.portuguese, vm::togglePortuguese)
+                    LanguageChips(state.language, vm::selectLanguage)
                     if (state.section == GameSection.RELEASES) CheckChip("Mais avaliados ou Game Pass", state.known, vm::toggleKnown)
                 }
             }
@@ -235,25 +235,28 @@ private fun SoonGames(state: GamesState, vm: GamesViewModel, list: LazyListState
     val today = LocalDate.now()
     var reminders by rememberSaveable { mutableStateOf(false) }
     val filter = if (reminders) SoonGameFilter.REMINDERS else if (state.soonPass) SoonGameFilter.PASS else SoonGameFilter.ALL
-    val all = computed(state.games, state.soonPass, today) { state.soon(today) } ?: return
-    val groups = if (reminders) state.reminders.values.sortedBy { it.released ?: "9" }.map { GameGroup(it, emptyList()) } else all
+    val shown = computed(state.games, state.soonPass, state.soonLanguage, today) { state.soon(today) } ?: return
+    val groups = if (reminders) state.reminders.values.sortedBy { it.released ?: "9" }.map { GameGroup(it, emptyList()) } else shown.groups
     GameList(list) {
         item(key = "topo") {
-            ChipRow {
-                SoonGameFilter.entries.forEach { f ->
-                    val n = if (f == SoonGameFilter.REMINDERS && state.reminders.isNotEmpty()) " · ${state.reminders.size}" else ""
-                    FilterChip(
-                        selected = filter == f,
-                        onClick = {
-                            reminders = f == SoonGameFilter.REMINDERS
-                            if (!reminders && state.soonPass != (f == SoonGameFilter.PASS)) vm.toggleSoonPass()
-                        },
-                        label = { Text(f.label + n) },
-                    )
+            Column {
+                ChipRow {
+                    SoonGameFilter.entries.forEach { f ->
+                        val n = if (f == SoonGameFilter.REMINDERS && state.reminders.isNotEmpty()) " · ${state.reminders.size}" else ""
+                        FilterChip(
+                            selected = filter == f,
+                            onClick = {
+                                reminders = f == SoonGameFilter.REMINDERS
+                                if (!reminders && state.soonPass != (f == SoonGameFilter.PASS)) vm.toggleSoonPass()
+                            },
+                            label = { Text(f.label + n) },
+                        )
+                    }
                 }
+                if (!reminders) ChipRow { LanguageChips(state.soonLanguage, vm::selectSoonLanguage) } // o lembrete foi escolha da pessoa
             }
         }
-        item(key = "estado") { Status(state) }
+        item(key = "estado") { Status(state) { if (!reminders) Unknown(shown.unknownLanguage) } }
         if (groups.isEmpty()) item(key = "vazio") {
             Empty(state, if (reminders) "Nenhum lembrete. Toque no sino de um jogo para ser avisado no dia." else "Nenhum jogo anunciado com esse filtro.")
         }
@@ -392,7 +395,7 @@ private fun Note(text: String, error: Boolean = false) = Text(
     color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
-/** Quantos o filtro "Em português" deixou de fora sem saber o idioma. */
+/** Quantos o filtro de idioma deixou de fora sem saber o idioma. */
 @Composable
 private fun Unknown(n: Int) {
     if (n > 0) Note((if (n == 1) "1 jogo ficou de fora" else "$n jogos ficaram de fora") + ": idioma não informado.")
@@ -432,6 +435,13 @@ private fun CheckChip(label: String, selected: Boolean, onClick: () -> Unit) = F
     leadingIcon = if (selected) { { Icon(Icons.Filled.Check, null, Modifier.size(18.dp)) } } else null,
 )
 
+/** "Dublado" e "Em português": um de cada vez, e tocar no marcado desliga. */
+@Composable
+private fun LanguageChips(selected: GameLanguage, onPick: (GameLanguage) -> Unit) =
+    listOf(GameLanguage.DUBBED, GameLanguage.PORTUGUESE).forEach { l ->
+        CheckChip(l.label, selected == l) { onPick(if (selected == l) GameLanguage.ANY else l) }
+    }
+
 /** Chip que abre uma lista de opções. Nulo tira o filtro. */
 @Composable
 private fun <T> MenuChip(label: String, active: Boolean, options: List<Pair<T, String>>, onPick: (T) -> Unit) {
@@ -452,7 +462,7 @@ private fun Filters(f: GameFilters, genres: List<String>, sorts: List<GameSort>,
         MenuChip(f.genre ?: "Gênero", f.genre != null, listOf<Pair<String?, String>>(null to "Todos os gêneros") + genres.map { it to it }) { g -> update { it.copy(genre = g) } }
     }
     ChipRow {
-        CheckChip("Em português", f.portuguese) { update { it.copy(portuguese = !it.portuguese) } }
+        LanguageChips(f.language) { l -> update { it.copy(language = l) } }
         if (passes) MenuChip(f.pass?.let { "Game Pass ${it.label}" } ?: "Game Pass", f.pass != null, listOf<Pair<Pass?, String>>(null to "Tanto faz") + Pass.entries.map { it to "No ${it.label}" }) { p -> update { it.copy(pass = p) } }
         CheckChip("Nota 4 ou mais", f.wellRated) { update { it.copy(wellRated = !it.wellRated) } }
         CheckChip("Roda no Xbox One", f.xboxOne) { update { it.copy(xboxOne = !it.xboxOne) } }
