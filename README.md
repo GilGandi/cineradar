@@ -53,8 +53,9 @@ da RapidAPI). Se ela souber o áudio, vale o dela.
 - **Para gastar pouco:** o que a wiki confirma não é consultado. Uma vez por dia o app lê a lista de novidades da Netflix, com 25 títulos
   por requisição, e guarda o áudio de todos. Só o que faltar é consultado um por um: série com mais de uma temporada (a lista não as
   separa), ranking, "Em breve" e títulos abertos.
-- **Repetição:** dublagem achada não é consultada de novo. Sem ela, o app confere a cada duas semanas (estreias; 3 dias se falta só a
-  temporada) ou mês. Abrir um título sem resposta consulta de novo depois de um dia.
+- **Repetição:** ninguém é consultado duas vezes, com duas exceções. Lançamento sem dublagem é conferido a cada duas semanas (uma, se
+  falta só a temporada) enquanto está na lista. Título aberto e sem resposta, depois de uma semana.
+- **Quem acabou de chegar** espera até 2 dias pela lista de novidades antes de ser consultado sozinho, a não ser que a pessoa o abra.
 - **Sem os idiomas no Brasil,** vale a dublagem brasileira que a Netflix tem em outro país. Todos os países custam uma requisição.
 - **Sem o código do IMDb,** o app procura pelo nome e só aceita o que aponta para a mesma página da Netflix.
 - **Reserva:** com 100 requisições ou menos, só os títulos abertos são consultados.

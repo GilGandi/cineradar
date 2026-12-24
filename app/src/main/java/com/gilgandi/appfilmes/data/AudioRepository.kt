@@ -81,7 +81,7 @@ class AudioRepository(context: Context) {
         var failure: UnstableException? = null
         var failures = 0
         try {
-            if (!asked && titles.any { it.newsAt != null && AudioRules.wants(apply(it), entry(it)) }) {
+            if (!asked && titles.any { AudioRules.wants(apply(it), entry(it)) }) {
                 try {
                     updateNews(api)
                 } catch (e: UnstableException) {
@@ -90,7 +90,7 @@ class AudioRepository(context: Context) {
                 onProgress()
             }
             val now = System.currentTimeMillis()
-            val soon = upcoming.filter { AudioRules.needs(it, entries()[it.title.detailsId], now) }.map { it.title }
+            val soon = upcoming.filter { AudioRules.needs(it, entries()[it.title.detailsId]) }.map { it.title }
             for (t in (pending(now) + soon).distinctBy { it.detailsId }) {
                 // Uma consulta por vez, mas um título aberto não espera a lista inteira.
                 try {
