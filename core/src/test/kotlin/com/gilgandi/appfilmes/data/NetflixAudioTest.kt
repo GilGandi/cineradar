@@ -137,4 +137,63 @@ class NetflixAudioTest {
         assertTrue(runCatching { api("abc", 429, "{}").check() }.exceptionOrNull() is TooFastException)
         assertEquals(2, asked.size) // insistiu antes de desistir
     }
+
+    /** Responde conforme o endereço pedido. */
+    private fun fake(answer: (Request) -> Pair<Int, String>) = StreamingApi(
+        "abc", {},
+        OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+            asked += chain.request()
+            val (code, body) = answer(chain.request())
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("x").body(body.toResponseBody()).build()
+        }).build(),
+        retryPauses = emptyList(),
+    )
+
+    @Test fun `codigo desconhecido cai na busca pelos dois nomes`() = runBlocking {
+        val api = fake { r ->
+            when {
+                "search" !in r.url.encodedPath -> 404 to "{}"
+                r.url.queryParameter("title") == "Filme" -> 200 to "[${show(option("por"))}]"
+                else -> 200 to "[${show(option("eng", id = 7))}]"
+            }
+        }
+        assertEquals(listOf("pt"), api.audio(movie()).all.audio)
+        assertEquals(3, asked.size)
+        asked.clear()
+        assertTrue(api.audio(movie(), search = false).isEmpty) // a busca pelo nome só é feita uma vez
+        assertEquals(1, asked.size)
+    }
+
+    @Test fun `acha nas novidades pela pagina da Netflix`() = runBlocking {
+        val series = season(2).copy(offers = listOf(netflix(5)))
+        val lost = movie(netflix(8)).copy(jwId = "tm8")
+        val seasons = ""","seasons":[{"title":"Season 2","streamingOptions":{"br":[${option("kor", id = 5)}]}}]"""
+        val api = fake { r ->
+            when {
+                r.url.encodedPath.endsWith("/shows/55") -> 200 to show(option("kor", "por", id = 5), seasons)
+                r.url.queryParameter("item_type") == "season" -> 200 to """{"changes":[],"hasMore":false,"shows":{"55":${show(option("kor", "por", id = 5), ""","id":"55"""")}}}"""
+                r.url.queryParameter("cursor") == "a:1" -> 200 to """{"changes":[],"hasMore":false,"shows":{"1":${show(option("por"), ""","id":"1"""")}}}"""
+                else -> 200 to """{"changes":[],"hasMore":true,"nextCursor":"a:1","shows":{}}"""
+            }
+        }
+        val found = mutableMapOf<String, AudioEntry>()
+        api.fromNews(listOf(movie(), lost, series), { true }) { t, e -> found[t.jwId] = e }
+        assertEquals(setOf("tm1", "tss2"), found.keys)
+        assertTrue(AudioRules.apply(series, found["tss2"]).subtitled) // vale o áudio da temporada, não o da série
+        assertEquals(4, asked.size)
+        asked.clear()
+        api.fromNews(listOf(movie()), { false }) { _, _ -> }
+        assertTrue(asked.isEmpty())
+    }
+
+    @Test fun `quem ficou sem resposta na versao anterior e procurado de novo`() {
+        val t = movie().copy(addedAt = "2027-01-01")
+        assertTrue(AudioRules.needs(t, AudioEntry(now), now + 1))
+        val tried = AudioEntry(now, searched = true)
+        assertFalse(AudioRules.needs(t, tried, now + 3 * day))
+        assertTrue(AudioRules.needs(t, tried, now + 8 * day))
+        assertTrue(AudioRules.inNews(t, tried))
+        assertFalse(AudioRules.inNews(movie(), tried))
+        assertFalse(AudioRules.inNews(t, AudioEntry(now, Languages(listOf("en")))))
+    }
 }

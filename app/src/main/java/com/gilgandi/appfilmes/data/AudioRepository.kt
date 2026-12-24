@@ -45,7 +45,7 @@ class AudioRepository(context: Context) {
     }
 
     /** Quantos títulos já têm o áudio guardado e quantos o serviço respondeu sem ele. */
-    val known: Pair<Int, Int> get() = entries().values.partition { it.all.audio.isNotEmpty() || it.seasons.isNotEmpty() }.let { (a, b) -> a.size to b.size }
+    val known: Pair<Int, Int> get() = entries().values.partition { !it.isEmpty }.let { (a, b) -> a.size to b.size }
 
     fun apply(t: Title): Title = AudioRules.apply(t, entries()[t.detailsId])
     fun apply(u: Upcoming): Upcoming = AudioRules.apply(u, entries()[u.title.detailsId])
@@ -53,8 +53,9 @@ class AudioRepository(context: Context) {
     /**
      * Consulta o que ainda não se sabe. [onProgress] é chamado a cada punhado de respostas. Devolve o erro que a fez
      * parar, se houve: o que faltou fica para a próxima vez. [asked] = a pessoa abriu o título: pode usar a reserva.
+     * [news] = [titles] é a lista completa: procura também nas novidades da Netflix.
      */
-    suspend fun update(titles: List<Title>, upcoming: List<Upcoming> = emptyList(), asked: Boolean = false, onProgress: () -> Unit = {}): ApiException? {
+    suspend fun update(titles: List<Title>, upcoming: List<Upcoming> = emptyList(), asked: Boolean = false, news: Boolean = false, onProgress: () -> Unit = {}): ApiException? {
         val key = key
         if (key.isEmpty()) return null
         val api = api(key)
@@ -68,16 +69,28 @@ class AudioRepository(context: Context) {
                     val before = entries()[t.detailsId]
                     if (before != null && System.currentTimeMillis() - before.at < FRESH_MS) return@withLock // outra tela acabou de pedir
                     if (!allowed(asked)) throw QuotaException()
-                    store(t.detailsId, api.audio(t))
+                    val answer = api.audio(t, search = before?.searched != true)
+                    // Uma busca que não achou não apaga o que já se sabia.
+                    store(t.detailsId, if (answer.isEmpty && before != null && !before.isEmpty) before.copy(at = answer.at) else answer)
                     asks++
                 }
                 if (asks % BATCH == 0) onProgress()
                 delay(PAUSE_MS)
             }
+            if (news) updateFromNews(api, titles)
         } catch (e: ApiException) {
             return e
         }
         return null
+    }
+
+    /** O que continua sem resposta pode estar na lista de novidades da Netflix, com outro código. */
+    private suspend fun updateFromNews(api: StreamingApi, titles: List<Title>) = lock.withLock {
+        val now = System.currentTimeMillis()
+        val missing = titles.filter { AudioRules.inNews(it, entries()[it.detailsId]) }.distinctBy { it.detailsId }
+        if (missing.isEmpty() || now - (prefs.get(NEWS_AT, "").toLongOrNull() ?: 0) < AudioRules.NEWS_EVERY || !allowed(false)) return@withLock
+        api.fromNews(missing, canAsk = { allowed(false) }) { t, entry -> store(t.detailsId, entry) }
+        prefs.put(NEWS_AT, now.toString())
     }
 
     /** Pelo último uso informado, ainda dá para consultar? Depois da renovação (ou de um dia, se ela é desconhecida), tenta de novo. */
@@ -104,6 +117,7 @@ class AudioRepository(context: Context) {
     private companion object {
         const val KEY = "streaming_chave"
         const val QUOTA = "streaming_uso"
+        const val NEWS_AT = "streaming_novidades"
         const val BATCH = 10
         const val PAUSE_MS = 250L
         const val FRESH_MS = 60_000L
