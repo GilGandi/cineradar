@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.10.0**
+Versão atual: **1.10.1**
 
 ## O que faz
 
@@ -17,7 +17,7 @@ Versão atual: **1.10.0**
   preço informado fica fora da soma e é avisado. "Atualizar preços agora" consulta sem esperar a consulta mensal.
 - **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete. "Em português" (ligado de início) mostra só
   produções brasileiras, títulos que já têm áudio em português e temporadas novas de séries já dubladas. O JustWatch não informa
-  a dublagem antes da estreia, então o resto fica de fora e o app diz quantos são.
+  a dublagem antes da estreia: o rótulo é "Deve ter dublagem", o resto fica de fora e o app diz quantos são.
 - **Populares:** os 100 filmes ou séries mais populares no Brasil hoje, nos últimos 7 ou nos últimos 30 dias, pelo ranking do
   JustWatch, com quem subiu, caiu ou entrou. "Em português" esconde o resto sem mudar o lugar de cada um. O ranking mede o
   interesse de quem usa o JustWatch, não a audiência das plataformas.

@@ -403,7 +403,7 @@ class JustWatchApi(
         val showContent = show.o("content")
         val main = if (kind == Kind.SEASON) showContent ?: content else content
         val (codes, names) = parseGenres(main)
-        val national = "BR" in main.a("productionCountries").mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+        val national = isNational(main.a("productionCountries").mapNotNull { (it as? JsonPrimitive)?.contentOrNull }, main.s("originalTitle"))
         return Title(
             jwId = id,
             showJwId = if (kind == Kind.SEASON) show.s("id") else null,

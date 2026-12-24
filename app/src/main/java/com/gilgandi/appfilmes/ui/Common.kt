@@ -93,6 +93,7 @@ object TagColors {
     val newSeason = Color(0xFF0E7C86) // azul-petróleo
     val newEpisode = Color(0xFF4A5568) // cinza-azulado
     val dubbed = Color(0xFF2E7D32) // verde
+    val maybeDubbed = Color(0xFF55665A) // cinza-esverdeado: previsão
     val subtitled = Color(0xFF9A6700) // âmbar
     val national = Color(0xFF00883A) // verde-bandeira
     val seasons = Color(0xFF1E5FB3) // azul
