@@ -20,7 +20,15 @@ data class Languages(val audio: List<String> = emptyList(), val subtitles: List<
 
 /** O que a Streaming Availability respondeu sobre um filme ou série na Netflix do Brasil. Vazio = ela não tem o título. */
 @Serializable
-data class AudioEntry(val at: Long, val all: Languages = Languages(), val seasons: Map<Int, Languages> = emptyMap()) {
+data class AudioEntry(
+    val at: Long,
+    val all: Languages = Languages(),
+    val seasons: Map<Int, Languages> = emptyMap(),
+    /** Já foi procurado também pelo nome. As respostas da 1.8.1 e anteriores não foram. */
+    val searched: Boolean = false,
+) {
+    val isEmpty: Boolean get() = all.audio.isEmpty() && seasons.isEmpty()
+
     /** Os idiomas de [t]. Nulo = não se sabe (por exemplo, temporada que ela ainda não listou). */
     fun of(t: Title): Languages? =
         (if (t.kind == Kind.SEASON && seasons.isNotEmpty()) seasons[t.season] else all)?.takeIf { it.audio.isNotEmpty() }
@@ -55,17 +63,65 @@ class StreamingApi(
         get("genres")
     }
 
-    suspend fun audio(t: Title): AudioEntry {
+    /**
+     * O áudio de [t], pelo código do IMDb. Sem o código, ou se ele não levar à Netflix, procura pelo nome quando
+     * [search] é verdadeiro e só aceita o que aponta para a mesma página da Netflix.
+     */
+    suspend fun audio(t: Title, search: Boolean = true): AudioEntry {
         val now = System.currentTimeMillis()
         val imdb = t.imdbId?.takeIf { it.startsWith("tt") }
-        val shows = if (imdb != null) listOfNotNull(get("shows/$imdb", "country" to COUNTRY, "series_granularity" to "season")?.obj())
-        else (get(
-            "shows/search/title", "country" to COUNTRY, "series_granularity" to "season",
-            "title" to (t.originalTitle ?: t.title), "show_type" to if (t.kind == Kind.MOVIE) "movie" else "series",
-        ) as? JsonArray).orEmpty().mapNotNull { it.obj() }
-        // Pelo nome vêm vários: vale o que aponta para a mesma página da Netflix.
-        val show = if (imdb != null) shows.firstOrNull() else shows.firstOrNull { AudioRules.sameNetflixPage(it, t) }
-        return show?.let { AudioRules.parse(it, now) } ?: AudioEntry(now)
+        if (imdb != null) {
+            val entry = byId(imdb)
+            if (entry != null && !entry.isEmpty) return entry
+            if (!search) return AudioEntry(now, searched = true)
+        }
+        // Sem a página da Netflix (antes da estreia) não há como conferir o que a busca trouxer.
+        if (t.offers.none { it.isNetflix }) return AudioEntry(now, searched = true)
+        for (name in listOfNotNull(t.originalTitle, t.title).distinct()) {
+            val found = (get(
+                "shows/search/title", "country" to COUNTRY, "series_granularity" to "season",
+                "title" to name, "show_type" to if (t.kind == Kind.MOVIE) "movie" else "series",
+            ) as? JsonArray).orEmpty().mapNotNull { it.obj() }.firstOrNull { AudioRules.sameNetflixPage(it, t) }
+            if (found != null) return AudioRules.parse(found, now)
+        }
+        return AudioEntry(now, searched = true)
+    }
+
+    private suspend fun byId(id: String): AudioEntry? =
+        get("shows/$id", "country" to COUNTRY, "series_granularity" to "season")?.obj()?.let { AudioRules.parse(it, System.currentTimeMillis()) }
+
+    /**
+     * Procura [titles] entre as novidades do último mês na Netflix do Brasil, pela página da Netflix. Cada página da
+     * lista traz 25 novidades e gasta uma requisição. [canAsk] é conferido antes de cada uma.
+     */
+    suspend fun fromNews(titles: List<Title>, canAsk: () -> Boolean, onFound: (Title, AudioEntry) -> Unit) {
+        val missing = titles.toMutableList()
+        for (item in listOf("show", "season")) {
+            var cursor: String? = null
+            for (page in 1..NEWS_PAGES) {
+                if (item == "season") missing.removeAll { it.kind == Kind.MOVIE }
+                if (missing.isEmpty() || !canAsk()) return
+                val query = listOfNotNull(
+                    "country" to COUNTRY, "catalogs" to "netflix", "change_type" to "new", "item_type" to item,
+                    "order_direction" to "desc", cursor?.let { "cursor" to it },
+                )
+                val answer = get("changes", *query.toTypedArray())?.obj() ?: break
+                for (show in answer.o("shows")?.values.orEmpty().mapNotNull { it.obj() }) {
+                    val same = missing.filter { AudioRules.sameNetflixPage(show, it) }
+                    if (same.isEmpty()) continue
+                    // A lista não separa as temporadas: para séries, pede a ficha completa.
+                    val id = show.s("id")
+                    val entry = if (same.any { it.kind != Kind.MOVIE } && id != null) {
+                        if (!canAsk()) return
+                        byId(id)
+                    } else AudioRules.parse(show, System.currentTimeMillis())
+                    if (entry == null || entry.isEmpty) continue
+                    same.forEach { onFound(it, entry) }
+                    missing.removeAll(same)
+                }
+                cursor = answer.s("nextCursor")?.takeIf { it.isNotEmpty() } ?: break
+            }
+        }
     }
 
     /** Se o serviço pedir para ir mais devagar, espera e insiste um pouco. */
@@ -109,6 +165,9 @@ class StreamingApi(
         private const val DIRECT = "https://api.movieofthenight.com/v4/"
         private const val RAPID = "https://streaming-availability.p.rapidapi.com/"
         private const val COUNTRY = "br"
+
+        /** Limite de páginas de novidades por busca, para não gastar o plano se a lista crescer. */
+        private const val NEWS_PAGES = 10
     }
 }
 
@@ -212,14 +271,22 @@ object AudioRules {
 
     private fun isStale(t: Title, entry: AudioEntry?, now: Long): Boolean {
         if (entry == null) return true
+        if (entry.isEmpty && !entry.searched) return true
         if ("pt" in entry.of(t)?.audio.orEmpty()) return false
         val wait = when {
             t.newsAt == null -> MONTH
-            entry.of(t) == null -> 2 * DAY // estreia que o serviço ainda não listou
+            entry.of(t) == null && !entry.isEmpty -> 2 * DAY // temporada que o serviço ainda não listou
             else -> WEEK
         }
         return now - entry.at > wait
     }
+
+    /** Procurar [t] na lista de novidades? Só as estreias que nem o código nem o nome acharam. */
+    fun inNews(t: Title, entry: AudioEntry?): Boolean =
+        entry != null && entry.isEmpty && !t.national && t.newsAt != null && t.offers.any { it.isNetflix } && t.offers.none { "pt" in it.audio }
+
+    /** De quanto em quanto tempo a lista de novidades é consultada de novo. */
+    const val NEWS_EVERY = 2 * 24 * 60 * 60 * 1000L
 
     private const val DAY = 24 * 60 * 60 * 1000L
     private const val WEEK = 7 * DAY

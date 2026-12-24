@@ -287,7 +287,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val s = _state.value
                 val titles = s.all.sortedByDescending { it.newsAt ?: "" } + s.chart?.entries.orEmpty().map { it.title }
                 done = titles.map { it.jwId }.toSet()
-                failure = audio.update(titles, s.upcoming) { _state.update { it.withAudio() } }
+                failure = audio.update(titles, s.upcoming, news = true) { _state.update { it.withAudio() } }
             } while (failure == null && _state.value.chart?.entries.orEmpty().any { it.title.jwId !in done })
             _state.update { it.withAudio().copy(audioLoading = false, audioError = failure?.message) }
         }
