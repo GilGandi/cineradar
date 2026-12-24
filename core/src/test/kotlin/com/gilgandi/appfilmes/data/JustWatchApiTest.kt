@@ -84,4 +84,32 @@ class JustWatchApiTest {
         assertEquals(listOf(false, false, true, true), chart.entries.map { it.new })
         assertEquals(java.time.Instant.parse("2026-12-23T21:39:41.443Z").toEpochMilli(), chart.updatedAt)
     }
+
+    private fun title(node: String) =
+        JustWatchApi().parseTitle(kotlinx.serialization.json.Json.parseToJsonElement(node).obj()!!, emptyList(), null)!!.title
+
+    private fun movie(br: String, brText: String, pt: String, en: String, original: String = en, country: String = "US") = title(
+        """{"id":"tm1","objectType":"MOVIE","content":{"title":"$br","originalTitle":"$original","shortDescription":"$brText","productionCountries":["$country"]},
+        "portugal":{"title":"$pt","shortDescription":"Sinopse de Portugal"},"english":{"title":"$en","shortDescription":"English text"}}""",
+    )
+
+    @Test fun `sem traducao brasileira, vale o titulo em portugues`() {
+        assertEquals("Vingança", movie("Revenge", "English text", "Vingança", "Revenge", original = "Zemsta", country = "PL"))
+        assertEquals("sem nome em português, fica o que há", "Revenge", movie("Revenge", "English text", "Revenge", "Revenge"))
+    }
+
+    @Test fun `titulo que o Brasil usa em ingles ou ja traduzido nao vira o de Portugal`() {
+        assertEquals("Friends", movie("Friends", "Sinopse brasileira", "Amigos", "Friends"))
+        assertEquals("Tempestade", movie("Tempestade", "English text", "Storm", "Storm"))
+        assertEquals("Produção Nacional", movie("National", "English text", "Outro", "National", original = "Produção Nacional", country = "BR"))
+    }
+
+    @Test fun `temporada usa o titulo em portugues da serie`() {
+        assertEquals("O Jogo do Diabo", title(
+            """{"id":"tss1","objectType":"SHOW_SEASON","content":{"title":"Season 1","seasonNumber":1},
+            "portugal":{"title":"Temporada 1"},"english":{"title":"Season 1"},
+            "show":{"id":"ts1","content":{"title":"The Devil's Plan B","shortDescription":"English text"},
+            "portugal":{"title":"O Jogo do Diabo"},"english":{"title":"The Devil's Plan B","shortDescription":"English text"}}}""",
+        ))
+    }
 }

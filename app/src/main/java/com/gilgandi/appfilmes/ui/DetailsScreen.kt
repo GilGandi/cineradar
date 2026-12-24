@@ -243,18 +243,6 @@ fun DetailsScreen(
                     )
                 }
 
-                // Outros sites
-                Spacer(Modifier.height(16.dp))
-                Text("Ver em outros sites", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(6.dp))
-                val qPt = Uri.encode(name)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FilledTonalButton(onClick = { context.openUrl("https://filmow.com/buscar/?q=$qPt") }) { Text("Filmow") }
-                    FilledTonalButton(onClick = { context.openUrl("https://www.adorocinema.com/pesquisar/?q=$qPt") }) { Text("AdoroCinema") }
-                    d?.imdbUrl?.let { url -> OutlinedButton(onClick = { context.openUrl(url) }) { Text("IMDb") } }
-                    d?.justWatchUrl?.let { url -> OutlinedButton(onClick = { context.openUrl(url) }) { Text("JustWatch") } }
-                }
-
                 // Parecidos (recomendações do JustWatch)
                 if (ds.similar.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
