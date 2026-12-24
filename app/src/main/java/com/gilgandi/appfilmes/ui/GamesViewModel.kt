@@ -50,6 +50,20 @@ enum class GameSort(val label: String) {
         }
 }
 
+/** Filtro de idioma. "Em português" inclui os dublados. */
+enum class GameLanguage(val label: String) {
+    ANY("Qualquer idioma"), DUBBED("Dublado"), PORTUGUESE("Em português");
+
+    fun matches(g: Game): Boolean = when (this) {
+        ANY -> true
+        DUBBED -> g.dubbed
+        PORTUGUESE -> g.inPortuguese
+    }
+
+    /** Quantos este filtro esconde sem saber o idioma. */
+    fun unknownIn(list: List<Game>): Int = if (this == ANY) 0 else list.count { it.languageUnknown }
+}
+
 /** Filtros das abas Promoções e Buscar. */
 data class GameFilters(
     val query: String = "",
@@ -57,16 +71,16 @@ data class GameFilters(
     val genre: String? = null,
     val maxPrice: Int? = null,
     val pass: Pass? = null, // só Buscar
-    val portuguese: Boolean = false,
+    val language: GameLanguage = GameLanguage.ANY,
     val wellRated: Boolean = false, // nota 4 ou mais
     val xboxOne: Boolean = false,
 ) {
-    val active: Boolean get() = genre != null || maxPrice != null || pass != null || portuguese || wellRated || xboxOne
+    val active: Boolean get() = genre != null || maxPrice != null || pass != null || language != GameLanguage.ANY || wellRated || xboxOne
 
     fun matches(g: Game): Boolean = (genre == null || genre in g.genres) &&
         (maxPrice == null || g.price?.let { it <= maxPrice } == true) &&
         (pass == null || pass in g.passes) &&
-        (!portuguese || g.inPortuguese) &&
+        language.matches(g) &&
         (!wellRated || ((g.rating ?: 0.0) >= 4 && g.votes >= MIN_VOTES)) &&
         (!xboxOne || g.xboxOne)
 }
@@ -84,9 +98,10 @@ data class GamesState(
     val error: String? = null,
     val section: GameSection = GameSection.RELEASES,
     val period: Period = Period.WEEK,
-    val portuguese: Boolean = false, // Estreias
+    val language: GameLanguage = GameLanguage.ANY, // Estreias
     val known: Boolean = false, // Estreias: só com avaliações ou no Game Pass
     val soonPass: Boolean = false, // Em breve: só o que vai para o Game Pass
+    val soonLanguage: GameLanguage = GameLanguage.ANY,
     val sales: GameFilters = GameFilters(),
     val search: GameFilters = GameFilters(),
     val saved: List<SavedGame> = emptyList(),
@@ -108,12 +123,13 @@ data class GamesState(
     fun releases(today: LocalDate): Shown {
         val all = inSection(section, today)
         val known = if (known && section == GameSection.RELEASES) all.filter { it.votes >= MIN_VOTES || it.passes.isNotEmpty() } else all
-        return Shown(GameRules.group(known.filter { !portuguese || it.inPortuguese }), if (portuguese) known.count { it.languageUnknown } else 0, all.size - known.size)
+        return Shown(GameRules.group(known.filter(language::matches)), language.unknownIn(known), all.size - known.size)
     }
 
-    fun soon(today: LocalDate): List<GameGroup> = GameRules.group(
-        GameRules.upcoming(games, today).filter { !soonPass || it.passSoon }.sortedWith(compareBy<Game> { it.released ?: "9" }.thenByDescending { it.votes }),
-    )
+    fun soon(today: LocalDate): Shown {
+        val all = GameRules.upcoming(games, today).filter { !soonPass || it.passSoon }.sortedWith(compareBy<Game> { it.released ?: "9" }.thenByDescending { it.votes })
+        return Shown(GameRules.group(all.filter(soonLanguage::matches)), soonLanguage.unknownIn(all))
+    }
 
     fun onSale(today: LocalDate): Shown = filtered(games.filter { it.onSale(today) && !it.upcoming }, sales)
 
@@ -123,7 +139,7 @@ data class GamesState(
     }
 
     private fun filtered(list: List<Game>, f: GameFilters): Shown {
-        val unknown = if (f.portuguese) list.count { it.languageUnknown && f.copy(portuguese = false).matches(it) } else 0
+        val unknown = f.language.unknownIn(list.filter(f.copy(language = GameLanguage.ANY)::matches))
         return Shown(GameRules.group(list.filter(f::matches).sortedWith(f.sort.order)), unknown)
     }
 
@@ -154,7 +170,10 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
                 reminders = prefs.gameReminders,
                 section = GameSection.entries.find { s -> s.name == prefs.get("jogos_secao", "") } ?: GameSection.RELEASES,
                 period = Period.entries.find { p -> p.name == prefs.get("jogos_periodo", "") } ?: Period.WEEK,
-                portuguese = prefs.get("jogos_portugues", "") == "sim",
+                language = prefs.get("jogos_idioma", "").let { v ->
+                    // Até a 1.11 só havia "Em português".
+                    GameLanguage.entries.find { l -> l.name == v } ?: if (prefs.get("jogos_portugues", "") == "sim") GameLanguage.PORTUGUESE else GameLanguage.ANY
+                },
                 known = prefs.get("jogos_conhecidos", "") == "sim",
             )
         }
@@ -219,9 +238,9 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
         prefs.put("jogos_periodo", p.name)
     }
 
-    fun togglePortuguese() {
-        _state.update { it.copy(portuguese = !it.portuguese) }
-        prefs.put("jogos_portugues", if (_state.value.portuguese) "sim" else "")
+    fun selectLanguage(l: GameLanguage) {
+        _state.update { it.copy(language = l) }
+        prefs.put("jogos_idioma", l.name)
     }
 
     fun toggleKnown() {
@@ -229,6 +248,7 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
         prefs.put("jogos_conhecidos", if (_state.value.known) "sim" else "")
     }
 
+    fun selectSoonLanguage(l: GameLanguage) = _state.update { it.copy(soonLanguage = l) }
     fun toggleSoonPass() = _state.update { it.copy(soonPass = !it.soonPass) }
     fun updateSales(change: (GameFilters) -> GameFilters) = _state.update { it.copy(sales = change(it.sales)) }
     fun updateSearch(change: (GameFilters) -> GameFilters) = _state.update { it.copy(search = change(it.search)) }
