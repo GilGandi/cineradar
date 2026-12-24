@@ -17,6 +17,10 @@ import java.time.LocalDate
 import com.gilgandi.appfilmes.widget.NewsWidget
 import java.util.concurrent.TimeUnit
 
+/** Se [at] é de antes de esta versão do app ser instalada. Uma versão nova pode mudar os títulos, então não vale o que foi guardado antes. */
+private fun Context.beforeUpdate(at: Long): Boolean =
+    runCatching { at < packageManager.getPackageInfo(packageName, 0).lastUpdateTime }.getOrDefault(false)
+
 /** Tudo o que o coletor publica. */
 data class Published(val releases: DailyCache, val news: List<NewsEvent>, val upcoming: List<Upcoming>, val plans: List<Plan>)
 
@@ -53,7 +57,8 @@ class ReleasesRepository(private val context: Context) {
     suspend fun load(force: Boolean): Published = withContext(Dispatchers.IO) {
         lock.withLock { // o app, o widget e a notificação diária usam os mesmos arquivos
             val cached = readCache()
-            val recent = System.currentTimeMillis() - File(dir, RELEASES).lastModified() < RECHECK_MS
+            val savedAt = File(dir, RELEASES).lastModified()
+            val recent = System.currentTimeMillis() - savedAt < RECHECK_MS && !context.beforeUpdate(savedAt)
             // Sem os preços das assinaturas ou as dublagens (cópia de uma versão antiga), a lista sairia incompleta.
             if (!force && cached != null && cached.plans.isNotEmpty() && File(dir, DUBS).exists() && recent) return@withLock cached
             val text = try {
@@ -107,7 +112,7 @@ class ReleasesRepository(private val context: Context) {
  * Ranking dos mais populares no Brasil, pedido ao JustWatch quando a aba abre. A última cópia fica no
  * aparelho e continua valendo sem internet.
  */
-class ChartsRepository(private val jw: JustWatchApi, context: Context) {
+class ChartsRepository(private val jw: JustWatchApi, private val context: Context) {
     private val dir = File(context.filesDir, "populares").apply { mkdirs() }
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -118,7 +123,7 @@ class ChartsRepository(private val jw: JustWatchApi, context: Context) {
     }
 
     fun isFresh(type: SearchType, span: String): Boolean =
-        System.currentTimeMillis() - file(type, span).lastModified() < TTL_MS
+        file(type, span).lastModified().let { System.currentTimeMillis() - it < TTL_MS && !context.beforeUpdate(it) }
 
     suspend fun load(type: SearchType, span: String): Chart {
         val chart = jw.chart(type.objectTypes.single(), span)
@@ -330,7 +335,7 @@ class SearchEngine(private val jw: JustWatchApi, context: Context, private val w
 
     companion object {
         const val TTL_MS = 12 * 60 * 60 * 1000L
-        const val CACHE_VERSION = 7
+        const val CACHE_VERSION = 8
         private const val MIN_VOTES = 1000
     }
 }

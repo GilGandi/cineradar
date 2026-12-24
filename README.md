@@ -33,7 +33,8 @@ Versão atual: **1.8.1**
 
 Quase tudo vem da API GraphQL que o site [justwatch.com](https://www.justwatch.com/br) usa (`apis.justwatch.com/graphql`).
 **Não é oficial**: pode mudar sem aviso. Se algum campo deixar de existir, o app tenta de novo com uma consulta mínima.
-Os textos são pedidos em `pt-BR`; `pt` traz títulos e sinopses de Portugal, usados só quando falta a tradução brasileira.
+Os textos são pedidos em `pt-BR`; `pt` traz títulos e sinopses de Portugal, usados quando o título
+brasileiro é igual ao inglês ("Friends" vira "Amigos") ou quando falta a sinopse brasileira.
 As notas também vêm do JustWatch: título recém-lançado ou pouco conhecido fica sem nota até ele publicar uma.
 Não precisa de chave. Uso pessoal.
 

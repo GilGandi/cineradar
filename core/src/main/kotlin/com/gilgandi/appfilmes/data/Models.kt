@@ -128,6 +128,7 @@ data class DailyCache(
     val fullAt: String? = null, // última vez que os 30 dias foram pedidos
     val pending: List<String> = emptyList(), // dias recusados pelo JustWatch, para a próxima execução
     val refreshedAt: String? = null, // último dia em que notas, áudio e ofertas da lista foram conferidos
+    val titleRules: Int = 0, // regra usada nos títulos: quando muda, a lista inteira é conferida de novo
 )
 
 /** Gêneros do JustWatch com o nome em português. */
