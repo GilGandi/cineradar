@@ -22,6 +22,7 @@ import androidx.work.WorkerParameters
 import com.gilgandi.appfilmes.MainActivity
 import com.gilgandi.appfilmes.R
 import com.gilgandi.appfilmes.data.AudioRepository
+import com.gilgandi.appfilmes.data.GamesRepository
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.NewsEvent
 import com.gilgandi.appfilmes.data.NewsKind
@@ -240,6 +241,7 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         if (!DailyNotification.allowed(context) || !store.isOn(Option.ALL)) return Result.success()
         val today = LocalDate.now()
         remind(context, today)
+        remindGames(context, today)
         val data = try {
             ReleasesRepository(context).load(force = true)
         } catch (e: CancellationException) {
@@ -278,6 +280,26 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         store.done(today, dataUntil, items.map { it.jwId } + news.map { it.key })
         DailyNotification.schedule(context)
         return Result.success()
+    }
+
+    /** Jogos com lembrete que já saíram. A lista é relida antes, porque as datas mudam; sem internet, vale a guardada. */
+    private suspend fun remindGames(context: Context, today: LocalDate) {
+        val prefs = Prefs(context)
+        if (prefs.gameReminders.isEmpty()) return
+        try {
+            GamesRepository(context).load(force = true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
+        val all = prefs.gameReminders
+        val due = all.filterValues { !it.upcoming || it.released?.let { day -> day <= today.toString() } == true }
+        due.values.forEach { g ->
+            val day = if (g.released == null || g.released == today.toString()) "Sai hoje" else "Saiu em ${formatIsoDate(g.released)}"
+            val where = if (g.passes.isNotEmpty() || g.passSoon) "no Game Pass" else g.price?.let { if (g.free) "grátis" else formatPrice(it) }
+            DailyNotification.showTitle(context, MainActivity.GAME + g.id, g.title, listOfNotNull(day, where).joinToString(": "))
+        }
+        if (due.isNotEmpty()) prefs.gameReminders = all - due.keys
     }
 
     /** Lembretes de "Em breve" cujo dia chegou. Vêm antes da lista: não dependem dela. */

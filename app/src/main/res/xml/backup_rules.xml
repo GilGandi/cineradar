@@ -3,12 +3,14 @@
 <data-extraction-rules>
     <cloud-backup>
         <include domain="file" path="salvos.json" />
+        <include domain="file" path="salvos-jogos.json" />
         <include domain="file" path="audio-netflix.json" />
         <include domain="sharedpref" path="preferencias.xml" />
         <include domain="sharedpref" path="notificacoes.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="salvos.json" />
+        <include domain="file" path="salvos-jogos.json" />
         <include domain="file" path="audio-netflix.json" />
         <include domain="sharedpref" path="preferencias.xml" />
         <include domain="sharedpref" path="notificacoes.xml" />

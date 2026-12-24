@@ -17,11 +17,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.notify.DailyNotification
-import com.gilgandi.appfilmes.ui.MainScreen
+import com.gilgandi.appfilmes.ui.AppScreen
+import com.gilgandi.appfilmes.ui.GamesViewModel
 import com.gilgandi.appfilmes.ui.MainViewModel
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
+    private val games: GamesViewModel by viewModels()
     // Pedida só quando a pessoa toca em "Ativar". A resposta não importa aqui:
     // ao fechar o pedido, onResume agenda se foi permitido.
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -31,7 +33,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                MainScreen(vm, onAllowNotifications = ::allowNotifications)
+                AppScreen(vm, games, onAllowNotifications = ::allowNotifications)
             }
         }
         if (savedInstanceState == null) openFrom(intent)
@@ -48,8 +50,11 @@ class MainActivity : ComponentActivity() {
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val id = intent.getStringExtra(EXTRA_ID)
         val ids = intent.getStringArrayExtra(EXTRA_IDS)
-        if (id != null) vm.openById(id, intent.getStringExtra(EXTRA_TITLE).orEmpty())
-        else if (ids != null) vm.highlight(ids.toSet())
+        if (id == null && ids == null) return
+        val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
+        if (id?.startsWith(GAME) == true) return games.openById(id.removePrefix(GAME), title)
+        games.setActive(false)
+        if (id != null) vm.openById(id, title) else if (ids != null) vm.highlight(ids.toSet())
     }
 
     /** Pede a permissão. Se o Android já não deixa perguntar, abre a tela dela nas configurações. */
@@ -71,11 +76,13 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_ID = "id"
         const val EXTRA_TITLE = "titulo"
         const val EXTRA_IDS = "ids"
+        const val GAME = "xbox:" // antes do código, quando é um jogo
     }
 
     override fun onStart() {
         super.onStart()
         vm.load(force = false) // app que ficou aberto de ontem para hoje também se atualiza
+        games.load(force = false)
     }
 
     override fun onResume() {

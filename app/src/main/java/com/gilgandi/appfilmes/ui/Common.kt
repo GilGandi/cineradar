@@ -99,6 +99,10 @@ object TagColors {
     val seasons = Color(0xFF1E5FB3) // azul
     val paid = Color(0xFF8D3B2F) // tijolo
     val rank = Color(0xFF1F2937) // grafite
+    val pass = Color(0xFF107C10) // verde do Xbox
+    val leaving = Color(0xFFB3261E) // vermelho
+    val sale = Color(0xFFB8480B) // laranja
+    val menus = Color(0xFF55606E) // cinza-azulado
 }
 
 /** Rótulos do título: tipo, temporadas, dublado e se só dá para alugar ou comprar. */
@@ -218,6 +222,7 @@ fun MovieRow(
     platforms: List<Brand> = emptyList(),
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
+    price: (@Composable () -> Unit)? = null, // jogos
     onClick: () -> Unit,
 ) {
     // onClick no próprio Card: o efeito do toque respeita os cantos arredondados.
@@ -233,6 +238,7 @@ fun MovieRow(
             Column(Modifier.weight(1f)) {
                 if (tags.isNotEmpty()) { TagRow(tags); Spacer(Modifier.height(6.dp)) }
                 Text(title, style = MaterialTheme.typography.titleMedium)
+                price?.invoke()
                 PlatformLine(platforms, Modifier.padding(vertical = 3.dp))
                 lines.forEach {
                     Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -1,0 +1,60 @@
+name: Atualizar jogos
+
+# Lê a loja Xbox do Brasil e salva no ramo "dados-jogos", de onde o app lê. Separado dos filmes: se um falhar, o outro continua.
+on:
+  schedule:
+    # Só a primeira do dia monta as listas; as outras leem o idioma dos jogos que ficaram na fila, ou tentam de novo se ela falhou.
+    # As promoções trocam às 7h de Brasília.
+    - cron: "41 10,16,22 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["core/**/games/**", "core/**/coletor/Jogos.kt", ".github/workflows/jogos.yml"]
+  pull_request: # só confere se funciona, sem salvar
+    paths: ["core/**/games/**", "core/**/coletor/Jogos.kt", ".github/workflows/jogos.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jogos-${{ github.event_name == 'pull_request' && github.ref || 'dados' }}
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Abrir o ramo de dados
+        run: |
+          if git ls-remote --exit-code --heads origin dados-jogos >/dev/null; then
+            git fetch --depth=1 origin dados-jogos
+            git worktree add dados FETCH_HEAD
+          else
+            git worktree add --detach dados
+            cd dados
+            git checkout --orphan dados-jogos
+            git rm -rfq .
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Atualizar
+        run: ./gradlew :core:jogos --args="$PWD/dados" --stacktrace
+
+      - name: Salvar
+        if: github.event_name != 'pull_request'
+        working-directory: dados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jogos.json jogos-memoria.json detalhes
+          git diff --cached --quiet && exit 0
+          git commit -qm "Jogos de $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          git push origin HEAD:refs/heads/dados-jogos

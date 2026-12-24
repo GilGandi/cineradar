@@ -1,0 +1,162 @@
+package com.gilgandi.appfilmes.games
+
+import com.gilgandi.appfilmes.data.ApiException
+import com.gilgandi.appfilmes.data.DubWikiRules
+import com.gilgandi.appfilmes.data.WikiPage
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class GamesTest {
+    private val today = LocalDate.parse("2026-12-24")
+    private fun obj(text: String) = Json.parseToJsonElement(text) as JsonObject
+
+    private fun summary(extra: String = "", prices: String = "", page: Boolean = false) = XboxParser.summary(
+        obj("""{"productId":"A1","title":"Jogo™","availableOn":["XboxSeriesX","PC"],"releaseDate":"2026-12-11T00:00:00.0000000Z",
+            "contentRating":{"boardName":"DJCTQ","rating":"16 anos"},"averageRating":4.1,"ratingCount":10,
+            "specificPrices":{"purchaseable":[$prices]}$extra}"""),
+        page,
+    )!!.game
+
+    private fun price(list: Double, msrp: Double, who: String = "None", plan: String = "", end: String = "01/07/2027 09:59:59") =
+        """{"listPrice":$list,"msrp":$msrp,"currency":"BRL","endDateUtc":"$end","eligibilityInfo":{"eligibility":"$who","productId":"$plan"}}"""
+
+    private fun languages(vararg on: String) = ""","languagesSupported":{
+        "pt-BR":{"isAudioSupported":${"audio" in on},"areSubtitlesSupported":${"legenda" in on},"isInterfaceSupported":${"menus" in on}},
+        "en-US":{"isAudioSupported":${"ingles" in on},"areSubtitlesSupported":false,"isInterfaceSupported":false}}"""
+
+    @Test
+    fun promocaoMostraOUltimoDiaInteiro() {
+        // Acaba às 6h59 do dia 7: quem ler "até 07/01" e deixar para a tarde perde o preço.
+        val g = summary(prices = price(99.6, 249.0))
+        assertEquals(60, g.discount)
+        assertEquals("2027-01-06", g.until)
+        assertTrue(g.onSale(LocalDate.parse("2027-01-06")))
+        val after = g.at(LocalDate.parse("2027-01-07"))
+        assertEquals(249.0, after.price!!, 0.0)
+        assertEquals(0, after.discount)
+    }
+
+    @Test
+    fun descontoDeAssinanteNaoContaComoPromocao() {
+        val g = summary(prices = price(249.0, 249.0, end = "12/30/9998 00:00:00") + "," + price(199.2, 249.0, "Remediation", "CFQ7TTC0K6L8"))
+        assertEquals(0, g.discount)
+        assertEquals(249.0, g.price!!, 0.0)
+        assertEquals(199.2, g.memberPrice!!, 0.0)
+        assertNull(g.until)
+    }
+
+    @Test
+    fun jogoGratisNaoViraJogoDoGamePass() {
+        val g = summary(""","includedWithPassesProductIds":["CFQ7TTC0KHS0"]""", price(0.0, 0.0))
+        assertTrue(g.free)
+        assertTrue(g.passes.isEmpty())
+    }
+
+    @Test
+    fun idiomaSoComInformacaoDaLoja() {
+        assertEquals(Portuguese.AUDIO, summary(languages("audio", "legenda", "ingles"), page = true).portuguese)
+        assertEquals(Portuguese.SUBTITLES, summary(languages("legenda", "menus"), page = true).portuguese)
+        assertEquals(Portuguese.MENUS, summary(languages("menus"), page = true).portuguese)
+        assertEquals(Portuguese.NONE, summary(languages("ingles"), page = true).portuguese)
+        // A loja lista as línguas com tudo desligado quando ninguém preencheu.
+        assertNull(summary(languages(), page = true).portuguese)
+        assertNull(summary(""","languagesSupported":{}""", page = true).portuguese)
+        // As listas não trazem o idioma: não quer dizer que não tenha.
+        assertNull(summary(languages("ingles")).portuguese)
+    }
+
+    @Test
+    fun datasDaLoja() {
+        assertEquals("2026-12-11", XboxParser.day("2026-12-11T00:00:00.0000000Z")) // só o dia
+        assertEquals("2026-09-25", XboxParser.day("2026-09-25T03:00:00.0000000Z")) // meia-noite no Brasil
+        assertEquals("2026-12-10", XboxParser.day("2026-12-11T02:00:00.0000000Z")) // 23h do dia anterior
+        assertNull(XboxParser.day("9998-12-30T00:00:00.0000000Z"))
+        assertEquals("2026-12-31", XboxParser.lastDay("2027-01-01T09:59:59.0000000Z"))
+        assertNull(XboxParser.lastDay("12/30/9998 00:00:00"))
+    }
+
+    @Test
+    fun edicoesDoMesmoJogoFicamJuntas() {
+        val same = listOf(
+            "Tropico 7", "Tropico 7 - Deluxe Edition", "Tropico 7 Deluxe Edition", "Tropico 7: Ultimate Edition", "Tropico 7 (Xbox One)",
+            "Pré-venda de Tropico 7", "Edição Standard do Tropico 7 para XBOX One & XBOX Series X|S", "Tropico 7 Edição Definitiva", "Tropico™ 7 - Edição Digital Deluxe",
+        )
+        same.forEach { assertEquals(it, "tropico 7", GameRules.baseTitle(it)) }
+        listOf("Tropico 6", "Halo: Campaign Evolved", "Ori: The Collection", "Gold", "Forza Horizon 5").forEach { assertEquals(it.lowercase(), GameRules.baseTitle(it)) }
+        val groups = GameRules.group(same.take(4).mapIndexed { i, t -> Game("$i", t, price = 100.0 - i) }.reversed() + Game("x", "Tropico 6"))
+        assertEquals(listOf("0", "x"), groups.map { it.main.id })
+        assertEquals(3, groups.first().others.size)
+    }
+
+    @Test
+    fun listasPorPeriodo() {
+        val games = listOf(
+            Game("hoje", "a", released = "2026-12-24"), Game("semana", "b", released = "2026-12-18"), Game("antes", "c", released = "2026-12-17"),
+            Game("amanha", "d", released = "2026-12-25", upcoming = true), Game("semdata", "e", upcoming = true),
+            Game("saiu", "f", released = "2026-12-24", upcoming = true), // lista de ontem: hoje já não é "em breve"
+        )
+        assertEquals(listOf("hoje"), GameRules.releasedSince(games, 1, today).map { it.id })
+        assertEquals(listOf("hoje", "semana"), GameRules.releasedSince(games, 7, today).map { it.id })
+        assertEquals(listOf("amanha", "semdata"), GameRules.upcoming(games, today).map { it.id })
+    }
+
+    @Test
+    fun wikiPrecisaSerDoJogoEDoAno() {
+        val text = "|estúdio_de_dublagem=Keywords\n|ano=2005\n[[Categoria:Jogos Eletrônicos]]"
+        assertTrue(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), 2005))
+        assertFalse(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), 2023)) // a refilmagem é outra dublagem
+        assertFalse(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), null))
+        assertFalse(DubWikiRules.confirmsGame(WikiPage("Halo", text.replace("Jogos Eletrônicos", "Séries")), 2005))
+        assertFalse(DubWikiRules.confirmsGame(WikiPage("Siege", text.replace("Keywords", "")), 2005))
+    }
+
+    @Test
+    fun guardaOMenorPreco() {
+        val first = GameCollector.remember(null, Game("a", "a", price = 50.0), "2026-12-24")
+        val up = GameCollector.remember(first, Game("a", "a", price = 80.0), "2026-12-25")
+        assertEquals(50.0, up.lowest!!, 0.0)
+        assertEquals("2026-12-24", up.lowestAt)
+        assertEquals("2026-12-25", up.seen)
+        assertEquals(30.0, GameCollector.remember(up, Game("a", "a", price = 30.0), "2026-12-26").lowest!!, 0.0)
+        assertNull(GameCollector.remember(null, Game("a", "a", price = 0.0), "2026-12-24").lowest)
+    }
+
+    @Test
+    fun catalogoLeAsOfertas() {
+        val g = XboxParser.catalog(CATALOG).single().game
+        assertEquals(74.85, g.price!!, 0.0)
+        assertEquals(249.5, g.fullPrice!!, 0.0)
+        assertEquals(listOf(Pass.PREMIUM, Pass.ULTIMATE), g.passes)
+        assertEquals("2026-12-31", g.leavesOn)
+        assertEquals(listOf("RPG"), g.genres)
+        assertEquals("12", g.age)
+        assertEquals("https://img/p", g.poster)
+    }
+
+    @Test
+    fun paginaDeOutroPaisOuSemDadosEErro() {
+        fun html(market: String) = """<script>window.__PRELOADED_STATE__ = {"appContext":{"marketInfo":{"market":"$market"}},"core2":{"channels":{"channelData":
+            {"X":{"data":{"totalItems":40,"products":[{"productId":"B"},{"productId":"A"}]}}}},"products":{"productSummaries":{
+            "A":{"productId":"A","title":"a } \" {"},"B":{"productId":"B","title":"b"}}},"filters":{"Browse":{"data":{"Genre":{"choices":[{"id":"Word"}]}}}}}};</script>"""
+        val page = XboxParser.browse(html("BR"))
+        assertEquals(listOf("B", "A"), page.games.map { it.game.id })
+        assertEquals(40, page.total)
+        assertEquals(listOf("Word"), page.filters["Genre"])
+        listOf(html("US"), "<html></html>").forEach { bad -> assertTrue(runCatching { XboxParser.browse(bad) }.exceptionOrNull() is ApiException) }
+    }
+
+    private companion object {
+        fun offer(price: Double, plan: String?) = """{"Actions":["Purchase"],"Conditions":{"EndDate":"2027-01-01T09:59:59.0000000Z"},
+            "OrderManagementData":{"Price":{"ListPrice":$price,"MSRP":${if (price > 0) 249.5 else 0.0}}},"Remediations":[${plan?.let { "{\"BigId\":\"$it\"}" }.orEmpty()}]}"""
+        val CATALOG = """{"Products":[{"ProductId":"A","LocalizedProperties":[{"ProductTitle":"TRIALS of MANA","Images":[{"ImagePurpose":"Poster","Uri":"//img/p"}]}],
+            "MarketProperties":[{"OriginalReleaseDate":"2024-09-26T13:00:00Z","ContentRatings":[{"RatingSystem":"DJCTQ","RatingId":"DJCTQ:12"}]}],
+            "Properties":{"Categories":["Role playing"]},"DisplaySkuAvailabilities":[{"Sku":{"SkuType":"full"},"Availabilities":[
+            ${offer(74.85, null)},${offer(0.0, "CFQ7TTC0K6L8")},${offer(0.0, "CFQ7TTC0P85B")}]}]}]}"""
+    }
+}

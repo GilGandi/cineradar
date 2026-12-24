@@ -61,7 +61,7 @@ class NewsWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_news)
             views.setTextViewText(
                 R.id.widget_title,
-                latest?.let { (day, list) -> "Estreias · ${dayLabel(day, LocalDate.now())} · ${list.size}" } ?: "CineRadar",
+                latest?.let { (day, list) -> "Estreias · ${dayLabel(day, LocalDate.now())} · ${list.size}" } ?: "PlayRadar",
             )
             views.setOnClickPendingIntent(R.id.widget_root, open(context, 0, null))
             ROWS.forEachIndexed { i, row ->

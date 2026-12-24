@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CineRadar</string>
+    <string name="app_name">PlayRadar</string>
     <string name="widget_description">Estreias do streaming</string>
     <string name="widget_empty">Abra o app para carregar as estreias.</string>
 </resources>

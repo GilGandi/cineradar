@@ -3,16 +3,27 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M32,40h36a4,4 0,0 1,4 4v24a4,4 0,0 1,-4 4h-36a4,4 0,0 1,-4 -4v-24a4,4 0,0 1,4 -4z"
-        android:strokeWidth="4"
-        android:strokeColor="#FFFFFF"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M41,79h18"
-        android:strokeWidth="4"
-        android:strokeLineCap="round"
-        android:strokeColor="#FFFFFF" />
-    <path android:pathData="M45,48L58,56L45,64Z" android:fillColor="#FFFFFF" />
-    <path android:pathData="M78,23Q79,31 87,32Q79,33 78,41Q77,33 69,32Q77,31 78,23Z" android:fillColor="#FFFFFF" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.76"
+        android:scaleY="0.76"
+        android:translateY="1">
+        <!-- ondas do radar -->
+        <path
+            android:pathData="M36,43a25.5,25.5 0,0 1,36 0"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeColor="#FFFFFF" />
+        <path
+            android:pathData="M28.5,35.5a36,36 0,0 1,51 0"
+            android:strokeWidth="4.5"
+            android:strokeLineCap="round"
+            android:strokeColor="#FFFFFF" />
+        <!-- controle, com o play vazado no meio -->
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M40,46H68C76,46 80,51 82,59L85,71C86.5,78 78,82 73.5,77L68,70H40L34.5,77C30,82 21.5,78 23,71L26,59C28,51 32,46 40,46ZM49,50.5L61,58L49,65.5Z"
+            android:fillColor="#FFFFFF" />
+    </group>
 </vector>

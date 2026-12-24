@@ -79,7 +79,7 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
                 Text("Notificações", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 if (!allowed) {
                     Text(
-                        "O Android ainda não permite notificações do CineRadar.",
+                        "O Android ainda não permite notificações do PlayRadar.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )

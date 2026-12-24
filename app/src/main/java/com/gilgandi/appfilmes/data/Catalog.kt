@@ -452,8 +452,15 @@ class Prefs(context: Context) {
         get() = runCatching { json.decodeFromString(type, get(REMINDERS, "{}")) }.getOrDefault(emptyMap())
         set(v) = put(REMINDERS, json.encodeToString(type, v))
 
+    /** Lembretes de jogos: código do jogo -> como ele estava na lista. */
+    var gameReminders: Map<String, com.gilgandi.appfilmes.games.Game>
+        get() = runCatching { json.decodeFromString(gamesType, get(GAME_REMINDERS, "{}")) }.getOrDefault(emptyMap())
+        set(v) = put(GAME_REMINDERS, json.encodeToString(gamesType, v))
+
     private companion object {
         const val REMINDERS = "lembretes"
+        const val GAME_REMINDERS = "lembretes_jogos"
+        val gamesType = kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.serializer<String>(), com.gilgandi.appfilmes.games.Game.serializer())
         val json = Json { ignoreUnknownKeys = true }
         val type = kotlinx.serialization.builtins.MapSerializer(kotlinx.serialization.serializer<String>(), Upcoming.serializer())
     }

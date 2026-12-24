@@ -60,7 +60,7 @@ class DubWiki(
     }
 
     /** Páginas que existem, pelo nome pedido (a wiki pode redirecionar para outro). */
-    private suspend fun fetch(names: List<String>): Map<String, WikiPage> {
+    suspend fun fetch(names: List<String>): Map<String, WikiPage> {
         val out = mutableMapOf<String, WikiPage>()
         for (part in names.chunked(MAX_TITLES)) out += DubWikiRules.parse(request(part), part)
         return out
@@ -134,6 +134,17 @@ object DubWikiRules {
         val sameYear = if ((t.season ?: 1) > 1) years.min() <= year + 1 else years.any { it in year - 1..year + 1 }
         val origin = field(text, "país_de_origem").orEmpty() + field(text, "idioma_original").orEmpty()
         return sameYear && (sameOriginal || t.productionCountries.any { c -> COUNTRIES[c]?.any { it in origin } == true })
+    }
+
+    /**
+     * O mesmo para um jogo. O ano precisa bater, porque refilmagens de jogos repetem o nome ("Resident Evil 4") e nem
+     * toda versão tem a dublagem da outra.
+     */
+    fun confirmsGame(page: WikiPage, year: Int?): Boolean {
+        val text = page.text
+        val isGame = CATEGORY.findAll(text).any { it.groupValues[1].trim().startsWith("Jogos", true) } || text.contains("jogo eletrônico", true)
+        val years = YEAR.findAll(field(text, "ano").orEmpty()).map { it.value.toInt() }
+        return isGame && year != null && hasDub(text) && years.any { it in year - 1..year + 1 }
     }
 
     private fun hasDub(text: String): Boolean = field(text, "estúdio_de_dublagem")?.any { it.isLetter() } == true || VOICES.containsMatchIn(text)
