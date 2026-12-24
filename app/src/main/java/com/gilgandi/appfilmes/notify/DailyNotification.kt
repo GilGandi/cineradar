@@ -33,6 +33,10 @@ import com.gilgandi.appfilmes.data.ReleasesRepository
 import com.gilgandi.appfilmes.data.SavedRepository
 import com.gilgandi.appfilmes.data.Title
 import com.gilgandi.appfilmes.data.brands
+import com.gilgandi.appfilmes.games.Game
+import com.gilgandi.appfilmes.games.GameGroup
+import com.gilgandi.appfilmes.games.GameRules
+import com.gilgandi.appfilmes.games.Portuguese
 import com.gilgandi.appfilmes.notify.DailyNotification.Option
 import com.gilgandi.appfilmes.ui.formatIsoDate
 import com.gilgandi.appfilmes.ui.formatPrice
@@ -49,6 +53,7 @@ object DailyNotification {
     private const val CHANNEL = "novidades"
     private const val CHANNEL_SAVED = "salvos"
     private const val ID = 1
+    private const val ID_PASS = 2
     private const val MAX_LINES = 15
 
     fun allowed(context: Context): Boolean =
@@ -59,10 +64,12 @@ object DailyNotification {
     /** O que pode ser ligado e desligado em Configurações. */
     enum class Option(val label: String, val detail: String, val default: Boolean) {
         ALL("Receber notificações", "Uma vez por dia, só quando houver novidade", true),
-        MOVIES("Filmes novos", "Chegaram ao streaming, ao aluguel ou à compra", true),
-        SHOWS("Séries novas", "Primeira temporada", true),
+        MOVIES("Filmes novos", "Dublados que estrearam nos últimos 6 meses", true),
+        SHOWS("Séries novas", "Dubladas, primeira temporada", true),
+        GAME_PASS("Game Pass", "Jogos que entraram no catálogo", true),
         SAVED("Títulos salvos", "Chegou ao streaming, ganhou dublagem ou temporada", true),
         PRICES("Preço dos salvos", "Aluguel ou compra ficou mais barato", true),
+        NATIONAL("Incluir nacionais", "Filmes, séries e especiais brasileiros novos", false),
         ANY_AUDIO("Incluir legendados", "Nos filmes e séries novos. Os salvos avisam sempre", false),
     }
 
@@ -172,6 +179,39 @@ object DailyNotification {
         )
     }
 
+    /** Os jogos que entraram no Game Pass, num aviso separado do de filmes e séries. */
+    @SuppressLint("MissingPermission") // conferido em allowed()
+    fun showPass(context: Context, groups: List<GameGroup>) {
+        createChannels(context)
+        val only = groups.singleOrNull()?.main
+        val open = if (only != null) openTitle(context, ID_PASS, MainActivity.GAME + only.id, only.title)
+        else open(context, ID_PASS) { putExtra(MainActivity.EXTRA_PASS, true) }
+        val lines = groups.take(MAX_LINES).map { passLine(it.main) } +
+            listOfNotNull((groups.size - MAX_LINES).takeIf { it > 0 }?.let { "e mais $it no app" })
+        NotificationManagerCompat.from(context).notify(
+            ID_PASS,
+            NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(if (only != null) "1 jogo entrou no Game Pass" else "${groups.size} jogos entraram no Game Pass")
+                .setContentText(groups.joinToString { it.main.title })
+                .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    /** "The Precinct (Premium, Ultimate), legendado". Sem informação de idioma, não diz nada. */
+    private fun passLine(g: Game): String {
+        val language = when {
+            g.dubbed -> ", dublado"
+            g.portuguese == Portuguese.SUBTITLES -> ", legendado"
+            g.portuguese == Portuguese.MENUS -> ", menus em português"
+            else -> ""
+        }
+        return "${g.title} (${g.passes.joinToString { it.label }})$language"
+    }
+
     private fun summary(items: List<Title>): String {
         fun count(n: Int, one: String, many: String) = if (n == 0) null else "$n ${if (n == 1) one else many}"
         return listOfNotNull(
@@ -228,6 +268,11 @@ class NotifiedStore(context: Context) {
             .apply()
     }
 
+    /** Marca avisos que não dependem da lista de filmes e séries, sem mexer na próxima notificação. */
+    fun remember(day: LocalDate, keys: List<String>) {
+        prefs.edit().putStringSet("avisados", entries + keys.map { "$day|$it" }).apply()
+    }
+
     private companion object {
         const val DEFAULT_MINUTES = 19 * 60
     }
@@ -241,7 +286,7 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         if (!DailyNotification.allowed(context) || !store.isOn(Option.ALL)) return Result.success()
         val today = LocalDate.now()
         remind(context, today)
-        remindGames(context, today)
+        games(context, store, today)
         val data = try {
             ReleasesRepository(context).load(force = true)
         } catch (e: CancellationException) {
@@ -273,7 +318,7 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val audio = AudioRepository(context)
         audio.readSite(data.releases.items)
         audio.update(data.releases.items.filter { (it.newsAt ?: "") >= since }) // o áudio decide o que é avisado
-        val items = ReleaseFeed.toNotify(data.releases.items.map(audio::apply), saved.keys, since, store.ids, store.isOn(Option.ANY_AUDIO))
+        val items = ReleaseFeed.toNotify(data.releases.items.map(audio::apply), saved.keys, since, store.ids, store.isOn(Option.ANY_AUDIO), store.isOn(Option.NATIONAL))
             .filter { store.isOn(if (it.kind == Kind.MOVIE) Option.MOVIES else Option.SHOWS) }
         if (items.isNotEmpty()) DailyNotification.show(context, items)
 
@@ -282,16 +327,28 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         return Result.success()
     }
 
-    /** Jogos com lembrete que já saíram. A lista é relida antes, porque as datas mudam; sem internet, vale a guardada. */
-    private suspend fun remindGames(context: Context, today: LocalDate) {
-        val prefs = Prefs(context)
-        if (prefs.gameReminders.isEmpty()) return
-        try {
+    /** Avisos de jogos. A lista é relida antes, porque as datas mudam; se falhar, os lembretes usam a guardada e o Game Pass espera. */
+    private suspend fun games(context: Context, store: NotifiedStore, today: LocalDate) {
+        val pass = store.isOn(Option.GAME_PASS)
+        if (!pass && Prefs(context).gameReminders.isEmpty()) return
+        val file = try {
             GamesRepository(context).load(force = true)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
+            null
         }
+        remindGames(context, today)
+        if (!pass || file == null) return
+        val groups = GameRules.passToNotify(file.games, today, store.ids)
+        if (groups.isEmpty()) return
+        DailyNotification.showPass(context, groups)
+        store.remember(today, groups.flatMap { it.all }.map(GameRules::passKey))
+    }
+
+    /** Jogos com lembrete que já saíram. */
+    private fun remindGames(context: Context, today: LocalDate) {
+        val prefs = Prefs(context)
         val all = prefs.gameReminders
         val due = all.filterValues { !it.upcoming || it.released?.let { day -> day <= today.toString() } == true }
         due.values.forEach { g ->

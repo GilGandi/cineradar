@@ -145,6 +145,21 @@ class ReleaseFeedTest {
         assertEquals(4, ReleaseFeed.toNotify(items, emptySet(), "2026-12-22", emptySet(), anyAudio = true).size)
     }
 
+    @Test fun `notificacao deixa de fora nacionais e o que estreou ha muito tempo`() {
+        val o = offer("nfx", "2026-12-22")
+        val national = movie("nacional", o).copy(productionCountries = listOf("BR"))
+        val items = listOf(
+            movie("limite", o).copy(releaseDate = "2026-06-25"),
+            movie("antigo", o).copy(releaseDate = "2026-06-24"),
+            movie("sem-data", o).copy(releaseDate = null),
+            national,
+        ).map { feed(it, "2026-12-22") }
+        fun ids(anyAudio: Boolean, national: Boolean) = ReleaseFeed.toNotify(items, emptySet(), "2026-12-22", emptySet(), anyAudio, national).map { it.jwId }
+        assertEquals(listOf("limite"), ids(anyAudio = false, national = false))
+        assertEquals(listOf("limite"), ids(anyAudio = true, national = false))
+        assertEquals(listOf("limite", "nacional"), ids(anyAudio = false, national = true))
+    }
+
     @Test fun `filtro de hoje, semana e mes conta o dia atual`() {
         val items = listOf("2026-12-22", "2026-12-21", "2026-12-16", "2026-12-15", "2026-11-23")
             .map { feed(movie(it, offer("nfx", it)), it) }

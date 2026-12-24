@@ -107,6 +107,21 @@ class GamesTest {
     }
 
     @Test
+    fun avisaUmaVezOQueEntrouNoGamePass() {
+        fun g(id: String, title: String, since: String?, vararg p: Pass, votes: Int = 0) = Game(id, title, passSince = since, passes = p.toList(), votes = votes)
+        val games = listOf(
+            g("a", "Jogo A", "2026-12-24", Pass.ULTIMATE), g("a2", "Jogo A - Deluxe Edition", "2026-12-24", Pass.ULTIMATE),
+            g("b", "Jogo B", "2026-12-18", Pass.ULTIMATE, votes = 9), // a loja informou com atraso
+            g("velho", "Jogo C", "2026-12-17", Pass.ULTIMATE), g("saiu", "Jogo D", "2026-12-24"), g("semdata", "Jogo E", null, Pass.ULTIMATE),
+        )
+        val out = GameRules.passToNotify(games, today, emptySet())
+        assertEquals(listOf("b", "a"), out.map { it.main.id })
+        assertEquals(listOf("a2"), out.last().others.map { it.id })
+        val told = out.flatMap { it.all }.map(GameRules::passKey).toSet()
+        assertTrue(GameRules.passToNotify(games, today.plusDays(1), told).isEmpty())
+    }
+
+    @Test
     fun wikiPrecisaSerDoJogoEDoAno() {
         val text = "|estúdio_de_dublagem=Keywords\n|ano=2005\n[[Categoria:Jogos Eletrônicos]]"
         assertTrue(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), 2005))

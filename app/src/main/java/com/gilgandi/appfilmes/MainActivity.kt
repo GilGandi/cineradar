@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private fun openFrom(intent: Intent) {
         // Reaberto pelos apps recentes, o Android repete o toque antigo: ignora.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        if (intent.getBooleanExtra(EXTRA_PASS, false)) return games.showPass()
         val id = intent.getStringExtra(EXTRA_ID)
         val ids = intent.getStringArrayExtra(EXTRA_IDS)
         if (id == null && ids == null) return
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_ID = "id"
         const val EXTRA_TITLE = "titulo"
         const val EXTRA_IDS = "ids"
+        const val EXTRA_PASS = "gamepass" // abre a lista do que entrou no Game Pass
         const val GAME = "xbox:" // antes do código, quando é um jogo
     }
 

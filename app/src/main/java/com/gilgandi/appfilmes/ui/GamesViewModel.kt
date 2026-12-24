@@ -336,6 +336,12 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
         open(g)
     }
 
+    /** Da notificação do Game Pass: abre a lista do que entrou, sem mudar os filtros guardados. */
+    fun showPass() {
+        setActive(true)
+        _state.update { it.copy(tab = GameTab.NEW, section = GameSection.PASS, period = Period.WEEK, language = GameLanguage.ANY, stack = emptyList()) }
+    }
+
     fun retryDetails() {
         val id = _state.value.open?.game?.id ?: return
         updateOpen(id) { it.copy(loading = true, error = null) }
