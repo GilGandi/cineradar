@@ -135,6 +135,9 @@ private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp
         val reset = q.resetAt?.let { " Renova em ${date(it, "dd/MM")}." }.orEmpty()
         Text("Informado pelo serviço em ${date(q.seenAt, "dd/MM 'às' HH:mm")}.$reset", style = small, color = color)
     }
+    val (found, missing) = state.audioKnown
+    if (found + missing > 0) Text("Áudio encontrado em $found títulos" + (if (missing > 0) "; $missing sem resposta" else "") + ".", style = small)
+    else if (!state.audioLoading && state.audioError == null) Text("Nenhum título consultado ainda.", style = small)
     if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = color)
     state.audioError?.let { Text(it, style = small, color = MaterialTheme.colorScheme.error) }
 }

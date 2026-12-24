@@ -1,6 +1,7 @@
 package com.gilgandi.appfilmes.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -34,6 +35,9 @@ data class Quota(val remaining: Long, val limit: Long? = null, val resetAt: Long
 class InvalidKeyException : ApiException("O serviço recusou a chave. Confira se ela foi copiada inteira e, na RapidAPI, se o plano grátis foi assinado.")
 class QuotaException : ApiException("As requisições do plano acabaram.")
 
+/** Pedidos rápidos demais (HTTP 429 com requisições sobrando no plano). */
+class TooFastException : ApiException("A Streaming Availability pediu para ir mais devagar. O app continua mais tarde.")
+
 /** Cliente da Streaming Availability, com a chave da pessoa. */
 class StreamingApi(
     private val key: String,
@@ -42,6 +46,7 @@ class StreamingApi(
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build(),
+    private val retryPauses: List<Long> = listOf(2_000, 10_000),
 ) {
     private val rapid = AudioRules.isRapidKey(key)
 
@@ -63,18 +68,31 @@ class StreamingApi(
         return show?.let { AudioRules.parse(it, now) } ?: AudioEntry(now)
     }
 
+    /** Se o serviço pedir para ir mais devagar, espera e insiste um pouco. */
+    private suspend fun get(path: String, vararg query: Pair<String, String>): JsonElement? {
+        for (pause in retryPauses) {
+            try {
+                return getOnce(path, *query)
+            } catch (e: TooFastException) {
+                delay(pause)
+            }
+        }
+        return getOnce(path, *query)
+    }
+
     /** Nulo = o serviço não conhece o título (HTTP 404). */
-    private suspend fun get(path: String, vararg query: Pair<String, String>): JsonElement? = withContext(Dispatchers.IO) {
+    private suspend fun getOnce(path: String, vararg query: Pair<String, String>): JsonElement? = withContext(Dispatchers.IO) {
         val url = ((if (rapid) RAPID else DIRECT) + path).toHttpUrl().newBuilder().apply { query.forEach { (k, v) -> addQueryParameter(k, v) } }.build()
         val req = Request.Builder().url(url).header("Accept", "application/json")
             .header(if (rapid) "X-RapidAPI-Key" else "X-API-Key", key).build()
         try {
             client.newCall(req).execute().use { resp ->
-                AudioRules.quota(resp.headers.toMap(), System.currentTimeMillis())?.let(onQuota)
+                val quota = AudioRules.quota(resp.headers.toMap(), System.currentTimeMillis())
+                quota?.let(onQuota)
                 when {
                     resp.code == 404 -> null
                     resp.code == 401 || resp.code == 403 -> throw InvalidKeyException()
-                    resp.code == 429 -> throw QuotaException()
+                    resp.code == 429 -> throw if (quota != null && quota.remaining > 0) TooFastException() else QuotaException()
                     !resp.isSuccessful -> throw ApiException("A Streaming Availability respondeu HTTP ${resp.code}. Tente de novo mais tarde.")
                     else -> Json.parseToJsonElement(resp.body?.string().orEmpty())
                 }
@@ -110,7 +128,9 @@ object AudioRules {
             val m = NAME.matchEntire(k.lowercase()) ?: return@mapNotNull null
             Triple(m.groupValues[1], m.groupValues[2], v.trim().toLongOrNull() ?: return@mapNotNull null)
         }.groupBy({ it.first }, { it.second to it.third }).mapValues { it.value.toMap() }.filterValues { "remaining" in it }
-        val best = PREFERRED.firstNotNullOfOrNull { groups[it] } ?: groups.values.singleOrNull() ?: return null
+        // "20 por segundo" também vem em cabeçalhos assim, e não é o uso do plano.
+        val plans = groups.filterValues { g -> (g["limit"] ?: PLAN_MIN) >= PLAN_MIN }
+        val best = PREFERRED.firstNotNullOfOrNull { plans[it] } ?: plans.values.singleOrNull() ?: return null
         return Quota(
             remaining = best.getValue("remaining"),
             limit = best["limit"],
@@ -119,6 +139,9 @@ object AudioRules {
             seenAt = now,
         )
     }
+
+    /** O menor plano tem 1.000 por mês: um limite muito menor é de velocidade. */
+    const val PLAN_MIN = 500L
 
     private val PREFERRED = listOf("api-request-", "api-requests-", "requests-", "")
 
@@ -190,11 +213,17 @@ object AudioRules {
     private fun isStale(t: Title, entry: AudioEntry?, now: Long): Boolean {
         if (entry == null) return true
         if ("pt" in entry.of(t)?.audio.orEmpty()) return false
-        return now - entry.at > if (t.newsAt != null) WEEK else MONTH
+        val wait = when {
+            t.newsAt == null -> MONTH
+            entry.of(t) == null -> 2 * DAY // estreia que o serviço ainda não listou
+            else -> WEEK
+        }
+        return now - entry.at > wait
     }
 
-    private const val WEEK = 7 * 24 * 60 * 60 * 1000L
-    private const val MONTH = 30 * 24 * 60 * 60 * 1000L
+    private const val DAY = 24 * 60 * 60 * 1000L
+    private const val WEEK = 7 * DAY
+    private const val MONTH = 30 * DAY
 
     /** Requisições que a atualização automática deixa para quando a pessoa abrir um título. */
     const val RESERVE = 100L

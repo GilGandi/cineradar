@@ -123,6 +123,7 @@ data class UiState(
     // Áudio da Netflix (Streaming Availability)
     val audioKey: String = "",
     val audioQuota: Quota? = null, // o uso que o serviço informou por último
+    val audioKnown: Pair<Int, Int> = 0 to 0, // títulos com áudio guardado e sem resposta
     val audioLoading: Boolean = false,
     val audioError: String? = null,
 ) {
@@ -271,6 +272,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             forYou = forYou?.known(),
             audioKey = audio.key,
             audioQuota = audio.quota,
+            audioKnown = audio.known,
         )
     }
 
@@ -294,8 +296,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Título aberto: consulta na hora, mesmo que esteja só na busca. */
     private fun updateAudio(t: Title) {
         viewModelScope.launch {
-            audio.update(listOf(t), asked = true)
-            _state.update { it.withAudio() }
+            val failure = audio.update(listOf(t), asked = true)
+            _state.update { s -> s.withAudio().let { if (failure != null) it.copy(audioError = failure.message) else it } }
         }
     }
 
