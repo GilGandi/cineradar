@@ -65,9 +65,10 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Áudio da Netflix", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.audioKey.isEmpty()) Text(
-                    "O JustWatch não informa o áudio da Netflix. A Dublagem Wiki confirma ${state.wikiCount} dublados. Com uma chave grátis da Streaming Availability, o app descobre muitos outros.",
+                    "O JustWatch não informa o áudio da Netflix. A Dublagem Wiki confirma ${state.wikiCount} dublados. O app lê no site dela os lançamentos do dia. Com uma chave grátis da Streaming Availability, o app descobre muitos outros.",
                     style = MaterialTheme.typography.bodySmall,
                 ) else AudioUsage(state)
+                AudioSite(state)
                 OutlinedButton(onClick = { editingKey = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (state.audioKey.isEmpty()) "Colocar a chave" else "Trocar a chave")
                 }
@@ -147,7 +148,15 @@ private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp
     if (state.audioKnown + missing > 0) Text("Estreias da Netflix: ${state.audioKnown} com áudio" + (if (missing > 0) "; $missing sem resposta" else "") + ".", style = small)
     state.audioMissing.entries.sortedByDescending { it.value }.forEach { (why, n) -> Text("• $n: ${why.text()}", style = small, color = color) }
     if (state.wikiCount > 0) Text("A Dublagem Wiki confirma ${state.wikiCount} títulos dublados, contando populares e estreias futuras.", style = small)
-    if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = color)
+}
+
+/** O que não depende da chave: a página da Netflix e o andamento da busca. */
+@Composable
+private fun AudioSite(state: UiState) = Column(Modifier.padding(bottom = 4.dp)) {
+    val small = MaterialTheme.typography.bodySmall
+    val (read, without) = state.siteCount
+    if (read + without > 0) Text("Site da Netflix: áudio lido em $read páginas" + (if (without > 0) "; $without não o informam" else "") + ".", style = small)
+    if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
     state.audioError?.let { Text(it, style = small, color = MaterialTheme.colorScheme.error) }
 }
 

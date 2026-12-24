@@ -125,6 +125,7 @@ data class UiState(
     val audioKey: String = "",
     val audioQuota: Quota? = null, // o uso que o serviço informou por último
     val audioKnown: Int = 0, // estreias da Netflix com áudio conhecido
+    val siteCount: Pair<Int, Int> = 0 to 0, // páginas da Netflix lidas: com e sem a lista de áudio
     val wikiCount: Int = 0, // dublados da Netflix segundo a Dublagem Wiki
     val audioMissing: Map<Missing?, Int> = emptyMap(), // as outras, por motivo (nulo = ainda não consultadas)
     val audioLoading: Boolean = false,
@@ -279,14 +280,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             audioKnown = known,
             audioMissing = missing,
             wikiCount = audio.wikiCount,
+            siteCount = audio.siteCount,
         )
     }
 
     /** Busca o áudio que falta nas estreias, no Em breve e no ranking aberto. */
     private fun updateAudio() {
-        if (audio.key.isEmpty() || audioJob?.isActive == true) return
+        if (audioJob?.isActive == true) return
         audioJob = viewModelScope.launch {
             _state.update { it.copy(audioLoading = true) }
+            val site = audio.readSite(_state.value.all) { _state.update { it.withAudio() } }
             var done: Set<String>
             var failure: ApiException?
             do { // o ranking pode ter mudado enquanto buscava
@@ -295,14 +298,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 done = titles.map { it.jwId }.toSet()
                 failure = audio.update(titles, s.upcoming) { _state.update { it.withAudio() } }
             } while (failure == null && _state.value.chart?.entries.orEmpty().any { it.title.jwId !in done })
-            _state.update { it.withAudio().copy(audioLoading = false, audioError = failure?.message) }
+            _state.update { it.withAudio().copy(audioLoading = false, audioError = (site ?: failure)?.message) }
         }
     }
 
     /** Título aberto: consulta na hora, mesmo que esteja só na busca. */
     private fun updateAudio(t: Title) {
         viewModelScope.launch {
-            val failure = audio.update(listOf(t), asked = true)
+            val site = audio.readSite(listOf(t), asked = true)
+            val failure = audio.update(listOf(t), asked = true) ?: site
             _state.update { s -> s.withAudio().let { if (failure != null) it.copy(audioError = failure.message) else it } }
         }
     }

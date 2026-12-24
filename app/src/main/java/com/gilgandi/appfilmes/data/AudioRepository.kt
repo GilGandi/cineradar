@@ -8,15 +8,18 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.time.LocalDate
 
 /**
- * Áudio da Netflix, que o JustWatch não informa: vem da Dublagem Wiki, pelo coletor, e da Streaming Availability, com a
+ * Áudio da Netflix, que o JustWatch não informa: vem da Dublagem Wiki, pelo coletor, da
+ * página da Netflix, nos lançamentos do dia, e da Streaming Availability, com a
  * chave que a pessoa colocou em Configurações. A chave e as respostas ficam nos dados do app, que as atualizações preservam.
  */
 class AudioRepository(context: Context) {
     private val file = File(context.filesDir, "audio-netflix.json")
     private val wikiFile = File(context.filesDir, ReleasesRepository.DUBS)
     private val prefs = Prefs(context)
+    private val page = NetflixPage(context)
 
     /** Chave da Streaming Availability. Vazia = o app não consulta. */
     val key: String get() = prefs.get(KEY, "")
@@ -57,9 +60,12 @@ class AudioRepository(context: Context) {
 
     private fun listed(t: Title): AudioEntry? = AudioRules.netflixId(t)?.let { entries()[LISTED + it] }
 
-    /** O que se sabe de [t]: a resposta dele ou, se for mais nova, a da lista de novidades. */
+    private fun site(t: Title): AudioEntry? = AudioRules.netflixId(t)?.let { entries()[SITE + it] }
+
+    /** O que se sabe de [t]: a página dele na Netflix, a resposta dele no serviço ou, se for mais nova, a da lista de novidades. */
     private fun entry(t: Title): AudioEntry? {
         val own = entries()[t.detailsId]
+        site(t)?.takeIf { !it.isEmpty && (own == null || own.isEmpty || it.at > own.at) }?.let { return it }
         val listed = listed(t)?.takeIf { AudioRules.covers(it, t) } ?: return own
         return if (own == null || own.isEmpty || listed.at > own.at) listed else own
     }
@@ -67,8 +73,45 @@ class AudioRepository(context: Context) {
     fun apply(t: Title): Title = AudioRules.applyWiki(AudioRules.apply(t, entry(t)), wiki()[t.detailsId])
     fun apply(u: Upcoming): Upcoming = AudioRules.apply(u, entries()[u.title.detailsId])
 
+    /** Páginas da Netflix lidas nos últimos dias: com a lista de áudio e sem ela. */
+    val siteCount: Pair<Int, Int> get() = entries().filterKeys { it.startsWith(SITE) }.values.partition { !it.isEmpty }.let { (a, b) -> a.size to b.size }
+
+    /** Depois que a Netflix recusa uma leitura, o app só volta no dia seguinte. */
+    private var refusedOn: String
+        get() = prefs.get(REFUSED, "")
+        set(day) = prefs.put(REFUSED, day)
+
     /**
-     * Consulta o que ainda não se sabe. Primeiro a lista de novidades, em que cada requisição traz 25 títulos; depois, um
+     * Lê na página da Netflix o áudio dos lançamentos do dia que ninguém mais informou ou, se [asked], do título que a
+     * pessoa abriu. Uma página por vez, com pausa. Não precisa de chave nem gasta requisição.
+     */
+    suspend fun readSite(titles: List<Title>, asked: Boolean = false, onProgress: () -> Unit = {}): ApiException? {
+        val today = LocalDate.now().toString()
+        fun pending() = titles.map(::apply).filter { NetflixPageRules.needs(it, site(it), today, System.currentTimeMillis(), asked) }
+            .mapNotNull(AudioRules::netflixId).distinct().take(MAX_PAGES)
+        if (refusedOn == today || pending().isEmpty()) return null
+        return siteLock.withLock {
+            var failure: ApiException? = null
+            for ((i, id) in pending().withIndex()) { // de novo: outra tela pode ter acabado de ler
+                if (i > 0) delay(SITE_PAUSE_MS)
+                try {
+                    val languages = page.read(id)
+                    store(mapOf(SITE + id to AudioEntry(System.currentTimeMillis(), languages ?: Languages())))
+                    onProgress()
+                } catch (e: NetflixRefusedException) {
+                    refusedOn = today
+                    return@withLock e
+                } catch (e: ApiException) {
+                    failure = e
+                    break
+                }
+            }
+            failure
+        }
+    }
+
+    /**
+     * Consulta no serviço o que ainda não se sabe. Primeiro a lista de novidades, em que cada requisição traz 25 títulos; depois, um
      * por um, só os que faltarem. [onProgress] é chamado a cada punhado de respostas. Devolve o erro que a fez parar, se
      * houve: o que faltou fica para a próxima vez. [asked] = a pessoa abriu o título: pode usar a reserva.
      */
@@ -141,7 +184,7 @@ class AudioRepository(context: Context) {
 
     private fun store(new: Map<String, AudioEntry>) = synchronized(LOCK) {
         val old = System.currentTimeMillis() - KEEP_LISTED
-        val all = entries().filterNot { (id, e) -> id.startsWith(LISTED) && e.at < old } + new
+        val all = entries().filterNot { (id, e) -> (id.startsWith(LISTED) || id.startsWith(SITE)) && e.at < old } + new
         memory = all
         runCatching {
             val tmp = File(file.parentFile, file.name + ".tmp")
@@ -165,6 +208,10 @@ class AudioRepository(context: Context) {
         const val QUOTA = "streaming_uso"
         const val NEWS_AT = "streaming_novidades"
         const val LISTED = "netflix:" // chave do que veio da lista de novidades, pelo número da página na Netflix
+        const val SITE = "site:" // chave do que foi lido na página da Netflix, pelo número dela
+        const val REFUSED = "netflix_recusou"
+        const val MAX_PAGES = 25 // por vez
+        const val SITE_PAUSE_MS = 3_000L
         const val MAX_FAILURES = 3 // seguidas
         const val BATCH = 10
         const val PAUSE_MS = 250L
@@ -174,6 +221,7 @@ class AudioRepository(context: Context) {
         val json = Json { ignoreUnknownKeys = true }
         val type = MapSerializer(String.serializer(), AudioEntry.serializer())
         val LOCK = Any()
+        val siteLock = Mutex()
         val lock = Mutex()
 
         /** O app, o widget e a notificação usam as mesmas respostas. */

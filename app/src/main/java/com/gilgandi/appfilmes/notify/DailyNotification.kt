@@ -269,6 +269,7 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         }
 
         val audio = AudioRepository(context)
+        audio.readSite(data.releases.items)
         audio.update(data.releases.items.filter { (it.newsAt ?: "") >= since }) // o áudio decide o que é avisado
         val items = ReleaseFeed.toNotify(data.releases.items.map(audio::apply), saved.keys, since, store.ids, store.isOn(Option.ANY_AUDIO))
             .filter { store.isOn(if (it.kind == Kind.MOVIE) Option.MOVIES else Option.SHOWS) }
