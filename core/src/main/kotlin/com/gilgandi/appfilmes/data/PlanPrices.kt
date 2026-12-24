@@ -32,7 +32,7 @@ class PlanPrices(
                 val base = plan.copy(checkedAt = plan.checkedAt ?: known.checkedAt)
                 val source = SOURCES[plan.packageId] ?: return@async base
                 val price = try {
-                    source.price(download(source.url)) ?: throw ApiException("o preço não está mais em ${source.url}")
+                    download(source.url).let { source.price(it) ?: throw ApiException("não achei o preço em ${source.url}. Trechos: ${excerpts(it)}") }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -105,10 +105,15 @@ class PlanPrices(
                 .mapNotNull { (_, price) -> reais(price) }.distinct().singleOrNull()
         }
 
+        private fun visible(html: String) =
+            clean(html).replace(Regex("(?s)<(script|style)\\b.*?</\\1>|<!--.*?-->"), " ").replace(Regex("<[^>]*>"), " ").replace(Regex("\\s+"), " ")
+
+        /** Para o registro do coletor: onde a página fala de preço, quando ela muda e o preço não é achado. */
+        private fun excerpts(html: String) = Regex(".{0,30}R\\$.{0,30}").findAll(visible(html)).take(25).joinToString(" | ") { it.value }
+
         /** Preço no texto visível da página. Nulo se não aparece ou aparece com valores diferentes. */
         internal fun pagePrice(html: String, pattern: Regex): Double? {
-            val text = clean(html).replace(Regex("(?s)<(script|style)\\b.*?</\\1>|<!--.*?-->"), " ").replace(Regex("<[^>]*>"), " ").replace(Regex("\\s+"), " ")
-            return pattern.findAll(text).mapNotNull { it.groupValues[1].replace(',', '.').toDoubleOrNull() }.distinct().singleOrNull()
+            return pattern.findAll(visible(html)).mapNotNull { it.groupValues[1].replace(',', '.').toDoubleOrNull() }.distinct().singleOrNull()
         }
 
         /** Descarta o que foge demais do preço conhecido e, de página não oficial, o que for menor. */
