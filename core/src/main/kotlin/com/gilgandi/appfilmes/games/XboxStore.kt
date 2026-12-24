@@ -62,6 +62,12 @@ class XboxStore(
         return fetch(url.build().toString()) { XboxParser.browse(it) }
     }
 
+    /** Busca por nome na loja inteira, na ordem dela, até 25 jogos. */
+    suspend fun search(text: String): List<StoreGame> {
+        val url = "https://www.xbox.com/pt-BR/search/results/games".toHttpUrl().newBuilder().addQueryParameter("q", text).build()
+        return fetch(url.toString()) { XboxParser.browse(it).games }.filter { it.onConsole }
+    }
+
     /** A página de um jogo: a única que diz o idioma do áudio, das legendas e dos menus. */
     suspend fun page(id: String): StoreGame =
         fetch("https://www.xbox.com/pt-BR/games/store/x/$id") { XboxParser.page(it, id) }

@@ -20,7 +20,7 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
     private var filters: Map<String, List<String>> = emptyMap()
 
     suspend fun update(old: GamesFile?, memory: Map<String, GameMemory>, details: Map<String, GameDetails>, today: LocalDate): Result {
-        val collected = if (old?.day == today.toString() && old.problems.isEmpty()) Triple(old, old.games, details) else collect(old, details, today)
+        val collected = if (old?.day == today.toString() && old.problems.isEmpty() && old.rules == GamesFile.RULES) Triple(old, old.games, details) else collect(old, details, today)
         val (file, games, allDetails) = collected
         return enrich(file, games, memory, allDetails, today)
     }
@@ -52,7 +52,8 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
         val essential = part("Game Pass Essential") {
             slices(POPULAR, listOf("Genre", "MaturityRating"), listOf(SUBSCRIPTION to ESSENTIAL)) { p -> p.total > p.games.size }
         }
-        val sales = part("Promoções") { sales() }
+        val popular = part("Promoções e mais procurados") { popular() }
+        val popularIds = popular?.map { it.game.id }?.toSet()
         val soon = part("Chegando ao Game Pass") { store.passList(PassList.SOON) }
         val leaving = part("Saindo do Game Pass") { store.passList(PassList.LEAVING) }
         listOf("Lançamentos" to releases, "Próximos jogos" to future, "Game Pass Essential" to essential).forEach { (name, s) ->
@@ -60,12 +61,12 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
         }
 
         val seen = LinkedHashMap<String, StoreGame>()
-        listOfNotNull(releases?.games, future?.games, sales).flatten().filter { it.onConsole }.forEach { seen[it.game.id] = it }
+        listOfNotNull(releases?.games, future?.games, popular).flatten().filter { it.onConsole }.forEach { seen[it.game.id] = it }
         val before = old?.games.orEmpty().associateBy { it.id }
 
         // Quem já estava na lista e não apareceu hoje continua se ainda tiver motivo, com os dados conferidos no catálogo.
         val stay = before.values.filter { g ->
-            g.id !in seen && (GameRules.releasedSince(listOf(g), GameRules.DAYS, today).isNotEmpty() || g.onSale(today) ||
+            g.id !in seen && (popularIds == null || GameRules.releasedSince(listOf(g), GameRules.DAYS, today).isNotEmpty() || g.onSale(today) ||
                 (inPass == null && g.passes.isNotEmpty()) || (future == null && g.upcoming))
         }.map { it.id }
         val undated = future?.games.orEmpty().filter { it.game.released == null && it.game.price == null }.map { it.game.id }
@@ -107,7 +108,7 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
                 leaving = isLeaving,
                 leavesOn = if (isLeaving) (extra?.leavesOn ?: prev?.leavesOn)?.takeIf { it <= today.plusDays(45).toString() } else null,
             )
-        }.filter { wanted(it, today) }.let { all ->
+        }.filter { popularIds == null || it.id in popularIds || wanted(it, today) }.let { all ->
             // Pacote antigo de um jogo que já está à venda: sem data nem preço, não é um lançamento.
             val out = all.filter { !it.upcoming }.map { GameRules.baseTitle(it.title) }.toSet()
             all.filterNot { it.upcoming && it.released == null && !it.passSoon && GameRules.baseTitle(it.title) in out }
@@ -120,7 +121,7 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
         }
         log("Lançamentos ${GameRules.releasedSince(games, GameRules.DAYS, today).size}, próximos ${GameRules.upcoming(games, today).size}, Game Pass ${games.count { it.passes.isNotEmpty() }}, promoções ${games.count { it.onSale(today) }}, saindo ${games.count { it.leaving }}. ${store.requests} consultas.")
         val fullAt = if (full && releases != null) today.toString() else old?.fullAt
-        return Triple(GamesFile(GamesFile.VERSION, today.toString(), System.currentTimeMillis(), games, problems, fullAt), games, kept)
+        return Triple(GamesFile(GamesFile.VERSION, today.toString(), System.currentTimeMillis(), games, problems, fullAt, GamesFile.RULES), games, kept)
     }
 
     private fun wanted(g: Game, today: LocalDate) = g.passes.isNotEmpty() || g.passSoon || g.leaving || g.upcoming || g.onSale(today) ||
@@ -154,13 +155,12 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
     }
 
     /**
-     * Os mais procurados de cada gênero e faixa de preço, e só os que estão em promoção. A loja inteira passaria de mil
-     * consultas por dia.
+     * Os mais procurados de cada gênero e faixa de preço, em promoção ou não. A loja inteira passaria de mil consultas por dia.
      */
-    private suspend fun sales(): List<StoreGame> = coroutineScope {
-        val prices = filters.getValue("Price").filter { it != "0" }
+    private suspend fun popular(): List<StoreGame> = coroutineScope {
+        val prices = filters.getValue("Price")
         prices.flatMap { p -> filters.getValue("Genre").map { g -> async { store.browse(POPULAR, listOf("Price" to p, "Genre" to g)).games } } }
-            .awaitAll().flatten().filter { it.game.discount > 0 }
+            .awaitAll().flatten()
     }
 
     // ---------------- Idioma, dublagem e menor preço ----------------
@@ -226,7 +226,7 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
         const val POPULAR = "MostPopular desc"
         const val SUBSCRIPTION = "IncludedInSubscription"
         const val ESSENTIAL = "CFQ7TTC0K5DJ"
-        const val MAX_PAGES = 400
+        const val MAX_PAGES = 2_000
 
         fun wikiNames(g: Game): List<String> = GameRules.baseName(g.title)
             .takeIf { n -> n.isNotBlank() && n.none { it in "|#<>[]{}_" } }

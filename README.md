@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.0.0**
+Versão atual: **2.1.0**
 
 ## O que faz
 
@@ -42,7 +42,8 @@ O botão no alto troca entre **Filmes e séries** e **Jogos**.
 - **Em breve:** jogos anunciados, com lembrete. Sem data de verdade na loja, aparece "Sem data".
 - **Promoções:** preço antigo e atual, desconto e último dia inteiro da promoção no horário do Brasil. Ordena por número de
   avaliações, desconto, preço, fim ou nota; filtra por preço, gênero, idioma, nota e console.
-- **Buscar:** entre os jogos que o app acompanha, com um botão para procurar o resto na loja.
+- **Buscar:** entre os jogos que o app acompanha e, por nome, na loja inteira, consultada na hora (até 25 resultados). O idioma
+  de um jogo que só está na loja aparece ao abrir.
 - **Salvos:** quero jogar e já joguei. O preço de um salvo que saiu das listas é consultado na loja uma vez por dia.
 - **Idioma:** Dublado, Legendado ou Menus em português, só quando a loja ou a Dublagem Wiki informa. Dá para filtrar por
   "Dublado" ou "Em português" (dublado, legendado ou com menus) em todas as listas, menos Salvos. O resto aparece como
@@ -131,9 +132,9 @@ idioma dos jogos que ficaram na fila, ou tentam de novo se a primeira falhou:
 - `jogos-memoria.json`: idioma, página da wiki e menor preço de cada jogo, para não consultar de novo.
 
 Os dados são da loja do Xbox no Brasil (`xbox.com/pt-BR`, `catalog.gamepass.com` e `displaycatalog.mp.microsoft.com`). **Não é uma
-API oficial**: pode mudar sem aviso. A loja só entrega 25 jogos por consulta, então as listas são pedidas em fatias; em Promoções
-entram os mais procurados de cada gênero e faixa de preço, não a loja toda. O idioma vem da página de cada jogo, até 400 por
-execução, e por isso leva algumas execuções para completar. Se uma parte falhar, vale a anterior e o app avisa.
+API oficial**: pode mudar sem aviso. A loja só entrega 25 jogos por consulta, então as listas são pedidas em fatias; entram
+os mais procurados de cada gênero e faixa de preço, em promoção ou não, e não a loja toda. O idioma vem da página de cada jogo, até 2 mil por
+execução. Se uma parte falhar, vale a anterior e o app avisa.
 
 Para rodar à mão: `./gradlew :core:jogos --args="/caminho/da/pasta"`.
 

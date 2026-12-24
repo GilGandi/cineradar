@@ -15,10 +15,12 @@ import com.gilgandi.appfilmes.games.Pass
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.Normalizer
@@ -89,6 +91,9 @@ const val MIN_VOTES = 20
 
 data class OpenGame(val game: Game, val editions: List<Game> = emptyList(), val details: GameDetails? = null, val loading: Boolean = true, val error: String? = null)
 
+/** Resultado da busca na loja inteira, para o texto [query]. [read] = jogos cujo idioma já foi consultado. */
+data class StoreResults(val query: String, val games: List<Game> = emptyList(), val loading: Boolean = true, val error: String? = null, val read: Set<String> = emptySet(), val reading: Boolean = false)
+
 data class GamesState(
     val tab: GameTab = GameTab.NEW,
     val games: List<Game> = emptyList(),
@@ -104,6 +109,7 @@ data class GamesState(
     val soonLanguage: GameLanguage = GameLanguage.ANY,
     val sales: GameFilters = GameFilters(),
     val search: GameFilters = GameFilters(),
+    val store: StoreResults? = null, // Buscar: o que veio da loja
     val saved: List<SavedGame> = emptyList(),
     val reminders: Map<String, Game> = emptyMap(),
     val stack: List<OpenGame> = emptyList(), // jogo aberto; o último é o que aparece
@@ -138,6 +144,14 @@ data class GamesState(
         return filtered(games.filter { g -> plain(g.title).let { t -> words.all { it in t } } }, search)
     }
 
+    /** O que a loja achou e o app não acompanha, na ordem dela. */
+    fun foundInStore(): Shown {
+        val known = games.mapTo(HashSet()) { it.id }
+        val list = store?.games.orEmpty().filter { it.id !in known }
+        val any = list.filter(search.copy(language = GameLanguage.ANY)::matches)
+        return Shown(GameRules.group(any.filter(search.language::matches)), search.language.unknownIn(any))
+    }
+
     private fun filtered(list: List<Game>, f: GameFilters): Shown {
         val unknown = f.language.unknownIn(list.filter(f.copy(language = GameLanguage.ANY)::matches))
         return Shown(GameRules.group(list.filter(f::matches).sortedWith(f.sort.order)), unknown)
@@ -162,6 +176,7 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     private val _active = MutableStateFlow(prefs.get(AREA, "") == "jogos")
     val active: StateFlow<Boolean> = _active.asStateFlow()
     private var loadJob: Job? = null
+    private var storeJob: Job? = null
 
     init {
         _state.update {
@@ -251,7 +266,59 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     fun selectSoonLanguage(l: GameLanguage) = _state.update { it.copy(soonLanguage = l) }
     fun toggleSoonPass() = _state.update { it.copy(soonPass = !it.soonPass) }
     fun updateSales(change: (GameFilters) -> GameFilters) = _state.update { it.copy(sales = change(it.sales)) }
-    fun updateSearch(change: (GameFilters) -> GameFilters) = _state.update { it.copy(search = change(it.search)) }
+    fun updateSearch(change: (GameFilters) -> GameFilters) {
+        _state.update { it.copy(search = change(it.search)) }
+        val text = _state.value.search.query.trim()
+        if (text != _state.value.store?.query) searchStore(text) else readLanguages()
+    }
+
+    /** Procura na loja depois que a pessoa para de digitar. */
+    private fun searchStore(text: String) {
+        storeJob?.cancel()
+        _state.update { it.copy(store = if (text.length < 2) null else StoreResults(text)) }
+        if (text.length < 2) return
+        storeJob = viewModelScope.launch {
+            delay(600)
+            val result = try {
+                StoreResults(text, withContext(Dispatchers.IO) { repo.search(text) }, loading = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                StoreResults(text, loading = false, error = e.message ?: e.toString())
+            }
+            _state.update { if (it.store?.query == text) it.copy(store = result) else it }
+            readLanguages()
+        }
+    }
+
+    /** A busca da loja não diz o idioma. Com o filtro ligado, lê a página de cada resultado que o app não acompanha. */
+    private fun readLanguages() {
+        val s = _state.value
+        val store = s.store ?: return
+        if (s.search.language == GameLanguage.ANY || store.loading || store.reading) return
+        val known = s.games.mapTo(HashSet()) { it.id }
+        val ids = store.games.map { it.id }.filter { it !in known && it !in store.read }
+        if (ids.isEmpty()) return
+        fun change(f: (StoreResults) -> StoreResults) = _state.update { if (it.store?.query == store.query) it.copy(store = f(it.store)) else it }
+        change { it.copy(reading = true) }
+        storeJob = viewModelScope.launch {
+            ids.map { id ->
+                launch {
+                    val page = try {
+                        repo.page(id).game
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        return@launch // fica como não informado
+                    }
+                    change { r -> r.copy(games = r.games.map { if (it.id == id) it.copy(portuguese = page.portuguese) else it }, read = r.read + id) }
+                }
+            }.joinAll()
+            change { it.copy(reading = false) }
+        }
+    }
+
+    fun retryStore() = searchStore(_state.value.search.query.trim())
 
     // ---------------- Jogo aberto ----------------
 
@@ -278,8 +345,22 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     private fun fetchDetails(id: String) {
         viewModelScope.launch {
             try {
-                val d = repo.details(id)
-                updateOpen(id) { it.copy(details = d, loading = false) }
+                val listed = _state.value.games.any { it.id == id }
+                val d = if (listed) repo.details(id) else null
+                if (d?.read == true) return@launch updateOpen(id) { it.copy(details = d, loading = false) }
+                updateOpen(id) { it.copy(details = d) }
+                // Fora da lista, ou ainda na fila do coletor: lê a página do jogo agora.
+                val page = repo.page(id)
+                updateOpen(id) { o ->
+                    val fresh = page.game
+                    // Só a wiki sabe de alguns dublados, e só o coletor sabe o menor preço e quem está saindo.
+                    val game = if (listed) o.game.copy(portuguese = fresh.portuguese, passSince = o.game.passSince ?: fresh.passSince.takeIf { o.game.passes.isNotEmpty() })
+                    else fresh.copy(wikiPage = o.game.wikiPage, lowest = o.game.lowest, lowestAt = o.game.lowestAt, upcoming = fresh.released?.let { it > LocalDate.now().toString() } == true)
+                    o.copy(game = game, details = page.details, loading = false)
+                }
+                val game = _state.value.stack.find { it.game.id == id }?.game ?: return@launch
+                val saved = repo.updateSaved { all -> all.map { if (it.game.id == id) it.copy(game = game) else it } }
+                _state.update { it.copy(saved = saved) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 updateOpen(id) { it.copy(loading = false, error = e.message ?: e.toString()) }
