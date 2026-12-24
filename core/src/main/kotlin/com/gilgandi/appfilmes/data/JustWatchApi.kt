@@ -279,7 +279,6 @@ class JustWatchApi(
         val fullPath: String?,
     ) {
         val justWatchUrl: String? get() = fullPath?.let { "https://www.justwatch.com$it" }
-        val imdbUrl: String? get() = title.imdbId?.let { "https://www.imdb.com/title/$it/" }
         val directors: List<String> get() = credits.filter { it.role == "DIRECTOR" }.map { it.name }
         val cast: List<Credit> get() = credits.filter { it.role == "ACTOR" }
     }
@@ -364,11 +363,25 @@ class JustWatchApi(
 
     private fun isEpisodeName(s: String) = Regex("^(episode|epis[oó]dio)\\s*\\d+$", RegexOption.IGNORE_CASE).matches(s.trim())
 
-    /** Sinopse em português do Brasil. Quando ela não existe o JustWatch manda a inglesa: aí a de Portugal é melhor. */
-    private fun overview(node: JsonObject?): String? {
+    /** Quando falta a sinopse brasileira, o JustWatch manda a inglesa no lugar. */
+    private fun untranslated(node: JsonObject?): Boolean {
         val br = node.o("content").s("shortDescription")
-        val english = br == null || br == node.o("english").s("shortDescription")
-        return if (english) node.o("portugal").s("shortDescription") ?: br else br
+        return br == null || br == node.o("english").s("shortDescription")
+    }
+
+    /** Sinopse em português do Brasil ou, na falta dela, a de Portugal. */
+    private fun overview(node: JsonObject?): String? =
+        node.o("portugal").s("shortDescription")?.takeIf { untranslated(node) } ?: node.o("content").s("shortDescription")
+
+    /**
+     * Título no Brasil. O inglês pode ser o nome usado aqui ("Friends", que em Portugal é "Amigos") ou só falta de
+     * tradução. Se a sinopse brasileira também falta, é falta de tradução: aí vale o título em "pt".
+     */
+    private fun localTitle(node: JsonObject?): String? {
+        val br = node.o("content").s("title")?.trim()
+        val pt = node.o("portugal").s("title")?.trim()?.takeUnless(::isEpisodeName) ?: return br
+        val missing = br == null || isEpisodeName(br) || (untranslated(node) && br == node.o("english").s("title")?.trim())
+        return if (missing && !pt.equals(br, ignoreCase = true)) pt else br
     }
 
     internal fun parseTitle(node: JsonObject, offers: List<Offer>, addedAt: String?): Title? {
@@ -391,7 +404,7 @@ class JustWatchApi(
             showJwId = if (kind == Kind.SEASON) show.s("id") else null,
             kind = kind,
             // Em produção brasileira o nome certo é o original: o JustWatch às vezes só tem o "pt-BR" em inglês.
-            title = main.s("originalTitle")?.takeIf { national && !isEpisodeName(it) } ?: main.s("title") ?: content.s("title") ?: "(sem título)",
+            title = main.s("originalTitle")?.takeIf { national && !isEpisodeName(it) } ?: localTitle(if (main === showContent) show else node) ?: content.s("title") ?: "(sem título)",
             // O JustWatch às vezes manda "Episode 1" como título original: ignora.
             originalTitle = main.s("originalTitle")?.takeUnless(::isEpisodeName),
             overview = overview(node) ?: overview(show),
@@ -518,10 +531,10 @@ class JustWatchApi(
             scoring { imdbScore imdbVotes tmdbScore tomatoMeter certifiedFresh jwRating }
         """.trimIndent()
 
-        /** Sinopses que servem de reserva quando falta a brasileira. */
-        private fun otherOverviews(rich: Boolean) = if (!rich) "" else """
-            portugal: content(country: ${'$'}country, language: "pt") { shortDescription }
-            english: content(country: ${'$'}country, language: "en") { shortDescription }
+        /** Títulos e sinopses que servem de reserva quando faltam os brasileiros. */
+        private fun otherLanguages(rich: Boolean) = if (!rich) "" else """
+            portugal: content(country: ${'$'}country, language: "pt") { title shortDescription }
+            english: content(country: ${'$'}country, language: "en") { title shortDescription }
         """
 
         fun newTitlesQuery(rich: Boolean) = """
@@ -570,7 +583,7 @@ class JustWatchApi(
                 $extra
                 ... on SeasonContent { seasonNumber }
               }
-              ${otherOverviews(rich)}
+              ${otherLanguages(rich)}
               ${if (offers) "offers(country: ${'$'}country, platform: WEB) { ...Off }" else ""}
             }
             ... on Season {
@@ -579,7 +592,7 @@ class JustWatchApi(
                 id
                 totalSeasonCount
                 content(country: ${'$'}country, language: ${'$'}language) { ${contentFields(rich)} }
-                ${otherOverviews(rich)}
+                ${otherLanguages(rich)}
               }
             }
         """
@@ -598,7 +611,7 @@ class JustWatchApi(
                     content(country: ${'$'}country, language: ${'$'}language) {
                       ${contentFields(rich)}
                     }
-                    ... on MovieOrShow { ${otherOverviews(rich)} }
+                    ... on MovieOrShow { ${otherLanguages(rich)} }
                     ... on Show { totalSeasonCount }
                     offers(country: ${'$'}country, platform: WEB) { ...Off }
                   }
@@ -618,7 +631,7 @@ class JustWatchApi(
                     content(country: ${'$'}country, language: ${'$'}language) {
                       ${contentFields(rich)}
                     }
-                    ... on MovieOrShow { ${otherOverviews(rich)} }
+                    ... on MovieOrShow { ${otherLanguages(rich)} }
                     ... on Show { totalSeasonCount }
                     offers(country: ${'$'}country, platform: WEB) { ...Off }
                   }
@@ -639,7 +652,7 @@ class JustWatchApi(
                         content(country: ${'$'}country, language: ${'$'}language) {
                           ${contentFields(rich)}
                         }
-                        ... on MovieOrShow { ${otherOverviews(rich)} }
+                        ... on MovieOrShow { ${otherLanguages(rich)} }
                         ... on Show { totalSeasonCount }
                         offers(country: ${'$'}country, platform: WEB) { ...Off }
                       }
@@ -662,7 +675,7 @@ class JustWatchApi(
                     ... on MovieOrShowContent { ageCertification }
                     ${if (rich) "... on MovieOrShowContent { credits { role name characterName } }\n clips { provider externalId }" else ""}
                   }
-                  ${otherOverviews(rich)}
+                  ${otherLanguages(rich)}
                   offers(country: ${'$'}country, platform: WEB) { ...Off }
                 }
                 ... on Show {
