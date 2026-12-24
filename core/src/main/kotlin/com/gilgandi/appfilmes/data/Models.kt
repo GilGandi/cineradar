@@ -18,7 +18,11 @@ data class Offer(
 ) {
     val isStreaming: Boolean get() = monetization in STREAMING_TYPES
     val isKnownType: Boolean get() = monetization in ALL_TYPES
+    val isNetflix: Boolean get() = packageId in NETFLIX
 }
+
+/** Netflix e o plano com anúncios. */
+private val NETFLIX = setOf("nfx", "nfa")
 
 val STREAMING_TYPES = setOf("FLATRATE", "FREE", "ADS")
 val PAID_TYPES = setOf("RENT", "BUY")
@@ -86,7 +90,8 @@ data class Title(
      * Sem nenhuma informação de idioma, fica sem rótulo.
      */
     val subtitled: Boolean
-        get() = !national && !dubbed && offers.any { it.audio.isNotEmpty() || it.subtitles.isNotEmpty() }
+        get() = !national && !dubbed && offers.any { it.audio.isNotEmpty() || it.subtitles.isNotEmpty() } &&
+            offers.none { it.isNetflix && it.audio.isEmpty() } // a Netflix pode ter a dublagem que a outra não tem
 
     /** Plataformas de streaming, com os canais e planos de cada uma juntos. */
     val platforms: List<Brand> get() = brands(streaming)

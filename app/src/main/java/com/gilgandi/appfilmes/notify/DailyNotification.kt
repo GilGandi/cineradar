@@ -21,6 +21,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.gilgandi.appfilmes.MainActivity
 import com.gilgandi.appfilmes.R
+import com.gilgandi.appfilmes.data.AudioRepository
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.NewsEvent
 import com.gilgandi.appfilmes.data.NewsKind
@@ -267,7 +268,9 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             DailyNotification.showTitle(context, list.first().id, list.first().title, text)
         }
 
-        val items = ReleaseFeed.toNotify(data.releases.items, saved.keys, since, store.ids, store.isOn(Option.ANY_AUDIO))
+        val audio = AudioRepository(context)
+        audio.update(data.releases.items.filter { (it.newsAt ?: "") >= since }) // o áudio decide o que é avisado
+        val items = ReleaseFeed.toNotify(data.releases.items.map(audio::apply), saved.keys, since, store.ids, store.isOn(Option.ANY_AUDIO))
             .filter { store.isOn(if (it.kind == Kind.MOVIE) Option.MOVIES else Option.SHOWS) }
         if (items.isNotEmpty()) DailyNotification.show(context, items)
 

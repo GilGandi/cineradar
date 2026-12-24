@@ -190,7 +190,7 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
     }
 
     if (showSettings) {
-        SettingsDialog(onDismiss = { showSettings = false }, onAllow = onAllowNotifications, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
+        SettingsDialog(state, vm, onDismiss = { showSettings = false }, onAllow = onAllowNotifications, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
     }
 
     if (showAbout) {

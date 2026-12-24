@@ -3,6 +3,7 @@ package com.gilgandi.appfilmes.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -10,18 +11,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.gilgandi.appfilmes.data.Quota
+import com.gilgandi.appfilmes.data.StreamingApi
 import com.gilgandi.appfilmes.notify.DailyNotification
 import com.gilgandi.appfilmes.notify.DailyNotification.Option
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
 import java.time.LocalTime
+import java.util.Date
 
-/** Configurações das notificações: o que avisar (vale na hora) e a que horas. */
+/** Configurações: a chave do áudio da Netflix e as notificações (o que avisar, que vale na hora, e a que horas). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsDialog(onDismiss: () -> Unit, onAllow: () -> Unit, onSaved: (String) -> Unit) {
+fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onAllow: () -> Unit, onSaved: (String) -> Unit) {
     val context = LocalContext.current
     var time by remember { mutableStateOf(DailyNotification.time(context)) }
     var picking by remember { mutableStateOf(false) }
+    var editingKey by remember { mutableStateOf(false) }
     val allowed = remember { DailyNotification.allowed(context) }
     val options = remember { mutableStateMapOf<Option, Boolean>().apply { Option.entries.forEach { put(it, DailyNotification.isOn(context, it)) } } }
 
@@ -43,11 +52,26 @@ fun SettingsDialog(onDismiss: () -> Unit, onAllow: () -> Unit, onSaved: (String)
         return
     }
 
+    if (editingKey) {
+        AudioKeyDialog(state, vm, onDismiss = { editingKey = false })
+        return
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Notificações") },
+        title = { Text("Configurações") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Áudio da Netflix", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                if (state.audioKey.isEmpty()) Text(
+                    "O JustWatch não informa o áudio da Netflix. Com uma chave grátis da Streaming Availability, o app mostra o que é dublado nela.",
+                    style = MaterialTheme.typography.bodySmall,
+                ) else AudioUsage(state)
+                OutlinedButton(onClick = { editingKey = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (state.audioKey.isEmpty()) "Colocar a chave" else "Trocar a chave")
+                }
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                Text("Notificações", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 if (!allowed) {
                     Text(
                         "O Android ainda não permite notificações do CineRadar.",
@@ -82,5 +106,84 @@ fun SettingsDialog(onDismiss: () -> Unit, onAllow: () -> Unit, onSaved: (String)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Pronto") } },
+    )
+}
+
+private fun date(ms: Long, pattern: String) = SimpleDateFormat(pattern, PT_BR).format(Date(ms))
+
+/** "37 de 1.000 requisições usadas": só números que o próprio serviço mandou. */
+private fun Quota.text(): String {
+    val f = NumberFormat.getIntegerInstance(PT_BR)
+    val u = used
+    return if (u != null) "${f.format(u)} de ${f.format(limit)} requisições usadas" else "Restam ${f.format(remaining)} requisições"
+}
+
+@Composable
+private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp)) {
+    val small = MaterialTheme.typography.bodySmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val q = state.audioQuota
+    if (q == null) Text("A chave está guardada. O serviço ainda não informou o uso; ele aparece no site.", style = small)
+    else {
+        Text(q.text(), style = MaterialTheme.typography.titleSmall)
+        val used = q.used
+        val limit = q.limit
+        if (used != null && limit != null && limit > 0) LinearProgressIndicator(
+            progress = { (used.toFloat() / limit).coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        )
+        val reset = q.resetAt?.let { " Renova em ${date(it, "dd/MM")}." }.orEmpty()
+        Text("Informado pelo serviço em ${date(q.seenAt, "dd/MM 'às' HH:mm")}.$reset", style = small, color = color)
+    }
+    if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = color)
+    state.audioError?.let { Text(it, style = small, color = MaterialTheme.colorScheme.error) }
+}
+
+/** Colar, trocar ou apagar a chave. Só é guardada depois que o serviço a aceita. */
+@Composable
+private fun AudioKeyDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var key by remember { mutableStateOf(state.audioKey) }
+    var checking by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    fun save(value: String) {
+        checking = true
+        error = null
+        vm.saveAudioKey(value) { e -> checking = false; if (e == null) onDismiss() else error = e }
+    }
+    AlertDialog(
+        onDismissRequest = { if (!checking) onDismiss() },
+        title = { Text("Chave do áudio da Netflix") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Crie uma conta grátis na Streaming Availability, copie a chave (API key) e cole aqui. Chaves da RapidAPI também servem.", style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { context.openUrl(StreamingApi.SITE) }, contentPadding = PaddingValues(0.dp)) { Text("Abrir o site") }
+                OutlinedTextField(
+                    value = key,
+                    onValueChange = { key = it; error = null },
+                    label = { Text("Chave") },
+                    singleLine = true,
+                    enabled = !checking,
+                    isError = error != null,
+                    supportingText = error?.let { { Text(it) } },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Fica só neste aparelho e no backup dele, e continua aqui quando o app é atualizado. Conferir a chave gasta uma requisição.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                if (checking) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = { save(key) }, enabled = !checking && key.isNotBlank()) { Text("Conferir e salvar") } },
+        dismissButton = {
+            Row {
+                if (state.audioKey.isNotEmpty()) TextButton(onClick = { save("") }, enabled = !checking) { Text("Apagar") }
+                TextButton(onClick = onDismiss, enabled = !checking) { Text("Cancelar") }
+            }
+        },
     )
 }

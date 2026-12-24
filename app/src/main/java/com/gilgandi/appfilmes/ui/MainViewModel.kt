@@ -3,6 +3,8 @@ package com.gilgandi.appfilmes.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.gilgandi.appfilmes.data.ApiException
+import com.gilgandi.appfilmes.data.AudioRepository
 import com.gilgandi.appfilmes.data.Chart
 import com.gilgandi.appfilmes.data.ChartEntry
 import com.gilgandi.appfilmes.data.ChartsRepository
@@ -13,6 +15,7 @@ import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.Plan
 import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.data.Published
+import com.gilgandi.appfilmes.data.Quota
 import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleasesRepository
 import com.gilgandi.appfilmes.data.SavedItem
@@ -117,6 +120,11 @@ data class UiState(
     val forYou: List<Title>? = null, // nulo = ainda não buscou
     val forYouLoading: Boolean = false,
     val lastRemoved: Pair<Int, SavedItem>? = null, // para "Desfazer"
+    // Áudio da Netflix (Streaming Availability)
+    val audioKey: String = "",
+    val audioQuota: Quota? = null, // o uso que o serviço informou por último
+    val audioLoading: Boolean = false,
+    val audioError: String? = null,
 ) {
     private val released: List<Title> get() = ReleaseFeed.since(all, period.days, LocalDate.now())
 
@@ -162,9 +170,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val jw = JustWatchApi()
     private val repo = ReleasesRepository(app)
     private val prefs = Prefs(app)
-    private val engine = SearchEngine(jw, app)
+    private val engine = SearchEngine(jw, app) { audio.apply(it) }
     private val charts = ChartsRepository(jw, app)
     private val savedRepo = SavedRepository(app)
+    private val audio = AudioRepository(app)
     // Detalhes e parecidos já abertos nesta sessão voltam na hora.
     private val detailsCache = object : LinkedHashMap<String, JustWatchApi.Details>(64, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, JustWatchApi.Details>?) = size > 60
@@ -236,7 +245,73 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun show(p: Published) = _state.update {
-        it.copy(all = p.releases.items, loadedAt = p.releases.loadedAt, upcoming = p.upcoming, plans = p.plans)
+        it.copy(all = p.releases.items, loadedAt = p.releases.loadedAt, upcoming = p.upcoming, plans = p.plans).withAudio()
+    }
+
+    // ---------------- Áudio da Netflix ----------------
+
+    private var audioJob: Job? = null
+
+    /** Põe o áudio já conhecido da Netflix em tudo o que está na tela. */
+    private fun UiState.withAudio(): UiState {
+        fun List<Title>.known() = map(audio::apply)
+        fun DetailsState.known() = copy(
+            preview = preview?.let(audio::apply),
+            details = details?.let { it.copy(title = audio.apply(it.title)) },
+            similar = similar.known(),
+        )
+        return copy(
+            all = all.known(),
+            upcoming = upcoming.map(audio::apply),
+            chart = chart?.let { c -> c.copy(entries = c.entries.map { it.copy(title = audio.apply(it.title)) }) },
+            results = results.known(),
+            details = details?.known(),
+            detailsStack = detailsStack.map { it.known() },
+            saved = saved.map { it.copy(title = audio.apply(it.title)) },
+            forYou = forYou?.known(),
+            audioKey = audio.key,
+            audioQuota = audio.quota,
+        )
+    }
+
+    /** Busca o áudio que falta nas estreias, no Em breve e no ranking aberto. */
+    private fun updateAudio() {
+        if (audio.key.isEmpty() || audioJob?.isActive == true) return
+        audioJob = viewModelScope.launch {
+            _state.update { it.copy(audioLoading = true) }
+            var done: Set<String>
+            var failure: ApiException?
+            do { // o ranking pode ter mudado enquanto buscava
+                val s = _state.value
+                val titles = s.all.sortedByDescending { it.newsAt ?: "" } + s.chart?.entries.orEmpty().map { it.title }
+                done = titles.map { it.jwId }.toSet()
+                failure = audio.update(titles, s.upcoming) { _state.update { it.withAudio() } }
+            } while (failure == null && _state.value.chart?.entries.orEmpty().any { it.title.jwId !in done })
+            _state.update { it.withAudio().copy(audioLoading = false, audioError = failure?.message) }
+        }
+    }
+
+    /** Título aberto: consulta na hora, mesmo que esteja só na busca. */
+    private fun updateAudio(t: Title) {
+        viewModelScope.launch {
+            audio.update(listOf(t), asked = true)
+            _state.update { it.withAudio() }
+        }
+    }
+
+    /** Confere e guarda a chave (vazia = apaga). [onDone] recebe o erro, ou nulo se deu certo. */
+    fun saveAudioKey(key: String, onDone: (String?) -> Unit) {
+        viewModelScope.launch {
+            val error = try {
+                audio.saveKey(key)
+                null
+            } catch (e: ApiException) {
+                e.message
+            }
+            _state.update { it.withAudio().copy(audioError = null) }
+            onDone(error)
+            if (error == null) updateAudio()
+        }
     }
 
     // ---------------- Notificações e lembretes ----------------
@@ -278,7 +353,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val c = repo.load(force)
                 show(c)
                 // A carga também atualiza os salvos no disco.
-                _state.update { it.copy(loading = false, saved = savedRepo.load(), reminders = currentReminders()) }
+                _state.update { it.copy(loading = false, saved = savedRepo.load(), reminders = currentReminders()).withAudio() }
+                updateAudio()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 _state.update { it.copy(loading = false, error = e.message ?: e.toString()) }
@@ -316,12 +392,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         chartJob = viewModelScope.launch {
             try {
                 val old = _state.value.chart ?: charts.cached(type, span)
-                _state.update { it.copy(chart = old) }
+                _state.update { it.copy(chart = old).withAudio() }
                 if (force || old == null || !charts.isFresh(type, span)) {
                     val new = charts.load(type, span)
-                    _state.update { it.copy(chart = new) }
+                    _state.update { it.copy(chart = new).withAudio() }
                 }
                 _state.update { it.copy(chartLoading = false) }
+                updateAudio()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 _state.update { it.copy(chartLoading = false, chartError = e.message ?: e.toString()) }
@@ -417,22 +494,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun fetchDetails(id: String) {
         val cachedDetails = synchronized(detailsCache) { detailsCache[id] }
-        if (cachedDetails != null) updateDetails(id) { it.copy(loading = false, details = cachedDetails) }
+        if (cachedDetails != null) updateDetails(id) { it.copy(loading = false, details = cachedDetails.copy(title = audio.apply(cachedDetails.title))) }
         else viewModelScope.launch {
             val r = runCatching { jw.details(id) }.map { d ->
-                d.copy(title = ReleaseFeed.withListed(d.title, _state.value.all.filter { it.detailsId == id }))
+                d.copy(title = audio.apply(ReleaseFeed.withListed(d.title, _state.value.all.filter { it.detailsId == id })))
             }
             r.getOrNull()?.let { d ->
                 synchronized(detailsCache) { detailsCache[id] = d }
                 refreshSaved(id, d)
             }
             updateDetails(id) { it.copy(loading = false, details = r.getOrNull(), error = r.exceptionOrNull()?.message) }
+            r.getOrNull()?.let { updateAudio(it.title) }
         }
         val cachedSimilar = synchronized(similarCache) { similarCache[id] }
-        if (cachedSimilar != null) updateDetails(id) { it.copy(similar = cachedSimilar) }
+        if (cachedSimilar != null) updateDetails(id) { it.copy(similar = cachedSimilar.map(audio::apply)) }
         else viewModelScope.launch {
             val sim = runCatching { similarTo(id) }.getOrDefault(emptyList())
-            updateDetails(id) { it.copy(similar = sim) }
+            updateDetails(id) { it.copy(similar = sim.map(audio::apply)) }
         }
     }
 
@@ -452,7 +530,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun updateSaved(change: (List<SavedItem>) -> List<SavedItem>) {
         val list = savedRepo.update(change)
-        _state.update { it.copy(saved = list) }
+        _state.update { it.copy(saved = list).withAudio() }
     }
 
     private fun updateItem(id: String, change: (SavedItem) -> SavedItem) =
@@ -532,7 +610,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val ranked = lists.filterNotNull().flatten().filter { it.available }.groupBy { it.jwId }.values
                 .sortedWith(compareByDescending<List<Title>> { it.size }.thenByDescending { it.first().imdbScore ?: 0.0 })
                 .map { it.first() }.take(40)
-            _state.update { it.copy(forYouLoading = false, forYou = ranked.takeIf { lists.any { l -> l != null } }) }
+            _state.update { it.copy(forYouLoading = false, forYou = ranked.takeIf { lists.any { l -> l != null } }).withAudio() }
         }
     }
 
