@@ -1,0 +1,134 @@
+package com.gilgandi.appfilmes.data
+
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NetflixAudioTest {
+    private val day = 24 * 60 * 60 * 1000L
+    private val now = 1_800_000_000_000L
+
+    private fun netflix(id: Int = 1) = Offer(packageId = "nfx", name = "Netflix", url = "https://www.netflix.com/title/$id", monetization = "FLATRATE")
+    private fun movie(vararg offers: Offer = arrayOf(netflix())) =
+        Title(jwId = "tm1", kind = Kind.MOVIE, title = "Filme", originalTitle = "Movie", imdbId = "tt1", offers = offers.toList())
+    private fun season(n: Int) = Title(jwId = "tss$n", showJwId = "ts1", kind = Kind.SEASON, title = "Série", season = n, imdbId = "tt2", offers = listOf(netflix()))
+
+    private fun option(vararg langs: String, id: Int = 1, service: String = "netflix") =
+        """{"service":{"id":"$service"},"link":"https://www.netflix.com/title/$id/","audios":[${langs.joinToString { l -> val p = l.split("-"); """{"language":"${p[0]}"${p.getOrNull(1)?.let { ""","region":"$it"""" } ?: ""}}""" }}],
+        "subtitles":[{"closedCaptions":false,"locale":{"language":"por","region":"BRA"}}]}"""
+
+    private fun show(options: String, extra: String = "") = """{"title":"x","streamingOptions":{"br":[$options]}$extra}"""
+    private fun parse(json: String) = AudioRules.parse(Json.parseToJsonElement(json) as JsonObject, now)
+
+    @Test fun `le o audio da Netflix e ignora outras plataformas`() {
+        val e = parse(show(option("eng", "por-BRA") + "," + option("spa", service = "prime")))
+        assertEquals(listOf("en", "pt"), e.all.audio)
+        assertTrue(AudioRules.apply(movie(), e).dubbed)
+        assertFalse(AudioRules.apply(movie(), parse(show(option("por-BRA", service = "prime")))).dubbed)
+    }
+
+    @Test fun `portugues de Portugal nao e dublagem brasileira`() {
+        val t = AudioRules.apply(movie(), parse(show(option("eng", "por-PRT"))))
+        assertFalse(t.dubbed)
+        assertTrue(t.subtitled)
+    }
+
+    @Test fun `cada temporada tem o seu audio`() {
+        val seasons = ""","seasons":[{"title":"Season 1","streamingOptions":{"br":[${option("kor", "por")}]}},{"title":"Season 2","streamingOptions":{"br":[${option("kor")}]}}]"""
+        val e = parse(show(option("kor", "por"), seasons))
+        assertTrue(AudioRules.apply(season(1), e).dubbed)
+        assertTrue(AudioRules.apply(season(2), e).subtitled)
+        val third = AudioRules.apply(season(3), e) // ainda não listada: não dá para afirmar
+        assertFalse(third.dubbed || third.subtitled)
+    }
+
+    @Test fun `sem resposta o titulo fica desconhecido, mesmo que outra plataforma seja so legendada`() {
+        val prime = Offer(packageId = "prv", name = "Amazon Prime Video", monetization = "FLATRATE", audio = listOf("en"))
+        val t = AudioRules.apply(movie(netflix(), prime), AudioEntry(now))
+        assertFalse(t.dubbed || t.subtitled)
+        assertTrue(movie(prime).subtitled)
+    }
+
+    @Test fun `so gasta requisicao com o que pode mudar`() {
+        val dub = AudioEntry(now, Languages(listOf("en", "pt")))
+        val sub = AudioEntry(now, Languages(listOf("en")))
+        assertTrue(AudioRules.needs(movie(), null, now))
+        assertFalse(AudioRules.needs(movie(), dub, now + 365 * day))
+        assertFalse(AudioRules.needs(movie(), sub, now + 8 * day))
+        assertTrue(AudioRules.needs(movie(), sub, now + 31 * day))
+        // Estreia: confere a cada semana, mesmo com o áudio já aplicado na lista.
+        assertTrue(AudioRules.needs(AudioRules.apply(movie().copy(addedAt = "2027-01-01"), sub), sub, now + 8 * day))
+        assertFalse(AudioRules.needs(movie().copy(productionCountries = listOf("BR")), null, now))
+        assertFalse(AudioRules.needs(movie(netflix().copy(packageId = "prv")), null, now))
+    }
+
+    @Test fun `em breve usa as temporadas anteriores`() {
+        val u = Upcoming(season(4).copy(offers = emptyList()), "2027-02-01", listOf(netflix()))
+        assertTrue(AudioRules.needs(u, null, now))
+        assertTrue(AudioRules.apply(u, AudioEntry(now, Languages(listOf("en", "pt")))).portugueseAudio)
+        assertFalse(AudioRules.needs(u.copy(title = u.title.copy(season = 1)), null, now))
+    }
+
+    @Test fun `uso vem dos cabecalhos do servico`() {
+        val q = AudioRules.quota(
+            mapOf(
+                "X-RateLimit-API-Request-Limit" to "1000", "X-RateLimit-API-Request-Remaining" to "963", "X-RateLimit-API-Request-Reset" to "86400",
+                "x-ratelimit-rapid-free-plans-hard-limit-remaining" to "499000",
+            ),
+            now,
+        )!!
+        assertEquals(37L, q.used)
+        assertEquals(now + day, q.resetAt)
+        assertEquals(5L, AudioRules.quota(mapOf("x-ratelimit-remaining" to "5"), now)?.remaining)
+        assertNull(AudioRules.quota(mapOf("content-type" to "application/json"), now))
+    }
+
+    // ---------------- Pedidos ----------------
+
+    private val asked = mutableListOf<Request>()
+
+    private fun api(key: String, code: Int, body: String, onQuota: (Quota) -> Unit = {}) = StreamingApi(
+        key, onQuota,
+        OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+            asked += chain.request()
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("x")
+                .header("x-ratelimit-api-request-remaining", "9").body(body.toResponseBody()).build()
+        }).build(),
+    )
+
+    @Test fun `cada chave vai so para o site dela`() = runBlocking {
+        api("abc", 200, show(option("por"))).audio(movie())
+        val rapid = "a".repeat(10) + "msh" + "b".repeat(17) + "jsn" + "c".repeat(17)
+        api(rapid, 200, show(option("por"))).audio(movie())
+        assertEquals("https://api.movieofthenight.com/v4/shows/tt1?country=br&series_granularity=season", asked[0].url.toString())
+        assertEquals("abc", asked[0].header("X-API-Key"))
+        assertEquals("streaming-availability.p.rapidapi.com", asked[1].url.host)
+        assertEquals(rapid, asked[1].header("X-RapidAPI-Key"))
+        assertNull(asked[1].header("X-API-Key"))
+    }
+
+    @Test fun `sem IMDb procura pelo nome e confere a pagina da Netflix`() = runBlocking {
+        val body = "[" + show(option("por", id = 99)) + "," + show(option("eng", id = 1)) + "]"
+        assertEquals(listOf("en"), api("abc", 200, body).audio(movie().copy(imdbId = null)).all.audio)
+        assertEquals("Movie", asked.single().url.queryParameter("title"))
+    }
+
+    @Test fun `erros do servico`() = runBlocking {
+        var quota: Quota? = null
+        assertTrue(api("abc", 404, "{}") { quota = it }.audio(movie()).all.audio.isEmpty())
+        assertEquals(9L, quota?.remaining)
+        assertTrue(runCatching { api("abc", 401, "{}").check() }.exceptionOrNull() is InvalidKeyException)
+        assertTrue(runCatching { api("abc", 429, "{}").check() }.exceptionOrNull() is QuotaException)
+    }
+}

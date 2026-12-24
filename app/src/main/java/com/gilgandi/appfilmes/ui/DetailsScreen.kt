@@ -268,7 +268,10 @@ fun DetailsScreen(
                 }
 
                 Spacer(Modifier.height(12.dp))
-                Text("Dados: JustWatch.", style = MaterialTheme.typography.labelSmall)
+                Text(
+                    "Dados: JustWatch." + if (offers.any { it.isNetflix && it.audio.isNotEmpty() }) " Áudio da Netflix: Streaming Availability API by Movie of the Night." else "",
+                    style = MaterialTheme.typography.labelSmall,
+                )
             }
         }
     }
@@ -285,7 +288,7 @@ private fun BrandRow(b: Brand, national: Boolean, onOpen: (Offer) -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(b.name, style = MaterialTheme.typography.titleSmall)
                 planLabel(o.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                val dub = if (national) "Nacional" else if ("pt" in b.audio) "Dublado" else if (b.audio.isNotEmpty()) "Sem dublagem" else null
+                val dub = if (national) "Nacional" else if ("pt" in b.audio) "Dublado" else if (b.audio.isNotEmpty()) "Sem dublagem" else if (b.main.isNetflix) "Áudio não informado" else null
                 val sub = if ("pt" in b.subtitles) "legendado" else if (b.subtitles.isNotEmpty()) "sem legenda em português" else null
                 listOfNotNull(dub, sub).joinToString(" · ").takeIf { it.isNotBlank() }?.let {
                     Text(it.replaceFirstChar { c -> c.uppercase() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

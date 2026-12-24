@@ -198,7 +198,7 @@ data class SearchFilters(
  * Busca com cache no aparelho: a mesma busca (mesmos filtros e página) nas últimas
  * [TTL_MS] horas volta na hora, sem internet. Páginas são pedidas em paralelo.
  */
-class SearchEngine(private val jw: JustWatchApi, context: Context) {
+class SearchEngine(private val jw: JustWatchApi, context: Context, private val withAudio: (Title) -> Title) {
     @kotlinx.serialization.Serializable
     data class Result(val items: List<Title>, val nextOffset: Int, val hasMore: Boolean)
 
@@ -218,13 +218,16 @@ class SearchEngine(private val jw: JustWatchApi, context: Context) {
     fun cached(f: SearchFilters, offset: Int): Result? {
         val k = key(f, offset)
         val now = System.currentTimeMillis()
-        memory[k]?.takeIf { now - it.at < TTL_MS }?.let { return it.result }
+        memory[k]?.takeIf { now - it.at < TTL_MS }?.let { return it.result.known() }
         val file = File(dir, k.hashCode().toUInt().toString(16) + ".json")
         val c = runCatching { json.decodeFromString(Cached.serializer(), file.readText()) }.getOrNull()
             ?.takeIf { now - it.at < TTL_MS } ?: return null
         memory[k] = c
-        return c.result
+        return c.result.known()
     }
+
+    /** O áudio da Netflix pode ter chegado depois de a busca ser guardada. */
+    private fun Result.known() = copy(items = items.map(withAudio))
 
     private fun store(f: SearchFilters, offset: Int, r: Result) {
         val k = key(f, offset)
@@ -274,7 +277,7 @@ class SearchEngine(private val jw: JustWatchApi, context: Context) {
             sortBy = "POPULAR",
             offset = off,
         )
-        fun keep(list: List<Title>) = list.filter { t ->
+        fun keep(list: List<Title>) = list.map(withAudio).filter { t ->
             f.matchesLocally(t) && when (f.sort) {
                 SortBy.RATING -> typed || (t.imdbVotes ?: 0) >= MIN_VOTES
                 SortBy.NEWEST -> t.available && t.releaseDate != null && t.releaseDate!! <= today.toString()
@@ -325,7 +328,7 @@ class SearchEngine(private val jw: JustWatchApi, context: Context) {
 
     companion object {
         const val TTL_MS = 12 * 60 * 60 * 1000L
-        const val CACHE_VERSION = 6
+        const val CACHE_VERSION = 7
         private const val MIN_VOTES = 1000
     }
 }

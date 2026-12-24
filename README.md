@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.7.0**
+Versão atual: **1.8.0**
 
 ## O que faz
 
@@ -17,7 +17,7 @@ Versão atual: **1.7.0**
   preço informado fica fora da soma e é avisado.
 - **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete. "Em português" (ligado de início) mostra só
   produções brasileiras, títulos que já têm áudio em português e temporadas novas de séries já dubladas. O JustWatch não informa
-  a dublagem antes da estreia, e a da Netflix nem depois, então o resto fica de fora e o app diz quantos são.
+  a dublagem antes da estreia, então o resto fica de fora e o app diz quantos são.
 - **Populares:** os 100 filmes ou séries mais populares no Brasil hoje, nos últimos 7 ou nos últimos 30 dias, pelo ranking do
   JustWatch, com quem subiu, caiu ou entrou. "Em português" esconde o resto sem mudar o lugar de cada um. O ranking mede o
   interesse de quem usa o JustWatch, não a audiência das plataformas.
@@ -31,10 +31,22 @@ Versão atual: **1.7.0**
 
 ## Fonte de dados
 
-Uma só: a API GraphQL que o site [justwatch.com](https://www.justwatch.com/br) usa (`apis.justwatch.com/graphql`).
+Quase tudo vem da API GraphQL que o site [justwatch.com](https://www.justwatch.com/br) usa (`apis.justwatch.com/graphql`).
 **Não é oficial**: pode mudar sem aviso. Se algum campo deixar de existir, o app tenta de novo com uma consulta mínima.
 Os textos são pedidos em `pt-BR`; `pt` traz títulos e sinopses de Portugal.
 Não precisa de chave. Uso pessoal.
+
+### Áudio da Netflix
+
+O JustWatch não informa o áudio da Netflix. Ele vem da [Streaming Availability](https://www.movieofthenight.com/about/api),
+com a chave que a pessoa cola em Configurações (do site deles ou da RapidAPI). Sem chave, o app funciona como antes.
+
+- **A chave** fica nos dados do app, no aparelho: nunca vai para o repositório nem para o GitHub Actions, e as atualizações a preservam.
+- **O uso** mostrado é o que o serviço manda nos cabeçalhos `x-ratelimit-*` de cada resposta. O app não faz conta própria.
+- **As consultas** saem do aparelho, uma por filme ou série, e a resposta fica guardada. Dublagem achada não é consultada de novo; sem
+  ela, o app confere a cada semana (estreias) ou mês. Só entram estreias, temporadas de "Em breve", o ranking aberto e os títulos
+  que a pessoa abre. A busca usa o que já se sabe.
+- **Reserva:** com 100 requisições ou menos, só os títulos abertos são consultados.
 
 O JustWatch marca toda a Claro tv+ como assinatura, até o que é aluguel. Filme que outra loja aluga ou vende conta como aluguel
 também na Claro. Ela só aparece no feed de novidades, então os detalhes a completam com o que está na lista.
