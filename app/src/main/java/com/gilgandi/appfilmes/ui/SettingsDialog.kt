@@ -108,6 +108,12 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
                 )
+                HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                Text("Cópia de segurança", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Salvos, assistidos, áudio já descoberto, chave e ajustes entram no backup do Google deste celular, se ele estiver ligado no Android. Voltam quando o app é instalado de novo com a mesma conta.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Pronto") } },

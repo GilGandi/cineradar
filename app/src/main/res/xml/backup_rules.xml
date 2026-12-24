@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 em diante: o que vai para o backup do Google e para um celular novo. Só o que não dá para baixar de novo. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="salvos.json" />
+        <include domain="file" path="audio-netflix.json" />
+        <include domain="sharedpref" path="preferencias.xml" />
+        <include domain="sharedpref" path="notificacoes.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="salvos.json" />
+        <include domain="file" path="audio-netflix.json" />
+        <include domain="sharedpref" path="preferencias.xml" />
+        <include domain="sharedpref" path="notificacoes.xml" />
+    </device-transfer>
+</data-extraction-rules>
