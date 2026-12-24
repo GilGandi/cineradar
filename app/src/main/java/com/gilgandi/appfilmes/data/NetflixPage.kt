@@ -2,6 +2,7 @@ package com.gilgandi.appfilmes.data
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -20,9 +21,14 @@ class NetflixRefusedException(code: Int) : ApiException("O site da Netflix recus
 
 /** Abre a página pública de um título no navegador do próprio Android, sem conta e sem imagens, e lê a lista de áudio. */
 class NetflixPage(private val context: Context) {
+    /** O que a última página mostrava, quando não se achou o áudio. */
+    var seen = ""
+        private set
+
     /** Nulo = a página abriu, mas não informa o áudio. */
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun read(netflixId: String): Languages? = withContext(Dispatchers.Main) {
+        seen = ""
         var refused: Int? = null
         var failure: String? = null
         val web = try {
@@ -50,12 +56,18 @@ class NetflixPage(private val context: Context) {
                     if (request.isForMainFrame && error.errorCode != ERROR_UNSUPPORTED_SCHEME) failure = "${error.description} (${error.errorCode})"
                 }
             }
+            // Fora da tela o navegador teria tamanho zero, e a página pode só montar o que cabe na tela.
+            web.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY))
+            web.layout(0, 0, WIDTH, HEIGHT)
+            web.onResume()
             web.loadUrl(NetflixPageRules.url(netflixId))
             repeat(TRIES) {
                 delay(STEP_MS)
                 refused?.let { throw NetflixRefusedException(it) }
                 failure?.let { throw UnstableException("A página da Netflix não abriu: $it.") }
-                NetflixPageRules.parse(web.run(NetflixPageRules.SCRIPT))?.let { return@withContext it }
+                val result = web.run(NetflixPageRules.SCRIPT)
+                NetflixPageRules.parse(result)?.let { return@withContext it }
+                NetflixPageRules.seen(result)?.let { seen = it }
             }
             null
         } finally {
@@ -70,6 +82,8 @@ class NetflixPage(private val context: Context) {
     }
 
     private companion object {
+        const val WIDTH = 1080
+        const val HEIGHT = 8000
         const val STEP_MS = 700L
         const val TRIES = 25
     }

@@ -76,6 +76,9 @@ class AudioRepository(context: Context) {
     /** Páginas da Netflix lidas nos últimos dias: com a lista de áudio e sem ela. */
     val siteCount: Pair<Int, Int> get() = entries().filterKeys { it.startsWith(SITE) }.values.partition { !it.isEmpty }.let { (a, b) -> a.size to b.size }
 
+    /** O que mostrava a última página em que não se achou o áudio. */
+    val siteSeen: String get() = prefs.get(SEEN, "")
+
     /** Depois que a Netflix recusa uma leitura, o app só volta no dia seguinte. */
     private var refusedOn: String
         get() = prefs.get(REFUSED, "")
@@ -96,6 +99,7 @@ class AudioRepository(context: Context) {
                 if (i > 0) delay(SITE_PAUSE_MS)
                 try {
                     val languages = page.read(id)
+                    if (languages == null) prefs.put(SEEN, "$id: ${page.seen}")
                     store(mapOf(SITE + id to AudioEntry(System.currentTimeMillis(), languages ?: Languages())))
                     onProgress()
                 } catch (e: NetflixRefusedException) {
@@ -208,7 +212,8 @@ class AudioRepository(context: Context) {
         const val QUOTA = "streaming_uso"
         const val NEWS_AT = "streaming_novidades"
         const val LISTED = "netflix:" // chave do que veio da lista de novidades, pelo número da página na Netflix
-        const val SITE = "site:" // chave do que foi lido na página da Netflix, pelo número dela
+        const val SITE = "pagina:" // chave do que foi lido na página da Netflix, pelo número dela
+        const val SEEN = "netflix_pagina"
         const val REFUSED = "netflix_recusou"
         const val MAX_PAGES = 25 // por vez
         const val SITE_PAUSE_MS = 3_000L
