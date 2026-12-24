@@ -11,7 +11,9 @@ import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.time.Instant
 import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -110,6 +112,8 @@ class StreamingApi(
                 val entry = AudioRules.parse(found, now)
                 if (!entry.isEmpty) return entry
                 missing = entry.missing ?: missing
+                abroad = true
+                found.s("id")?.let { byIdAnywhere(it) }?.takeIf { !it.isEmpty }?.let { return it }
                 break
             }
         }
@@ -324,48 +328,54 @@ object AudioRules {
     fun isNextSeason(u: Upcoming): Boolean = u.where.any { it.isNetflix } && (u.title.season ?: 1) > 1
 
     /**
-     * Vale gastar uma requisição com [t]? Dublagem achada não muda mais. Sem ela, confere de novo de vez em quando:
-     * a cada duas semanas no que chegou há pouco, porque a dublagem às vezes atrasa, e a cada mês no resto. Se a pessoa abriu
-     * o título ([asked]) e ele está sem resposta, basta que a última tenha um dia.
+     * Vale gastar uma requisição só com [t]? Só se ele nunca foi pedido ou, se for lançamento, se a resposta ainda pode
+     * mudar ([mayChange]). Fora dos lançamentos ninguém é pedido duas vezes, a não ser que a pessoa abra o título
+     * ([asked]) e ele esteja sem resposta há uma semana.
      */
     fun needs(t: Title, entry: AudioEntry?, now: Long, asked: Boolean = false): Boolean {
         if (t.national || !t.offers.any { it.isNetflix }) return false
-        if (t.offers.any { "pt" in it.audio }) return false // já se sabe que é dublado, por outra plataforma
-        if (asked && entry?.isEmpty == true) return now - entry.at > OPENED
-        return isStale(t, entry, now)
+        if (t.offers.any { "pt" in it.audio }) return false // já se sabe que é dublado, pela wiki ou por outra plataforma
+        if (entry == null) return asked || !awaitsNews(t, now)
+        if (asked && entry.isEmpty) return now - entry.at > WEEK
+        return t.newsAt != null && mayChange(t, entry, now)
     }
 
-    fun needs(u: Upcoming, entry: AudioEntry?, now: Long): Boolean =
-        !u.portugueseAudio && isNextSeason(u) && u.title.imdbId != null && (entry == null || now - entry.at > MONTH)
+    /** Antes da estreia, uma vez por série. */
+    fun needs(u: Upcoming, entry: AudioEntry?): Boolean = !u.portugueseAudio && isNextSeason(u) && u.title.imdbId != null && entry == null
 
-    /** Falta saber algo de [t] que a lista de novidades poderia dizer? */
-    fun wants(t: Title, entry: AudioEntry?): Boolean =
-        t.onNetflix && !t.national && t.offers.none { "pt" in it.audio } && (entry == null || entry.isEmpty)
+    /**
+     * Quem acabou de chegar aparece na lista de novidades em um ou dois dias, junto com outros 24 na mesma requisição.
+     * Temporada nova de série antiga não aparece nela.
+     */
+    private fun awaitsNews(t: Title, now: Long): Boolean {
+        if (t.kind == Kind.SEASON && (t.season ?: 1) > 1) return false
+        val arrived = t.addedAt ?: return false
+        return arrived >= Instant.ofEpochMilli(now - NEWS_DELAY).atZone(ZoneOffset.UTC).toLocalDate().toString()
+    }
 
-    private fun isStale(t: Title, entry: AudioEntry?, now: Long): Boolean {
-        if (entry == null) return true
-        if (entry.isEmpty && (!entry.searched || entry.missing == null)) return true // de uma versão que procurava menos
-        if (entry.isEmpty && entry.missing != Missing.UNKNOWN && !entry.abroad) return true
+    private fun mayChange(t: Title, entry: AudioEntry, now: Long): Boolean {
         if ("pt" in entry.of(t)?.audio.orEmpty()) return false
         val wait = when {
-            t.newsAt == null -> MONTH
-            entry.of(t) == null && !entry.isEmpty -> 3 * DAY // temporada que o serviço ainda não listou
-            else -> 2 * WEEK
+            entry.missing == Missing.UNKNOWN -> return false // se ele aparecer, vem na lista de novidades
+            entry.of(t) == null && !entry.isEmpty -> WEEK // temporada que o serviço ainda não listou
+            else -> 2 * WEEK // a dublagem às vezes chega depois
         }
         return now - entry.at > wait
     }
+
+    /** Falta saber algo do lançamento [t] que a lista de novidades poderia dizer? */
+    fun wants(t: Title, entry: AudioEntry?): Boolean =
+        t.newsAt != null && t.onNetflix && !t.national && t.offers.none { "pt" in it.audio } && (entry == null || entry.isEmpty)
 
     /** De quanto em quanto tempo a lista de novidades é consultada de novo. */
     const val NEWS_EVERY = 20 * 60 * 60 * 1000L
 
     /** A lista é relida desde alguns dias antes da última vez: o serviço pode demorar a completar os idiomas. */
-    const val NEWS_OVERLAP = 3 * 24 * 60 * 60 * 1000L
-
-    private const val OPENED = 24 * 60 * 60 * 1000L
+    const val NEWS_OVERLAP = 2 * 24 * 60 * 60 * 1000L
 
     private const val DAY = 24 * 60 * 60 * 1000L
     private const val WEEK = 7 * DAY
-    private const val MONTH = 30 * DAY
+    private const val NEWS_DELAY = 2 * DAY
 
     /** Requisições que a atualização automática deixa para quando a pessoa abrir um título. */
     const val RESERVE = 100L

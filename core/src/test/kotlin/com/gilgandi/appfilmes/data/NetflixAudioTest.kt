@@ -66,7 +66,7 @@ class NetflixAudioTest {
         assertTrue(AudioRules.needs(movie(), null, now))
         assertFalse(AudioRules.needs(movie(), dub, now + 365 * day))
         assertFalse(AudioRules.needs(movie(), sub, now + 8 * day))
-        assertTrue(AudioRules.needs(movie(), sub, now + 31 * day))
+        assertFalse(AudioRules.needs(movie(), sub, now + 365 * day)) // fora dos lançamentos, uma vez só
         // Estreia: confere a cada duas semanas, mesmo com o áudio já aplicado na lista.
         assertTrue(AudioRules.needs(AudioRules.apply(movie().copy(addedAt = "2027-01-01"), sub), sub, now + 15 * day))
         assertFalse(AudioRules.needs(movie().copy(productionCountries = listOf("BR")), null, now))
@@ -75,9 +75,9 @@ class NetflixAudioTest {
 
     @Test fun `em breve usa as temporadas anteriores`() {
         val u = Upcoming(season(4).copy(offers = emptyList()), "2027-02-01", listOf(netflix()))
-        assertTrue(AudioRules.needs(u, null, now))
+        assertTrue(AudioRules.needs(u, null))
         assertTrue(AudioRules.apply(u, AudioEntry(now, Languages(listOf("en", "pt")))).portugueseAudio)
-        assertFalse(AudioRules.needs(u.copy(title = u.title.copy(season = 1)), null, now))
+        assertFalse(AudioRules.needs(u.copy(title = u.title.copy(season = 1)), null))
     }
 
     @Test fun `uso vem dos cabecalhos do servico`() {
@@ -197,18 +197,30 @@ class NetflixAudioTest {
         assertEquals(1, asked.size)
     }
 
-    @Test fun `quem ficou sem resposta na versao anterior e procurado de novo`() {
-        val t = movie().copy(addedAt = "2027-01-01")
-        assertTrue(AudioRules.needs(t, AudioEntry(now), now + 1))
-        assertTrue(AudioRules.needs(t, AudioEntry(now, searched = true), now + 1)) // 1.8.3: sem o motivo
-        val tried = AudioEntry(now, searched = true, missing = Missing.UNKNOWN)
-        assertFalse(AudioRules.needs(t, tried, now + day / 2, asked = true))
-        assertTrue(AudioRules.needs(t, tried, now + 2 * day, asked = true))
-        assertFalse(AudioRules.needs(t, tried, now + 3 * day))
-        assertTrue(AudioRules.needs(t, tried, now + 15 * day))
-        // 1.8.4: ainda não procurava nos outros países.
-        assertTrue(AudioRules.needs(t, tried.copy(missing = Missing.NO_LANGUAGES), now + 1))
-        assertFalse(AudioRules.needs(t, tried.copy(missing = Missing.NO_LANGUAGES, abroad = true), now + 1))
+    @Test fun `titulo sem resposta nao e pedido de novo`() {
+        val old = movie()
+        val release = movie().copy(addedAt = "2027-01-01")
+        val unknown = AudioEntry(now, searched = true, missing = Missing.UNKNOWN)
+        assertFalse(AudioRules.needs(old, unknown, now + 365 * day))
+        assertFalse(AudioRules.needs(release, unknown, now + 20 * day)) // se aparecer, vem na lista de novidades
+        assertTrue(AudioRules.wants(release, unknown))
+        assertFalse(AudioRules.wants(old, unknown))
+        // Lançamento que o serviço conhece, mas sem os idiomas: uma vez a cada duas semanas.
+        val noLanguages = unknown.copy(missing = Missing.NO_LANGUAGES)
+        assertFalse(AudioRules.needs(release, noLanguages, now + 13 * day))
+        assertTrue(AudioRules.needs(release, noLanguages, now + 15 * day))
+        assertFalse(AudioRules.needs(old, noLanguages, now + 15 * day))
+        // A pessoa abriu o título.
+        assertFalse(AudioRules.needs(old, unknown, now + 2 * day, asked = true))
+        assertTrue(AudioRules.needs(old, unknown, now + 8 * day, asked = true))
+    }
+
+    @Test fun `quem acabou de chegar espera a lista de novidades`() {
+        val today = java.time.Instant.ofEpochMilli(now).toString().take(10)
+        assertFalse(AudioRules.needs(movie().copy(addedAt = today), null, now))
+        assertTrue(AudioRules.needs(movie().copy(addedAt = today), null, now, asked = true))
+        assertTrue(AudioRules.needs(movie().copy(addedAt = today), null, now + 4 * day))
+        assertTrue(AudioRules.needs(season(2).copy(addedAt = today), null, now)) // não aparece nela
     }
 
     @Test fun `uso das chaves do site deles`() {
