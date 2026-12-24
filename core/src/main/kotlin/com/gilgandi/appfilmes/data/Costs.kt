@@ -2,12 +2,19 @@ package com.gilgandi.appfilmes.data
 
 import kotlinx.serialization.Serializable
 
-/** Plano mensal mais barato de uma plataforma no Brasil, em reais. */
+/** Plano mensal mais barato sem anúncios de uma plataforma no Brasil, em reais. */
 @Serializable
-data class Plan(val packageId: String, val name: String, val price: Double)
+data class Plan(
+    val packageId: String,
+    val name: String,
+    val price: Double,
+    val tier: String? = null, // nome do plano, ex.: "Padrão"
+    val checkedAt: String? = null, // último dia em que o preço foi confirmado; nulo = veio do JustWatch, que pode estar atrasado
+)
 
+/** [loadedAt] = última consulta; [checkedAt] = data de precos.json, o ponto de partida. */
 @Serializable
-data class PlansFile(val version: Int, val loadedAt: Long, val plans: List<Plan>)
+data class PlansFile(val version: Int, val loadedAt: Long, val plans: List<Plan>, val checkedAt: String = "")
 
 /** Uma assinatura necessária e quantos títulos da lista ela tem. */
 data class Subscription(val plan: Plan, val titles: Int)
@@ -24,6 +31,7 @@ data class Costs(
     val rentOnly: Int, // destes, os que não são vendidos
     val storeRent: Double, // alugando esses títulos (comprando os que não são alugados)
     val free: Int,
+    val freeWithAds: Int, // destes, os que só são de graça com anúncios
     val unpriced: Int, // ninguém informa o preço: ficam fora da soma
     val forSale: Int, // todos os que são vendidos, mesmo os que já estão em alguma assinatura
     val forSaleTotal: Double,
@@ -44,12 +52,14 @@ object CostCalculator {
         val needs = mutableListOf<Set<Set<String>>>()
         val store = mutableListOf<Title>()
         var free = 0
+        var freeWithAds = 0
         var unpriced = 0
         for (t in items) {
             val options = options(t, byId)
             when {
-                t.offers.any { it.monetization == "FREE" || it.monetization == "ADS" } -> free++
-                options.isNotEmpty() -> needs += options
+                t.offers.any { it.monetization == "FREE" } -> free++
+                options.isNotEmpty() -> needs += options // sem anúncios vale mais que de graça com eles
+                t.offers.any { it.monetization == "ADS" } -> { free++; freeWithAds++ }
                 t.lowest("BUY") != null || t.lowest("RENT") != null -> store += t
                 else -> unpriced++
             }
@@ -65,6 +75,7 @@ object CostCalculator {
             rentOnly = store.count { it.lowest("BUY") == null },
             storeRent = store.sumOf { it.lowest("RENT") ?: it.lowest("BUY")!! },
             free = free,
+            freeWithAds = freeWithAds,
             unpriced = unpriced,
             forSale = forSale.size,
             forSaleTotal = forSale.sum(),
@@ -74,13 +85,23 @@ object CostCalculator {
     private fun Title.lowest(type: String): Double? = offers.filter { it.monetization == type }.mapNotNull { it.price }.minOrNull()
 
     /**
-     * Jeitos de ver o título assinando. O plano mais caro de uma plataforma também tem o que está no mais
-     * barato, para não somar dois planos da mesma. Canal do Prime Video exige também o Prime.
+     * Jeitos de ver o título assinando. Plataforma com preço conferido tem um plano só, que vale para tudo dela,
+     * inclusive o que aparece no plano com anúncios ou num canal. Nas outras, o plano mais caro também tem o que
+     * está no mais barato, para não somar dois da mesma. Canal do Prime Video exige também o Prime.
      */
     private fun options(t: Title, plans: Map<String, Plan>): Set<Set<String>> = t.offers
         .filter { it.monetization == "FLATRATE" }
-        .mapNotNull { plans[it.packageId] }
-        .flatMap { plan -> plans.values.filter { brandKey(it.name) == brandKey(plan.name) && it.price >= plan.price } }
+        .flatMap { offer ->
+            val brand = plans.values.filter { brandKey(it.name) == brandKey(offer.name) }
+            val own = plans[offer.packageId]
+            brand.filter { it.checkedAt != null }.ifEmpty {
+                when {
+                    own != null -> brand.filter { it.price >= own.price }
+                    hasAds(offer.name) -> brand
+                    else -> emptyList()
+                }
+            }
+        }
         .map { if (it.name.endsWith("amazon channel", ignoreCase = true)) setOf(it.packageId, PRIME) else setOf(it.packageId) }
         .filter { plans.keys.containsAll(it) }
         .toSet()

@@ -287,9 +287,9 @@ private fun NewFilters(state: UiState, vm: MainViewModel, costs: Costs, today: L
 private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, onAllowNotifications: () -> Unit) {
     val today = LocalDate.now()
     val visible = remember(state.all, state.period, state.section, state.genre, state.dubbedOnly, state.highlighted, today) { state.visible }
-    val costs = remember(visible, state.plans) { state.costs }
+    val costs = remember(visible, state.prices) { state.costs }
     var showCosts by rememberSaveable { mutableStateOf(false) }
-    if (showCosts) CostSheet(state, costs, today, onPeriod = vm::selectPeriod, onDismiss = { showCosts = false })
+    if (showCosts) CostSheet(state, costs, today, onPeriod = vm::selectPeriod, onRefresh = vm::refreshPrices, onDismiss = { showCosts = false })
     val days = remember(visible) { visible.groupBy { it.newsAt ?: "" }.toList() }
     PullToRefreshBox(isRefreshing = state.loading, onRefresh = { vm.load(force = true) }, modifier = Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -145,7 +145,7 @@ class JustWatchApi(
 
     // ---------------- Assinaturas ----------------
 
-    /** Plano mensal mais barato, em reais, de cada plataforma que informa o preço. */
+    /** Plano mensal mais barato sem anúncios, em reais, de cada plataforma que informa o preço. */
     suspend fun plans(): List<Plan> {
         val vars = buildJsonObject {
             put("country", COUNTRY)
@@ -153,10 +153,12 @@ class JustWatchApi(
         }
         return post("GetPlans", PLANS_QUERY, vars).a("packages").mapNotNull { p ->
             val pkg = p.obj() ?: return@mapNotNull null
+            val name = pkg.s("clearName")?.takeUnless(::hasAds) ?: return@mapNotNull null
             val price = pkg.a("planOffers").mapNotNull { it.obj() }
+                .filterNot { ADS_PLAN.containsMatchIn(it.s("title").orEmpty()) }
                 .filter { it.b("isTrial") != true && it.s("currency") == "BRL" && it.i("durationDays") in 28..31 }
                 .mapNotNull { planPrice(it.s("retailPrice")) }.minOrNull() ?: return@mapNotNull null
-            Plan(pkg.s("shortName") ?: return@mapNotNull null, pkg.s("clearName") ?: return@mapNotNull null, price)
+            Plan(pkg.s("shortName") ?: return@mapNotNull null, name, price)
         }
     }
 
@@ -554,9 +556,11 @@ class JustWatchApi(
             }
         """.trimIndent() + "\n" + offerFragment(rich)
 
+        private val ADS_PLAN = Regex("an[uú]ncio|\\bads?\\b", RegexOption.IGNORE_CASE)
+
         private const val PLANS_QUERY = "query GetPlans(\$country: Country!, \$language: Language!) { " +
             "packages(country: \$country, platform: WEB, includeAddons: true) { shortName clearName " +
-            "planOffers(country: \$country, platform: WEB) { retailPrice(language: \$language) currency durationDays isTrial } } }"
+            "planOffers(country: \$country, platform: WEB) { title retailPrice(language: \$language) currency durationDays isTrial } } }"
 
         fun upcomingQuery() = """
             query GetUpcomingTitles(${'$'}country: Country!, ${'$'}date: Date!, ${'$'}language: Language!, ${'$'}after: String) {

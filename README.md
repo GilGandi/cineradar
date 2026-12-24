@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.9.8**
+Versão atual: **1.10.0**
 
 ## O que faz
 
@@ -13,8 +13,8 @@ Versão atual: **1.9.8**
   Os filtros continuam na próxima vez que o app abrir.
 - **Custo:** junto dos filtros, quanto custa ter tudo o que está na lista: a combinação mais barata de assinaturas por um
   mês, mais a compra do que só existe nas lojas. Também mostra o valor alugando e o de comprar tudo o que está à venda.
-  Usa o plano mensal mais barato de cada plataforma (pode ter anúncios); canal do Prime Video soma o Prime. O que não tem
-  preço informado fica fora da soma e é avisado.
+  Usa o plano mensal mais barato sem anúncios de cada plataforma; canal do Prime Video soma o Prime. O que não tem
+  preço informado fica fora da soma e é avisado. "Atualizar preços agora" consulta sem esperar a consulta mensal.
 - **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete. "Em português" (ligado de início) mostra só
   produções brasileiras, títulos que já têm áudio em português e temporadas novas de séries já dubladas. O JustWatch não informa
   a dublagem antes da estreia, então o resto fica de fora e o app diz quantos são.
@@ -77,13 +77,24 @@ O workflow `lancamentos.yml` roda a cada 2 horas e salva no ramo `dados`:
 - `avisos.json`: chegadas, temporadas, dublagens e quedas de preço dos últimos 14 dias, de títulos de qualquer ano. O app usa
   as que são de títulos salvos;
 - `embreve.json`: estreias com dia marcado;
-- `planos.json`: o plano mensal mais barato de cada plataforma, para o custo;
+- `planos.json`: o plano mensal mais barato sem anúncios de cada plataforma, para o custo, consultado uma vez por mês;
 - `dublagens.json`: títulos da Netflix que a Dublagem Wiki confirma como dublados;
 - `chegadas.json`: a primeira data de chegada de cada título, guardada por 400 dias. Se o JustWatch mudar a data depois,
   vale a que já estava guardada.
 
 Cada execução baixa só ontem e hoje; uma vez por dia confere notas, áudio e ofertas da lista, e uma vez por semana os 30 dias.
 O JustWatch recusa quem faz pedidos demais (HTTP 429): o coletor espera e insiste por até 2 minutos, publica o que veio e pede só os dias que faltaram na execução seguinte.
+
+### Preços das assinaturas
+
+O JustWatch demora meses para atualizar os preços das grandes plataformas e não diz quais planos têm anúncios. Por isso:
+
+- as principais são lidas uma vez por mês, ou pelo botão do app: Disney+, HBO Max, Paramount+ e Crunchyroll na App Store do Brasil,
+  Apple TV no site da Apple, Netflix e Globoplay no Assista Tudo, Prime Video no Canaltech. Os endereços ficam em `PlanPrices.kt`;
+- Assista Tudo e Canaltech podem atrasar, então só corrigem o preço para cima. Se uma página não responder, vale o último preço
+  conhecido, e a tela avisa;
+- `core/src/main/resources/precos.json` é o ponto de partida. Para corrigir um preço à mão, mude também `checkedAt`;
+- o resto vem do JustWatch, e aparece com * na tela.
 
 **O app só lê esses arquivos**: nunca monta a lista direto do JustWatch. Guarda uma cópia para abrir rápido e sem internet.
 Se o GitHub atrasar, a lista fica como estava e o app avisa depois de 12 horas. Populares, busca, detalhes e sugestões consultam o JustWatch

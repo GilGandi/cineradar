@@ -22,7 +22,7 @@ private fun Context.beforeUpdate(at: Long): Boolean =
     runCatching { at < packageManager.getPackageInfo(packageName, 0).lastUpdateTime }.getOrDefault(false)
 
 /** Tudo o que o coletor publica. */
-data class Published(val releases: DailyCache, val news: List<NewsEvent>, val upcoming: List<Upcoming>, val plans: List<Plan>)
+data class Published(val releases: DailyCache, val news: List<NewsEvent>, val upcoming: List<Upcoming>, val prices: PlansFile?)
 
 /**
  * Lançamentos, avisos dos salvos e estreias futuras: só vêm do ramo "dados" do repositório, atualizado
@@ -35,14 +35,14 @@ class ReleasesRepository(private val context: Context) {
 
     fun readCache(): Published? {
         val releases = read(RELEASES, ::decodeReleases) ?: return null
-        return Published(releases, read(NEWS, ::decodeNews).orEmpty(), read(UPCOMING, ::decodeUpcoming).orEmpty(), read(PLANS, ::decodePlans).orEmpty())
+        return Published(releases, read(NEWS, ::decodeNews).orEmpty(), read(UPCOMING, ::decodeUpcoming).orEmpty(), read(PLANS, ::decodePlans))
     }
 
     private fun decodeReleases(text: String): DailyCache? = json.decodeFromString(DailyCache.serializer(), text).takeIf { it.version == VERSION }
     private fun decodeNews(text: String): List<NewsEvent>? = json.decodeFromString(NewsFile.serializer(), text).takeIf { it.version == VERSION }?.events
     private fun decodeUpcoming(text: String): List<Upcoming>? = json.decodeFromString(UpcomingFile.serializer(), text).takeIf { it.version == VERSION }?.items
 
-    private fun decodePlans(text: String): List<Plan>? = json.decodeFromString(PlansFile.serializer(), text).takeIf { it.version == VERSION }?.plans
+    private fun decodePlans(text: String): PlansFile? = json.decodeFromString(PlansFile.serializer(), text).takeIf { it.version == VERSION }
 
     private fun <T> read(name: String, decode: (String) -> T?): T? =
         runCatching { File(dir, name).takeIf { it.exists() }?.let { decode(it.readText()) } }.getOrNull()
@@ -60,7 +60,7 @@ class ReleasesRepository(private val context: Context) {
             val savedAt = File(dir, RELEASES).lastModified()
             val recent = System.currentTimeMillis() - savedAt < RECHECK_MS && !context.beforeUpdate(savedAt)
             // Sem os preços das assinaturas ou as dublagens (cópia de uma versão antiga), a lista sairia incompleta.
-            if (!force && cached != null && cached.plans.isNotEmpty() && File(dir, DUBS).exists() && recent) return@withLock cached
+            if (!force && cached != null && cached.prices != null && File(dir, DUBS).exists() && recent) return@withLock cached
             val text = try {
                 download(RELEASES)
             } catch (e: java.io.IOException) {
@@ -72,12 +72,28 @@ class ReleasesRepository(private val context: Context) {
             // Os outros são complementos: se um falhar, fica o que já se tinha.
             val news = extra(NEWS, ::decodeNews) ?: cached?.news.orEmpty()
             val upcoming = extra(UPCOMING, ::decodeUpcoming) ?: cached?.upcoming.orEmpty()
-            val plans = extra(PLANS, ::decodePlans) ?: cached?.plans.orEmpty()
+            val prices = publishedPrices(cached?.prices)
             extra(DUBS) { json.decodeFromString(DubsFile.serializer(), it) } // quem lê é o AudioRepository
             write(RELEASES, text)
             SavedRepository(context).refresh(releases.items, news)
             NewsWidget.refresh(context)
-            Published(releases, news, upcoming, plans)
+            Published(releases, news, upcoming, prices)
+        }
+    }
+
+    /** Os preços publicados, a não ser que a pessoa tenha consultado outros depois. */
+    private fun publishedPrices(local: PlansFile?): PlansFile? {
+        val published = runCatching { decodePlans(download(PLANS)) }.getOrNull()
+        return PlanPrices.newer(local, published)?.also { if (it != local) write(PLANS, json.encodeToString(PlansFile.serializer(), it)) }
+    }
+
+    /** Consulta os preços agora, sem esperar a consulta mensal. */
+    suspend fun refreshPrices(jw: JustWatchApi): PlansFile = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val known = publishedPrices(read(PLANS, ::decodePlans))?.takeIf { it.checkedAt.isNotEmpty() }
+                ?: throw ApiException("Sem conexão com o GitHub. Verifique a internet.")
+            val checked = CheckedPrices(known.checkedAt, known.plans.filter { it.checkedAt != null })
+            PlanPrices(jw).fetch(checked, VERSION, LocalDate.now()).also { write(PLANS, json.encodeToString(PlansFile.serializer(), it)) }
         }
     }
 
