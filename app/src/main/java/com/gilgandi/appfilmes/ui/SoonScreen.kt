@@ -59,7 +59,7 @@ fun SoonTab(state: UiState, vm: MainViewModel, listState: LazyListState, onMessa
             }
         }
         if (hidden > 0) Text(
-            (if (hidden == 1) "1 estreia ficou de fora" else "$hidden estreias ficaram de fora") + ": a dublagem ainda não foi informada.",
+            (if (hidden == 1) "1 estreia ficou de fora" else "$hidden estreias ficaram de fora") + ": sem sinal de áudio em português até agora.",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -70,7 +70,7 @@ fun SoonTab(state: UiState, vm: MainViewModel, listState: LazyListState, onMessa
                     when {
                         filter == SoonFilter.REMINDERS -> "Nenhum lembrete. Toque no sino de uma estreia para ser avisado no dia."
                         state.loading -> "Carregando as estreias…"
-                        hidden > 0 -> "Nenhuma estreia em português confirmada. Desligue \"Em português\" para ver todas."
+                        hidden > 0 -> "Nenhuma estreia deve ter áudio em português. Desligue \"Em português\" para ver todas."
                         else -> "Nenhuma estreia com data marcada."
                     },
                 )
@@ -120,12 +120,15 @@ private fun SoonCard(u: Upcoming, reminder: Boolean, onOpen: () -> Unit, onToggl
             when {
                 t.national -> Tag("Nacional", TagColors.national)
                 !u.dubbed -> null
-                t.kind == Kind.MOVIE -> Tag("Dublado", TagColors.dubbed)
-                else -> Tag("Série dublada", TagColors.dubbed)
+                // Ninguém informa a dublagem antes da estreia: é uma previsão, e a cor não é a de "Dublado".
+                else -> Tag("Deve ter dublagem", TagColors.maybeDubbed)
             },
             if (u.where.isEmpty()) Tag("Nos cinemas", TagColors.paid) else null,
         ),
-        lines = listOfNotNull(t.genres.take(3).joinToString().ifEmpty { null }),
+        lines = listOfNotNull(
+            t.genres.take(3).joinToString().ifEmpty { null },
+            if (u.dubbed && !t.national && (t.season ?: 1) > 1) "Outras temporadas têm dublagem" else null,
+        ),
         overview = t.overview,
         platforms = brands(u.where),
         action = {

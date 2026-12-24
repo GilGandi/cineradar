@@ -78,7 +78,7 @@ data class Title(
         }
 
     /** Produção brasileira: o áudio original já é em português. */
-    val national: Boolean get() = "BR" in productionCountries
+    val national: Boolean get() = isNational(productionCountries, originalTitle)
 
     val onNetflix: Boolean get() = offers.any { it.isNetflix }
 
@@ -188,6 +188,21 @@ fun brands(offers: List<Offer>): List<Brand> = offers.distinctBy { it.packageId 
     .map { list -> list.sortedBy { if (planLabel(it.name) == null) 0 else 1 } }
     .map { list -> Brand(brandName(list.first().name), list) }
 
+/**
+ * O JustWatch lista todos os países de uma coprodução, sem dizer qual é o principal nem o idioma original. Com o Brasil junto
+ * de outros países, um título original em outra língua ("The Take", "Miraculous: Les aventures…") não é nacional.
+ */
+fun isNational(countries: List<String>, originalTitle: String?): Boolean = "BR" in countries &&
+    (countries.distinct().size == 1 || originalTitle.orEmpty().lowercase().split(NOT_LETTER).none { it in FOREIGN_WORDS })
+
+private val NOT_LETTER = Regex("[^\\p{L}]+")
+
+/** Palavras comuns em títulos em inglês, francês, espanhol e alemão que não existem em português. */
+private val FOREIGN_WORDS = setOf(
+    "the", "of", "and", "in", "is", "my", "you", "your", "with", "from", "to", "for", "live", "one", "love",
+    "le", "les", "la", "et", "du", "des", "el", "los", "las", "del", "y", "der", "die", "und",
+)
+
 // ---------------- Avisos e estreias futuras ----------------
 
 enum class NewsKind { STREAMING, RENT, SEASON, DUBBED, PRICE }
@@ -216,7 +231,8 @@ data class NewsFile(val version: Int, val loadedAt: Long, val events: List<NewsE
 
 /**
  * Estreia com dia marcado. [where] vazio = cinemas. O áudio só é informado depois da estreia; [dubbed] = já existe
- * áudio em português no título ou, para temporada nova, em outra temporada da série.
+ * áudio em português no título ou, para temporada nova, em outra temporada da série, ou a Dublagem Wiki já tem a página.
+ * É uma previsão: a tela não pode dizer que a estreia é dublada.
  */
 @Serializable
 data class Upcoming(val title: Title, val day: String, val where: List<Offer> = emptyList(), val dubbed: Boolean = false) {
