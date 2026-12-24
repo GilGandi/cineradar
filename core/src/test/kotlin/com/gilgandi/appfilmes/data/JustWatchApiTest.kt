@@ -98,9 +98,9 @@ class JustWatchApiTest {
         assertEquals("sem nome em português, fica o que há", "Revenge", movie("Revenge", "English text", "Revenge", "Revenge"))
     }
 
-    @Test fun `titulo sempre em portugues, mesmo com sinopse brasileira`() {
-        assertEquals("Amigos", movie("Friends", "Sinopse brasileira", "Amigos", "Friends"))
-        assertEquals("Bye Bye, Earth", movie("Bye Bye, Earth", "Sinopse brasileira", "ばいばい、アース", "Bye Bye, Earth"))
+    @Test fun `nome que o Brasil usa em ingles nao vira o de Portugal`() {
+        assertEquals("Friends", movie("Friends", "Sinopse brasileira", "Amigos", "Friends"))
+        assertEquals("sem alfabeto latino não serve", "Bye Bye, Earth", movie("Bye Bye, Earth", "English text", "ばいばい、アース", "Bye Bye, Earth"))
     }
 
     @Test fun `mudar a regra dos titulos confere a lista de novo no mesmo dia`() = runBlocking {
