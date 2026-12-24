@@ -41,7 +41,23 @@
    "https://store-images.s-microsoft.com/image/apps.37855.13852949396122422.d61ab6d2-169c-4488-a494-1cd1d6f5bafa.e25fa1a1-b108-462a-a8d1-d2825bfd5d78",
    "https://store-images.s-microsoft.com/image/apps.53406.13852949396122422.d61ab6d2-169c-4488-a494-1cd1d6f5bafa.02517edc-a077-41ec-bda6-6f9cc3f0b5dc",
    "https://store-images.s-microsoft.com/image/apps.2234.13852949396122422.d61ab6d2-169c-4488-a494-1cd1d6f5bafa.4a7cce73-a0b7-4b35-b610-1edf0b3adf03"
-  ]
+  ],
+  "features": [
+   "Cooperação online (2-4)",
+   "Multijogador online (2-16)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Taxa de Atualização Variável",
+   "Cooperação entre plataformas do Xbox",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 120547254272,
+  "read": true
  },
  "9MW4MFG0192L": {
   "description": "Já sonhou em ser a escória das escórias, vivendo uma vida tão imunda e escabrosa que até os ratos olham para você com desprezo? Em Pit of Goblin, é assim todo dia! Calce suas botas mais fedorentas e mergulhe em criptas destroçadas, cavernas pavorosas e ruínas infestadas de fantasmas. Cada passo está repleto de perigos e surpresas! Sua missão é alimentar o estômago insaciável de Rei Rainha. A melhor parte é que você pode arrastar seus amigos goblins para compartilhar essa desgraça!\n\nTRABALHE EM EQUIPE OU CAUSE SOZINHO\nUna forças com até três amigos goblins. O trabalho em equipe é fundamental... a menos, é claro, que você seja aquele tipo de goblin que prefere causar confusão! Você vai ficar com a turma ou vai sair de fininho para aprontar? Seja como for, vai ser um caos.\nCada incursão pelo Abismo é uma história de goblin totalmente nova, seja desviando de armadilhas mortais ou tropeçando nos seus próprios pés enormes. Não existem duas aventuras com o mesmo fedor!\nQuanto mais fundo você vai, mais difícil é o desafio. Não se esqueça: você precisa encontrar o caminho de volta... se quiser viver para ver outro dia.\n\nVOCÊ TEM MAIS GANÂNCIA OU ESTRATÉGIA?\nProcure comida e decida se vai entregar o que conseguiu a Rei Rainha. Devore tudo para recuperar energia ou venda parte da comida na loja e prepare-se para a próxima descida. Mas qualquer passo em falso pode significar o fim da sua existência miserável. \nFica o aviso: a barriga de Rei Rainha é um poço sem fundo, sempre têm espaço para mais comida... ou goblins!\n\nRISADAS ASSUSTADORAS E TRAPALHADAS DE GOBLIN\nVocê vai se aventurar por masmorras tão assustadoras que até as unhas dos seus pés vão se arrepiar! Seja em tumbas aterrorizantes, corredores amaldiçoados ou causando por aí, não existe tranquilidade no Abismo. Cada refeição é uma aventura.\n\nITENS, GANÂNCIA E GLÓRIA GOBLIN!\nVocê vai acumular o que conseguiu para sobreviver ou vai jogar com cautela e satisfazer Rei Rainha? A escolha é sua. Cada descida ao Abismo é uma chance de melhorar seu equipamento. Mas cuidado: decepcionar Rei Rainha pode ser a sua ruína!\n\nCaracterísticas do jogo\nJogo cooperativo online para 2 a 6 jogadores\nChat de voz por proximidade\nCastelos, criptas, minas e outros locais assustadores\nVilões malvados querendo pegar você!\nRei Rainha sempre com fome!\nComida e itens!\nFogo e fogo amigo: iluminam o seu caminho... ou os seus amigos!\nArmadilhas – cuidado onde pisa!\nSegredos?\n\nJogabilidade e recursos\nPit of Goblin é um jogo cooperativo de sobrevivência e extração. Você pode encará-lo por conta própria, mas recomendamos jogar com amigos (ou com colegas de equipe aleatórios via criação de partidas). O objetivo é descer ao Abismo e buscar comida e outros itens valiosos.\nNas profundezas do Abismo, há monstros e criaturas perigosas que tentarão matar você e seus amigos goblins ou roubar a comida que vocês conseguiram encontrar. Corra e se esconda, mas não se esqueça de prestar atenção onde pisa. Caso contrário, você pode acabar caindo em armadilhas perigosas ou até mesmo letais.\nOs goblins conseguem correr, pular e encher seus bolsos limitados de itens. Mas os itens grandes podem precisar das duas mãos! Comer certos itens pode dar um bônus, e você pode tentar usá-los como arma ou distração, basta arremessá-los!\nSua missão é alimentar Rei Rainha. Se conseguir entregar comida suficiente, você voltará ao Abismo. No entanto, a fome de Rei Rainha só aumenta, e você precisa entregar mais comida para acabar com ela. Quanto mais fundo você desce no Abismo, maiores são as recompensas. Mas será que o risco vale a pena?\nVenda seus itens na vila dos goblins e troque suas moedas preciosas por tochas, lanternas mágicas, armaduras e outros itens úteis. O mercador goblin tem de tudo! Ou dê um pulo na loja de curiosidades e compre pedras de comunicação especiais pelo preço certo!\nOuse explorar o Abismo: a fome de Rei Rainha só aumenta!",
@@ -114,7 +130,17 @@
  },
  "9MXQ1PFK7NC0": {
   "description": "TORNE-SE UM PIRATA TEMÍVEL\nInspire medo nos seus inimigos ao abordar e afundar embarcações rivais na pele de Edward Kenway, capitão do Gralha. Misturando-se às multidões ou liderando ataques ousados, alterne entre abates silenciosos e lutas ferozes, empunhando silenciosamente espadas, pistolas e a lâmina oculta. Com um elenco de lendas piratas históricas ao seu lado, desafie impérios em meio ao conflito milenar entre Assassinos e Templários.\n\nUM CLÁSSICO REFEITO PARA UMA EXPERIÊNCIA APRIMORADA\nO combate foi reconstruído para confrontos mais dinâmicos, com ênfase em aparar e abater, enquanto a furtividade e o parkour foram aprimorados para fugas e assassinatos mais fluidos. Melhore continuamente o Gralha para enfrentar navios inimigos poderosos com mecânicas navais aprimoradas, incluindo novos modos de disparo alternativo. As novidades de qualidade de vida também abordam problemas anteriores, garantindo uma experiência melhor.\n\nO CARIBE COMO NUNCA SE VIU\nSeja navegando em mar aberto ou viajando por terras indomadas, descubra um mundo aberto e fluido, criado com a engine Anvil mais recente. Admire paisagens deslumbrantes desbravando águas tempestuosas, mergulhe em destroços subaquáticos ou avance por densas matas tropicais. Aprimorada por recursos como Dolby Atmos e traçado de raios, cada cena fica mais imersiva, dando vida à beleza do mundo.\n\nEXPANDINDO A AVENTURA DE EDWARD\nDesenvolvido com base na história original, Assassin's Creed Black Flag Resynced apresenta um conteúdo novo e exclusivo. Rostos familiares retornarão, com novas narrativas dedicadas a personagens favoritos dos fãs, como Barba Negra e Stede Bonnet. Aliados inesperados também cruzarão seu caminho, com três oficiais acompanhando você em sua jornada como parte da narrativa principal. Mais surpresas esperam por você, como novos cânticos navais, mascotes, Modo Fotografia e mais.\n\nÉ necessário ter conexão com a internet, contas Ubisoft e Microsoft para poder acessar os recursos online.",
-  "publisher": "Ubisoft"
+  "publisher": "Ubisoft",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.63192.14163580774760044.919de2df-0902-4511-b382-9be359344bf7.4e4bb2d7-bd0e-40ac-a6d8-c5cf8b8d1e1c",
+   "https://store-images.s-microsoft.com/image/apps.57408.14494581919306108.4e222489-ced8-4e1f-b7b2-34389c5b8d0e.dca20351-f6f9-472b-b271-437fb5aeb04a",
+   "https://store-images.s-microsoft.com/image/apps.6520.14494581919306108.4e222489-ced8-4e1f-b7b2-34389c5b8d0e.01864c24-d619-427e-a88f-c0800c05e7ae",
+   "https://store-images.s-microsoft.com/image/apps.37448.14494581919306108.4e222489-ced8-4e1f-b7b2-34389c5b8d0e.675b81e9-b635-4406-87a2-3007c7053acc",
+   "https://store-images.s-microsoft.com/image/apps.62950.14494581919306108.4e222489-ced8-4e1f-b7b2-34389c5b8d0e.a421a2b1-2e9d-4f70-891c-ab40e94abddd",
+   "https://store-images.s-microsoft.com/image/apps.25939.14494581919306108.4e222489-ced8-4e1f-b7b2-34389c5b8d0e.8031a96b-2c00-446a-a0d5-f470decb71ce"
+  ],
+  "size": 71472443392,
+  "read": true
  },
  "9MXW6JMGNCXW": {
   "description": "O Conde Drácula voltou dos mortos mais uma vez...\r\n\r\nJunte-se à luta contra o mal com a Castlevania Advance Collection, uma coletânea de clássicas obras-primas de exploração e ação!\r\n\r\nAlém de três jogos Castlevania lendários lançados originalmente no começo dos anos 2000, a coleção também inclui o Castlevania: Dracula X e alguns esboços e arte dos jogos inéditos!\r\n\r\nTodos os jogos foram aprimorados com novas funcionalidades modernas como Retroceder, Salvar/Carregar e Repetir, fazendo com que esta seja a melhor maneira possível de experimentar estes clássicos ou descobri-los pela primeira vez! A coleção também conta com uma Enciclopédia, um Reprodutor de Música com todas as trilhas sonoras e você pode até mudar a região da ROM para desfrutar de todos os jogos com versões diferentes.\r\n\r\n\r\nJOGOS INCLUÍDOS\r\n\r\nCastlevania: Circle of the Moon - Acompanhe Nathan Graves, um aprendiz de caçador de vampiros que, com seu Mestre, entra no Castelo de Drácula para impedir o temível retorno do Conde. Use o 'Dual Set-up System’ para combinar cartas de ações e atributos e criar mais de 80 efeitos mágicos diferentes, como chicotes de fogo e nevascas.\r\n\r\nCastlevania: Harmony of Dissonance - Jogue com Juste Belmont, o neto do lendário Caçador de Vampiros Simon Belmont! Este título introduziu várias novidades na franquia, como o modo 'Boss Rush' e o sistema 'Spell Fusion’ que permite a combinação de Armas Secundárias com Grimórios para criação de feitiços devastadores.\r\n\r\nCastlevania: Aria of Sorrow - Soma Cruz, um jovem estudante do ensino médio em intercâmbio no Japão, acaba se envolvendo no ciclo eterno de reencarnação do Senhor das Trevas. Qual o papel do Soma nessa história? Ele será capaz de voltar para o seu próprio mundo? Aria of Sorrow também apresenta um novo sistema de ataque, chamado de 'Tactical Souls', que permite ao Soma Cruz capturar as almas dos monstros derrotados e adquirir suas habilidades. (Mais de 100 habilidade ao todo!) Aria of Sorrow também conta com uma abundância de novo conteúdo de Novo Jogo+.\r\n\r\nCastlevania: Dracula X - Castlevania: Dracula X é uma reimaginação do clássico jogo de ação Castlevania: Rondo of Blood e é reconhecido como um dos títulos Castlevania mais desafiadores até hoje. O Senhor das Trevas, Conde Drácula, voltou dos mortos para reviver as forças das trevas e aniquilar este mundo corrupto com o objetivo de criar um novo. Você é Richter Belmont, herdeiro da família Belmont, e vai até o Castelo do Drácula para derrotar seu maléfico mestre. Enfrente os perigos do Castelo do Drácula e derrote os inimigos mais durões com o novo ataque especial 'Item Crash'!\r\n\r\n\r\nNOVAS FUNCIONALIDADES PARA UMA EXPERIÊNCIA AINDA MELHOR!\r\n\r\nGaleria - Veja digitalizações das capas originais e descubra artes incríveis nunca antes vistas pelo público!\r\n\r\nSeleção de Região da ROM - Escolha entre as versões Japonesa, Americana e Europeia de cada jogo.\r\n\r\nEnciclopédia - Saiba mais sobre os três jogos graças à enciclopédia dedicada. Navegue por informações detalhadas sobre os inimigos, o sistema 'DSS', o sistema 'Tactical Soul’ e o sistema 'Spell Fusion’ para dominar o sistema de combate exclusivo de cada jogo!\r\n\r\nReprodutor de Música - Ouça qualquer uma das quatro trilhas sonoras completas quando quiser. Você até pode criar suas próprias listas de reprodução!\r\n\r\n\r\nNOVAS FUNCIONALIDADES DE ‘QUALIDADE DE VIDA'\r\n\r\nSalvar/Carregar - Agora é possível salvar e carregar rapidamente e quando quiser. Até mesmo antes de um ataque fatal do próprio Drácula.\r\n\r\nRetroceder - Agora você pode retroceder o estado do jogo em alguns segundos para ter outra chance. É quase como ressuscitar...\r\n\r\nReplay - Você pode gravar e ver suas jogadas. Isso é ótimo para criação de novas estratégias, “speed runs” e transmissão.",
@@ -311,7 +337,21 @@
  },
  "9N5Z615F5F86": {
   "description": "Em The Occultist, o investigador paranormal Alan Rebels vai até a ilha misteriosa de GodStone para determinar a causa do desaparecimento repentino do seu pai. Apesar de ter mencionado a ilha várias vezes ao longo de décadas, Alan só sabe que é o lugar onde seu pai nasceu e passou os primeiros anos de vida.\n \nMas Alan não está viajando sozinho. Ele leva seu pêndulo místico, um objeto de origem desconhecida que o acompanhou em todas as investigações paranormais até agora. Conforme ele explora as ruas enevoadas e prédios enlouquecedores, aparentemente só o que restou na misteriosa ilha de GodStone, uma coisa fica clara: esse caso será diferente de todos os outros.\n \nAté 1950, GodStone foi lar de um infame culto macabro que realizava experimentos e rituais cruéis. Ninguém visitou a ilha desde então... Até agora. Usando seus talentos paranormais, Alan deve interagir com as almas sinistras que parecem continuar nas ruas e prédios medonhos de GodStone, ou evitá-los a qualquer custo, caso estejam cheios de ódio.\n \nPor ser um investigador paranormal, nada disso é surpresa para Alan Rebels. Mas a ilha misteriosa de GodStone e a busca por respostas sobre o desaparecimento do seu pai vão testar as habilidades de Alan. GodStone abala as convicções do que Alan pensava ser possível no mundo do oculto, mais do que qualquer outra investigação. Talvez GodStone esconda uma maldição que possa ser removida... mas será que deveria ser?",
-  "publisher": "Daedalic Entertainment"
+  "publisher": "Daedalic Entertainment",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.52972.14029102287722773.9dfa6f35-35f7-4fab-82df-3ce3e92f68e3.37091ee3-c0d7-42e8-935d-4740bccde630",
+   "https://store-images.s-microsoft.com/image/apps.11724.14029102287722773.9dfa6f35-35f7-4fab-82df-3ce3e92f68e3.31813150-bb91-4f5d-a6cd-0e572c888635",
+   "https://store-images.s-microsoft.com/image/apps.56227.14029102287722773.9dfa6f35-35f7-4fab-82df-3ce3e92f68e3.fa556471-b345-4db1-8fc6-3681d58bb289",
+   "https://store-images.s-microsoft.com/image/apps.32596.14029102287722773.9dfa6f35-35f7-4fab-82df-3ce3e92f68e3.16d1a9d8-b63c-4f23-965c-85ed96bce334",
+   "https://store-images.s-microsoft.com/image/apps.41075.14029102287722773.9dfa6f35-35f7-4fab-82df-3ce3e92f68e3.c24e623e-f467-4802-bde4-44d631e95f5a",
+   "https://store-images.s-microsoft.com/image/apps.8154.14029102287722773.9dfa6f35-35f7-4fab-82df-3ce3e92f68e3.594d8fbe-1110-492f-bd3d-fdceef0c054e"
+  ],
+  "features": [
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 24355487744,
+  "read": true
  },
  "9N604NGFJS4X": {
   "description": "Rayman Legends Retold Edição Deluxe inclui:\n- O jogo base\n- Rayman Origins: Enhanced Edition\n- O Pacote Retro, que inclui 4 roupas para Rayman, Globox, Barbara e Grande Minimus inspiradas pelos personagens do Rayman original lançado em 1995\n- A Galeria de Arte dentro do jogo\n\nPURA ALEGRIA DOS JOGOS DE PLATAFORMA\nSalte, plane e dê socos pelo caminho em mundos cheios de encantos e surpresas divertidas. Está a fim de uma mudança de ritmo? Mergulhe em fases musicais inesquecíveis, onde cada movimento precisa sincronizar com a batida para uma emoção com o poder do ritmo.\n\nJOGABILIDADE NOVA E APRIMORADA\nEnvolva-se em um mundo cheio de vida, reformulado com gráficos impressionantes. Uma seleção incrível de fases icônicas está de volta, junto com um misterioso e novo sexto domínio e 4 novas fases musicais. Prepare-se para viagens épicas em cima de dragões e teste suas habilidades na Caverna dos Desafios.\n\nUMA NOVA VERSÃO DE UMA HISTÓRIA ÉPICA\nJunte-se a Rayman e seus amigos em sua aventura mais ambiciosa até agora, para enfrentar um novo inimigo que está causando confusão no submundo. Cenas de história com vozes e uma trilha sonora expandida de Christophe Héral e Grant Kirkhope fazem a jornada ganhar vida, mesclando temas originais com novas composições.\n\n4 JOGADORES E DIVERSÃO LENDÁRIA\nJogue a aventura inteira cooperativamente com até 4 jogadores locais, participe de corridas por Lums ou derrube seus amigos para achar todos os Pitocos. O Kung Chute também está de volta com controles aprimorados, itens especiais e regras personalizáveis para horas de competição frenética.\n\nINCLUI RAYMAN ORIGINS: ENHANCED EDITION\n(Re)descubra o clássico jogo de plataformas, agora com gráficos 4K, novos itens colecionáveis e recompensas, além de várias melhorias de usabilidade.\n\nÉ necessário ter conexão com a internet, contas Ubisoft e Microsoft para poder acessar os recursos online.",
@@ -448,7 +488,18 @@
    "https://store-images.s-microsoft.com/image/apps.18197.14042379720486432.a8ad18ca-61fd-49cd-8f51-099da4650071.4992353f-238b-473c-9e79-ca441af696f1",
    "https://store-images.s-microsoft.com/image/apps.59874.14042379720486432.a8ad18ca-61fd-49cd-8f51-099da4650071.022735dc-d3f4-40de-80fe-cd80ac5cf448",
    "https://store-images.s-microsoft.com/image/apps.36821.14042379720486432.a8ad18ca-61fd-49cd-8f51-099da4650071.854904e3-2fce-4fa4-8798-834c053eb4eb"
-  ]
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-4)",
+   "Cooperação online (2-4)",
+   "Multijogadores locais do Xbox (2-4)",
+   "Multijogador online (2-4)",
+   "Multijogadores entre plataformas do Xbox",
+   "Um jogador",
+   "Cooperação entre plataformas do Xbox"
+  ],
+  "size": 3426787328,
+  "read": true
  },
  "9N8X5M303LB4": {
   "description": "LEGO®  Harry Potter™ Collection traz LEGO® Harry Potter™: Anos 1 a 4 e LEGO® Harry Potter™: Anos 5 a 7 juntos em um só jogo, agora remasterizado com gráficos aprimorados para Xbox Series X|S.\n\nEsta compilação traz a habilidade criativa de LEGO para junto do mundo expansivo de Harry Potter, com uma jornada emocionante cheia de feitiços, poções, quebra-cabeças, aulas, duelos e muito mais para jogadores de todas as idades.",
@@ -495,7 +546,23 @@
  },
  "9NCTX4DHL605": {
   "description": "Red Barrels convida você a experimentar um terror entorpecente, desta vez com amigos. Quer você passe pelos testes sozinho ou em equipe, se sobreviver o tempo suficiente e completar a terapia, Murkoff ficará feliz em deixá-lo partir... mas você será o mesmo?",
-  "publisher": "Red Barrels - Montreal"
+  "publisher": "Red Barrels - Montreal",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.59508.13556971193331098.eb1c71b3-0808-4bf4-ae17-c0fe9b119729.550c0dbd-19fa-4c6d-a392-2585a09ed9f0",
+   "https://store-images.s-microsoft.com/image/apps.40752.13556971193331098.eb1c71b3-0808-4bf4-ae17-c0fe9b119729.301a68a6-5d6e-4de4-8185-e6acaa0b93bc",
+   "https://store-images.s-microsoft.com/image/apps.45483.13556971193331098.eb1c71b3-0808-4bf4-ae17-c0fe9b119729.6694e468-179c-460d-b904-27f7aab1180f",
+   "https://store-images.s-microsoft.com/image/apps.5210.13556971193331098.eb1c71b3-0808-4bf4-ae17-c0fe9b119729.962483a7-b9d6-4b84-89c7-9ecce8c10682",
+   "https://store-images.s-microsoft.com/image/apps.44624.13556971193331098.eb1c71b3-0808-4bf4-ae17-c0fe9b119729.bddbe919-ff41-4a10-80a5-23c27f525f56"
+  ],
+  "features": [
+   "Cooperação online (2-4)",
+   "4K Ultra HD",
+   "Cooperação entre plataformas do Xbox",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 62772224000,
+  "read": true
  },
  "9NFB47H2SDRX": {
   "description": "Após um acontecimento trágico, Alfred embarca numa jornada em busca de aceitação. Nesta narrativa para um jogador ambientada na estrada, você vai conhecer lugares lindos, capturar memórias com sua câmera, conhecer personagens interessantes e até fazer novos amigos.\n\nDescubra novas histórias\nViva uma aventura em que sonhos desfeitos, perda e arrependimento se misturam com momentos de coragem, esperança e amizade verdadeira. Com a ajuda de dubladores renomados, conheça as vivências, crenças e dificuldades dos personagens que cruzam seu caminho.\n\nEmbarque numa jornada inesquecível\nExplore cenários deslumbrantes — de trilhas serenas no meio da floresta a desertos áridos e sufocantes. Examine e interaja com objetos para saber mais sobre o local e as pessoas que vivem nele. \n\nCapture memórias\nTire fotos com a velha câmera instantânea de Alfred para documentar a jornada e solucionar pequenos quebra-cabeças.\n\nRelembre momentos com seu verdadeiro amor\nCom trilha sonora original de Clark Aboud (Slay the Spire, Kind Words), jogue como Alfred e vivencie uma história de amor que transcende o tempo com sua querida Audrey.",
@@ -523,13 +590,18 @@
   "description": "Lizards Must Die 2\nLIZARDS MUST DIE 2 is a cooperative slasher action game, a high–quality continuation of the SENSATIONAL first part. Insidious lizards attacked the lands of the Rus again. HYPERBOREA is on fire and only the GLORIOUS HEROES can kick the invaders from their homeland.\n\nKIBORG\nKIBORG is a relentless rogue-lite beat’em up where you enhance your body with new cybernetic implants each run. You’ve been sent to the worst prison in the galaxy for crimes you didn’t commit. Death won’t provide an escape, but a violent reality show may offer a way out.",
   "publisher": "Sobaka Studio",
   "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.44994.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.1af23f2d-8479-445c-b4be-6443ac8ea7ca",
+   "https://store-images.s-microsoft.com/image/apps.3906.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.bebb9fd6-68f7-4812-9e22-91383a379cb8",
    "https://store-images.s-microsoft.com/image/apps.21085.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.2eb25f11-d9e6-4868-a321-cceaeaaadd44",
    "https://store-images.s-microsoft.com/image/apps.50447.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.fffbcc2c-a86e-4199-86e6-48e669bb4e0b",
-   "https://store-images.s-microsoft.com/image/apps.44994.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.1af23f2d-8479-445c-b4be-6443ac8ea7ca",
    "https://store-images.s-microsoft.com/image/apps.15021.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.ce53cf18-5581-4057-9569-2773f7211e50",
-   "https://store-images.s-microsoft.com/image/apps.3906.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.bebb9fd6-68f7-4812-9e22-91383a379cb8",
    "https://store-images.s-microsoft.com/image/apps.33086.13640441675242761.8664763c-b220-4b3c-9d60-4833f6dfb200.c46ad858-62f9-4dd2-991b-e17f806ace4d"
-  ]
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 31208255488,
+  "read": true
  },
  "9NH019ZFFHTV": {
   "description": "Car Mechanic Simulator 2021 é uma nova produção com uma base de jogadores bem estabelecida. Comece como um novo proprietário de uma garagem de carros e trilhe seu caminho para o império destes serviços. Suje as mãos em um jogo de simulação altamente realista com grande atenção aos detalhes. Prepare-se para trabalhar com mais de 4000 peças exclusivas e mais de 72 carros. Arregace as mangas e mergulhe no ambiente de garagem altamente realista. Expanda sua gama de serviços investindo em novos espaços de trabalho e equipamentos. Repare, conserte, teste, pinte, ajuste e reconstrua carros. Faça uma visita a uma nova casa de leilões e compre carros em várias condições. Se estiver com sorte, você pode testá-lo em galpões. Alguns deles podem conter jóias escondidas - se você puder encontrá-las. O número infinito de pedidos irá mantê-lo ocupado por um tempo. Se você estiver pronto para um desafio maior – tente as missões de história especialmente criadas. Cada missão oferece um conjunto único de requisitos e desafios que você precisa enfrentar. Quando você terminar de atualizar sua oficina, é hora de projetar um carro. Economize algum dinheiro, compre seu próprio carro e torne-o impecável. Transforme a carcaça enferrujada de um carro a um veículo em perfeitas condições. É hora de sujar suas mãos!",
@@ -629,7 +701,23 @@
  },
  "9NR0078R07SM": {
   "description": "Anime qualquer festa, reunião de família, ou happy hour com o pessoal do trabalho com o The Jackbox Decade Bundle! O pacote traz todos os 50 dos Party Packs 1 a 10 com um preço baixo. Curta títulos clássicos da Jackbox como Quiplash, Trivia Murder Party e Tee K.O ou experimente uma preciosidade pouco conhecida, como Job Job, Role Models ou Monster Seeking Monster. A melhor parte? Com a Jackbox Games, seu celular serve de controle, então não precisa de nenhum equipamento especial.",
-  "publisher": "Jackbox Games, Inc."
+  "publisher": "Jackbox Games, Inc.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.1428.13764055840626376.3383178c-97be-4107-a55f-50bc4ce8b097.77b64eff-59d7-4605-9d23-ca205468dbd1",
+   "https://store-images.s-microsoft.com/image/apps.38151.13764055840626376.3383178c-97be-4107-a55f-50bc4ce8b097.edf05ae4-55b7-4c77-990d-b4051b3d6a5e",
+   "https://store-images.s-microsoft.com/image/apps.2640.13764055840626376.3383178c-97be-4107-a55f-50bc4ce8b097.86be3056-e442-43b5-bfb8-af515fda6565",
+   "https://store-images.s-microsoft.com/image/apps.12614.13764055840626376.3383178c-97be-4107-a55f-50bc4ce8b097.a5c1fb4a-952c-468a-9f76-68f457466309",
+   "https://store-images.s-microsoft.com/image/apps.22059.13764055840626376.3383178c-97be-4107-a55f-50bc4ce8b097.07866747-700c-4cb3-a965-ea2c2a72d8ca",
+   "https://store-images.s-microsoft.com/image/apps.4991.13764055840626376.3383178c-97be-4107-a55f-50bc4ce8b097.f22be220-052c-407e-a91b-484abf37b7c7"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-10)",
+   "Multijogadores locais do Xbox (2-10)",
+   "Um jogador",
+   "Tela compartilhada/dividida"
+  ],
+  "size": 3221225472,
+  "read": true
  },
  "9NR0GCBSLDW4": {
   "description": "Projete sua loja otimizando eficiência e estética. Defina onde exibir os produtos, gerencie os corredores e garanta uma experiência de compra fluida para seus clientes.\nFaça pedidos de estoque usando um computador no jogo. Desembale os produtos, organize-os no depósito e coloque-os nas prateleiras, geladeiras e freezers.\nEscaneie os itens, receba pagamentos em dinheiro ou cartão e garanta que os clientes saiam satisfeitos com a experiência de compra e pagamento.\nNavegue pelas complexidades de um mercado em tempo real. Compre produtos quando os preços caírem e defina os melhores preços de venda para equilibrar a satisfação do cliente com os lucros.\nConforme acumular lucros, considere reinvestir. Expanda o espaço físico da sua loja, melhore os interiores e adapte-se constantemente às exigências do mercado varejista.\nPersonalize sua loja para torná-la única. Customize os pisos, pinte as paredes, coloque placas de categoria e mais.\nNem todos os clientes visitam sua loja pessoalmente. Receba pedidos online, prepare os pacotes e entregue-os pessoalmente.\nCansado de pagar taxas de entrega ou procurando preços com desconto? Visite os mercados locais para conseguir as melhores ofertas.\nFaça sua loja brilhar. Limpe o chão, jogue o lixo fora e lustre as janelas para deixar sua loja brilhando.\nNem todos são clientes pagantes. Use ferramentas de segurança como câmeras e alarmes ou contrate seguranças para manter sua loja segura contra furtos.\n\"Supermarket Simulator\" é uma simulação tranquila em primeira pessoa onde cada detalhe de administrar um supermercado ganha vida.\nNo \"Supermarket Simulator\", cada decisão importa. Você vai corresponder ao desafio, transformando um estabelecimento modesto em uma potência do varejo, tudo isso equilibrando a satisfação do cliente e as finanças?",
@@ -893,11 +981,41 @@
  },
  "9P2Q1J59T4V8": {
   "description": "Entre no lugar de Baki Hanma neste cheio de ação jogo de luta anime 2D.\n\nEste pacote inclui o DLC Musashi, uma batalha totalmente nova inspirada na última temporada, Baki Dou.\n\nEntre na arena para um confronto intenso, onde Baki enfrenta o lendário espadachim em uma luta brutal de altíssimo risco. Novos visuais, novas animações e um duelo inesquecível aguardam.",
-  "publisher": "Purple Play LLC"
+  "publisher": "Purple Play LLC",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.6665.14553245124997163.e9586d50-72f3-4e3b-869b-fa2c7ccea8ba.2a58c8d0-6992-43d2-adf6-05283ce00f79",
+   "https://store-images.s-microsoft.com/image/apps.36725.14553245124997163.e9586d50-72f3-4e3b-869b-fa2c7ccea8ba.0de86243-2daf-4887-be9b-766ced8839f4",
+   "https://store-images.s-microsoft.com/image/apps.54378.14553245124997163.6b85ef83-0e1f-473b-8fea-51df1ceb0181.f8285e52-0115-4a2f-bbf0-752245ecfd2b",
+   "https://store-images.s-microsoft.com/image/apps.26512.14553245124997163.6b85ef83-0e1f-473b-8fea-51df1ceb0181.6cbcab58-b30d-4b7d-a8ff-d5ea3dba1f8d",
+   "https://store-images.s-microsoft.com/image/apps.44414.14553245124997163.6b85ef83-0e1f-473b-8fea-51df1ceb0181.4826ef1f-3c94-497b-accd-5c34ff21ad67",
+   "https://store-images.s-microsoft.com/image/apps.58714.14553245124997163.6b85ef83-0e1f-473b-8fea-51df1ceb0181.89a8926b-28a6-4cbf-952c-7777ba8e8b2b"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 3229007872,
+  "read": true
  },
  "9P3H2PVZZPSD": {
   "description": "ICARUS: Console Edition \nAterrisse em ICARUS, um planeta arruinado devido a uma falha de terraformação. O lugar que deveria ter virado o segundo lar da humanidade agora é uma fronteira hostil com céus tóxicos, uma fauna violenta e tempestades implacáveis. Cada lançamento da órbita resulta numa luta por sobrevivência. Construa abrigos, crie armas, cace alimento, e busque sua fortuna através de materiais exóticos. \nSobreviva por conta própria ou em grupos de até 4 jogadores neste rigoroso jogo de sobrevivência JxA do criador de DayZ. \nA Expansão Novas Fronteiras está incluída desde o começo, transformando ICARUS: Console Edition em uma experiência de sobrevivência mais vasta e mortal, mas também mais gratificante. Descubra novos mapas, missões, criaturas e recompensas. \n________________________________________ \nUM PLANETA QUE REVIDA \nICARUS resiste à sua presença, com uma atmosfera venenosa, tempestades de raios que destroem estruturas, incêndios que se alastram descontrolados, e predadores que espreitam nas sombras. Parece que o próprio planeta quer expulsar você de volta para a órbita. \n· Com a adição de Novas Fronteiras desde o começo, você pode explorar dois mapas de 64 km2 com terrenos feitos manualmente, incluindo florestas, montanhas, desertos e cavernas \n· Extraia recursos de cada árvore, pedra e criatura \n· Adapte-se ao clima extremo e a desastres naturais \n________________________________________ \nINCLUI NOVAS FRONTEIRAS \nA região de Prometheus, antes isolada pela ADU, agora está aberta. A terraformação falhou completamente neste lugar, deixando as paisagens alienígenas intactas, porém distorcidas. Essa expansão amplia ICARUS para muito além de suas fronteiras originais: \n· Novos mapas e biomas: Prados alienígenas, desertos vulcânicos de lava e pântanos perigosos \n· Seis missões narrativas: Uma história se desenrola em Prometheus conforme você persegue o informante misterioso da ADU \n· Novas criaturas: Encare Needlers, Dracs, Dreadwings e outros superpredadores mutantes que evoluíram para dominar essas regiões \n· Novos exóticos: Descubra um novo exótico volátil que causa efeitos únicos na flora, além de novas plantas exóticas e mais de 30 itens de oficina adicionais \n· Novos itens e recursos: Minere obsidiana, argila, escória, miasma cristalizado e gelo superresfriado; crie mais de 100 itens novos, incluindo armas, alimentos, receitas e níveis de construção \n________________________________________ \nTRÊS MANEIRAS DE SOBREVIVER \n· Mundo Aberto: Estabeleça bases permanentes e explore livremente \n· Missões: Contratos de tempo limitado em que a extração é tudo \n· Postos Avançados: Zonas de baixa pressão para usar a criatividade e experimentar com suas criações \n________________________________________ \nPROGRESSÃO E RECOMPENSAS \n· Árvore Tecnológica e Talentos: Evolua de ferramentas primitivas para tecnologias avançadas \n· Especialização: Escolha um foco entre caçador, construtor ou sobrevivencialista \n· Oficina Orbital: Negocie materiais exóticos em troca de equipamentos e melhorias permanentes \nMateriais exóticos continuam sendo o prêmio máximo: raros, instáveis e mortais para se obter. \n________________________________________ \nSOLO OU COOPERATIVO \nAté 4 jogadores podem ir em cada lançamento, combinando suas habilidades e recursos para sobreviver. Prefere fazer tudo sozinho? Sobreviva solo com uma Árvore de Talentos Solo para encarar o desafio máximo. \nObservação: ICARUS: Console Edition não é compatível com jogo entre plataformas.",
-  "publisher": "GRIP Studios"
+  "publisher": "GRIP Studios",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.20066.14542525630859903.85c6d474-5d02-498b-aab0-48af31d8faaa.23b8f04a-5f00-469e-b241-71941e5b54d2",
+   "https://store-images.s-microsoft.com/image/apps.3670.14542525630859903.85c6d474-5d02-498b-aab0-48af31d8faaa.e7979226-56c4-4586-9765-caf5267845a8",
+   "https://store-images.s-microsoft.com/image/apps.45331.14542525630859903.85c6d474-5d02-498b-aab0-48af31d8faaa.4dbcea11-c7c5-4741-82b9-159ac2071d73",
+   "https://store-images.s-microsoft.com/image/apps.20052.14542525630859903.85c6d474-5d02-498b-aab0-48af31d8faaa.66b4d3dd-cd71-40cf-8e6c-6ccfd1795e7b",
+   "https://store-images.s-microsoft.com/image/apps.28831.14542525630859903.85c6d474-5d02-498b-aab0-48af31d8faaa.dcec5025-ea8c-4241-af7d-d47e659e5a8f",
+   "https://store-images.s-microsoft.com/image/apps.9508.14542525630859903.85c6d474-5d02-498b-aab0-48af31d8faaa.0a39118b-8b5a-4520-baa2-c395ed2b7597"
+  ],
+  "features": [
+   "Cooperação online (2-4)",
+   "4K Ultra HD",
+   "Um jogador",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 41014546432,
+  "read": true
  },
  "9P3LV9QLHZNC": {
   "description": "Discover two cozy adventures in one bundle!\n\nSAVOURY CASCADE\nStep into a delicious match-3 adventure about cooking, family recipes, and running your own little café. Learn new recipes in Cooking School, match ingredients to complete orders, and put your skills to work in the story mode. Unlock kitchen upgrades, build your recipe collection, and help your café thrive.\n\nTHE WITCH’S ERRAND\nBecome the new helper of Mirta, a kind but absent-minded witch, in a cozy hidden-object adventure. Search enchanting scenes, piece together a scattered map, brew potions, and solve puzzles as you explore a witch’s house, ancient ruins, and mysterious forests. Find secret books, rare beetles, and dragon eggs to uncover hidden places.\n\nThis bundle includes the full games Savoury Cascade and The Witch’s Errand.\n\nLanguage support varies by game. Please check each game’s individual store page for its supported languages.",
@@ -1034,7 +1152,23 @@
  },
  "9P6QH9KLFHWF": {
   "description": "Junte-se ao Sonic em uma aventura de outro mundo a toda velocidade em Sonic Colors Ultimate! O Dr. Eggman construiu um imenso parque de diversões interestelar cheio de passeios incríveis e atrações coloridas - mas tudo é movido pela energia dos \"Wisps\", uma raça alienígena que o vilão capturou. Use a super velocidade do Sonic para libertar os Wisps e aprender os segredos dos seus poderes fantásticos enquanto explora seis mundos únicos e coloridos, cada um repleto de inimigos perigosos e obstáculos a superar. Agora com deslumbrantes visuais aprimorados, recursos adicionais, novos modos e jogabilidade melhorada, esta é a experiência definitiva de Sonic Colors. Essa jornada empolgante para salvar os Wisps vai testar o Sonic, mas com a ajuda deles - e a sua - ele conseguirá encarar qualquer prova!",
-  "publisher": "SEGA"
+  "publisher": "SEGA",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.40122.14615257276735916.b3339586-4f03-4b2e-80f5-5250b3ba8a4e.b25c0edc-6eb2-4cea-82bf-7342ae6812dc",
+   "https://store-images.s-microsoft.com/image/apps.55815.14615257276735916.b3339586-4f03-4b2e-80f5-5250b3ba8a4e.8a859915-4daa-42ef-a0ff-a0982e875c50",
+   "https://store-images.s-microsoft.com/image/apps.28432.14615257276735916.b3339586-4f03-4b2e-80f5-5250b3ba8a4e.167d06ac-f37d-4c0b-972e-902a72557b6e",
+   "https://store-images.s-microsoft.com/image/apps.61389.14615257276735916.b3339586-4f03-4b2e-80f5-5250b3ba8a4e.f50ae35a-d1cc-4bdc-8fca-b4ec3c43a73d",
+   "https://store-images.s-microsoft.com/image/apps.50244.14615257276735916.b3339586-4f03-4b2e-80f5-5250b3ba8a4e.565a3545-2652-4e5e-950b-14d0e200595c",
+   "https://store-images.s-microsoft.com/image/apps.12196.14615257276735916.b3339586-4f03-4b2e-80f5-5250b3ba8a4e.e6843e17-5497-4ab2-bd53-741d21356ed5"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Multijogadores locais do Xbox (2-2)",
+   "4K Ultra HD",
+   "Um jogador"
+  ],
+  "size": 9680699392,
+  "read": true
  },
  "9P71R0QH1TZF": {
   "description": "Zumba World – The Crazy Marble Dimension combina a emoção dos clássicos jogos de bolinhas de gude com um mundo central para explorar! Corra com seu avatar carregado de bolinhas de gude por uma praça central movimentada, repleta de portais para quatro reinos malucos:\n\n• Campos de Futebol: Defenda a linha do gol contra as bolinhas de gude que avançam em direção ao gol.\n\n• Reino dos Doces: Impeça as esferas de doces de invadirem o portão açucarado.\n\n• Órbita Galáctica: Evite que as bolinhas de gude cósmicas e os planetas errantes se percam no vazio.\n\n• Cordilheira Jurássica: Impeça as bolinhas de gude pré-históricas de despencarem do penhasco vulcânico.\n\nEscolha um portal de nível, posicione-se no centro dos caminhos sinuosos e lance bolinhas de gude para alinhar três ou mais bolinhas idênticas. Desencadeie combos espetaculares, elimine cada onda antes que ela atinja seu limite e ganhe até três estrelas por nível.\n\nA cada dez níveis, retorne ao centro e avance para a próxima zona. Descubra atalhos escondidos, desbloqueie desafios bônus e colete fichas especiais que revelam os segredos da Pista de Bolinhas de Gude. Cada fase apresenta cores de bolinhas de gude, formatos de pista, obstáculos móveis e velocidades crescentes exclusivos — nenhuma corrida é igual à outra!\n\nViciante, perfeito para toda a família e com infinitas possibilidades de rejogabilidade, Zumba World: Marble Run desafia você a dominar a magia das bolinhas de gude em quatro temas completamente diferentes.",
@@ -1139,7 +1273,25 @@
  },
  "9P9LFPWS0HC0": {
   "description": "Entre no mundo do horror cooperativo de sobrevivência com quatro pesadelos de inspiração retro, incluindo o novo Outbreak: Endless Nightmares, Outbreak: Epidemic, Outbreak: The New Nightmare e Outbreak. Esta antologia inclui as versões da próxima geração e da geração anterior de cada jogo. Procure suprimentos, resolva quebra-cabeças aterrorizantes e leve a luta até os mortos-vivos por cima do ombro, com câmera fixa, primeira pessoa e vistas aéreas. Leve seus sobreviventes para a segurança em meio ao apocalipse zumbi ou morra tentando!",
-  "publisher": "Dead Drop Studios LLC"
+  "publisher": "Dead Drop Studios LLC",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.59294.13546512668742525.8e26625c-e2cb-47f6-8a5d-7b76e9e071f2.ac180bfa-ad37-4111-8f1a-fb55d0124f0a",
+   "https://store-images.s-microsoft.com/image/apps.6235.13546512668742525.8e26625c-e2cb-47f6-8a5d-7b76e9e071f2.4e8e01a5-a0a4-4ca4-8207-f909d0b79cff",
+   "https://store-images.s-microsoft.com/image/apps.42787.13546512668742525.8e26625c-e2cb-47f6-8a5d-7b76e9e071f2.73883040-bb80-4077-8de2-b051f43b8d81",
+   "https://store-images.s-microsoft.com/image/apps.4866.13546512668742525.8e26625c-e2cb-47f6-8a5d-7b76e9e071f2.52005f45-3039-4e68-8e5e-f241ed6fee57",
+   "https://store-images.s-microsoft.com/image/apps.28541.13546512668742525.8e26625c-e2cb-47f6-8a5d-7b76e9e071f2.266d303a-f9dd-4f1e-99a1-e3411b60b68c",
+   "https://store-images.s-microsoft.com/image/apps.55577.13546512668742525.8e26625c-e2cb-47f6-8a5d-7b76e9e071f2.fea4ca25-62af-40ac-ba17-2a40a90a8dfd"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "4K Ultra HD",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 12522835968,
+  "read": true
  },
  "9P9SF1VCFPBD": {
   "description": "Heart of Darkness Collection é a experiência definitiva de Legacy of Kain, com Legacy of Kain: Defiance Remastered, Edição Deluxe, e Legacy of Kain: Ascendance, tudo em um só pacote.\nRetorne ao mundo sombrio de Nosgoth e reviva a luta dramática entre Kain e Raziel em Legacy of Kain: Defiance Remastered, Edição Deluxe, atualizada com melhorias modernas e conteúdo bônus exclusivo. Depois, mergulhe em Legacy of Kain: Ascendance, um jogo de plataforma de ação 2D, e explore uma Nosgoth como você nunca viu.",
@@ -1386,13 +1538,19 @@
   "description": "Depois da breve paz após as guerras dos portais que devastaram o país, novos ventos de guerra ameaçam os seus habitantes quando o novo rei de Imperia juntamente com o Reino Sagrado iniciaram uma guerra contra os não-humanos, usando os serviços de um dos Últimos Feiticeiros de Arborea: Trece XIII e seus generais, é o momento da profecia, um escolhido unirá homens e animais para trazer a paz. Bem-vindo ao mundo de Arborea, bem-vindo a Barbarian Saga: The Beastmaster.",
   "publisher": "Selecta Play",
   "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.5951.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.c76eb451-b646-4652-9155-0edb2f392d98",
+   "https://store-images.s-microsoft.com/image/apps.55084.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.6e8d8298-1066-4c91-be4b-27fcfe12ef1f",
    "https://store-images.s-microsoft.com/image/apps.6882.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.04c4dd7c-2b25-48d8-9ee7-71cc2b207740",
    "https://store-images.s-microsoft.com/image/apps.54332.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.a9c27a54-3daf-44fa-a09f-064190e81dd3",
    "https://store-images.s-microsoft.com/image/apps.35353.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.0d90b211-9b8a-4e80-ad97-0593b17eb4b8",
-   "https://store-images.s-microsoft.com/image/apps.44627.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.8c41fef2-007a-488a-84ef-b6d0f2d02f53",
-   "https://store-images.s-microsoft.com/image/apps.58369.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.aeacce4c-e70b-4676-97d5-ffbca269c447",
-   "https://store-images.s-microsoft.com/image/apps.30005.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.8a848f0c-3290-470d-877d-099eb6986fb5"
-  ]
+   "https://store-images.s-microsoft.com/image/apps.44627.14222670207877662.710a7867-ce30-4f03-975d-0637b0fb252d.8c41fef2-007a-488a-84ef-b6d0f2d02f53"
+  ],
+  "features": [
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 1341407232,
+  "read": true
  },
  "9PJWRQRJTHNT": {
   "description": "O Party Pack está de volta!\n\nO Jackbox Party Pack 11 leva você e seu grupo para a melhor linha temporal do pandemônio dos jogos de festa. Seja você um titã das trivias, um gênio das piadas ou o detetive disfarçado de residente do seu grupo de amigos, este pacote agradará a todos. Não precisa de outros controles: os jogadores entram no jogo usando celulares, tablets ou computadores! \n\nCinco jogos inéditos vão mudar o jeito que você se diverte no fim desse ano e quando quiser:\n\nDoominate (escrita): Pegue uma situação perfeitamente adorável e destrua-a neste jogo de piadas mano a mano, onde é ótimo ser péssimo. Em Doominate participam de 3 a 8 jogadores.\n\nHear Say (efeitos sonoros): Grave efeitos sonoros e diálogos diretamente do celular num jogo inspirado em sonoplastia, onde o riso é a trilha sonora. Depois veja suas vozes ganharem vida numa série de vídeos curtos! Hear Say aceita de 2 a 8 jogadores. \n\nCookie Haus (desenho): Jogue nosso jogo de desenho mais aconchegante e excêntrico até então, atendendo pedidos de biscoitos para clientes incomuns. Não jogue com o estômago vazio! Em Cookie Haus jogam de 3 a 8 jogadores.\n\nSuspectives (dedução social): Um jogador cometeu um crime secretamente e as provas vêm das respostas do seu interrogatório! Analise as pistas, alegue inocência (mesmo que esteja mentindo) e leve seus amigos a julgamento. Suspectives aceita de 4 a 8 jogadores.\n\nLegends of Trivia (quiz): Monte uma equipe e coloque seus conhecimentos de trivia à prova num mundo fantástico e perigoso! Trabalho em equipe! Monstros! Que tal encarar um dos jogos de conhecimentos gerais? Legends of Trivia aceita de 1 a 6 jogadores.",
@@ -1437,7 +1595,21 @@
  },
  "9PKMHXWGWX83": {
   "description": "Tenha a melhor experiência de canto com Let’s Sing Country Platinum Edition. Ela conta com uma cópia de Let’s Sing Country e o Let's Sing Song Pass, que dá acesso a todo o conteúdo de DLC.  \r\nAssuma o microfone, entre no palco virtual e cante novos sucessos ou os maiores clássicos de todos os tempos! A versão mais recente de Let's Sing traz artistas como:\r\n\r\n\r\nBebe Rexha e Florida Georgia Line - Meant to Be, Rascal Flatts - These Days, Chris Janson - Buy Me A Boat,  Joe Nichols - Sunny and 75, Corona - Rhythm of the Night, Gala - Freed from Desire, Technotronic - Pump Up The Jam\r\n... e muito mais.\r\n\r\n- Mais de 60 músicas\r\n- Cante sozinho ou com até quatro jogadores\r\n- 5 modos de jogo\r\n- Microfone no app: use o seu telefone como microfone",
-  "publisher": "Deep Silver"
+  "publisher": "Deep Silver",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.15595.14259687348211308.28915858-bba2-4106-9eb8-83eb4d1b60f4.58ea24ee-3f73-4dca-84be-be57eea6b3f0",
+   "https://store-images.s-microsoft.com/image/apps.27245.14259687348211308.28915858-bba2-4106-9eb8-83eb4d1b60f4.9f16f648-6cd1-4610-bb13-568978755fd6",
+   "https://store-images.s-microsoft.com/image/apps.62414.14259687348211308.28915858-bba2-4106-9eb8-83eb4d1b60f4.ca5baf61-4791-4f27-a290-09e4c9c968d3",
+   "https://store-images.s-microsoft.com/image/apps.31021.14259687348211308.28915858-bba2-4106-9eb8-83eb4d1b60f4.635d40f4-4b25-4f87-a9de-4c10fe501358",
+   "https://store-images.s-microsoft.com/image/apps.21753.14259687348211308.28915858-bba2-4106-9eb8-83eb4d1b60f4.9a572d13-8d20-4522-88d5-86d752ea4935"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Multijogadores locais do Xbox (2-4)",
+   "Um jogador"
+  ],
+  "size": 3272593408,
+  "read": true
  },
  "9PMQDM08SNK9": {
   "description": "De aviões leves a jatos robustos, planadores e helicópteros, pilote aeronaves altamente detalhadas e precisas na Edição do 40º Aniversário do Microsoft Flight Simulator. O mundo está ao seu alcance.\r\n\r\nA Edição do 40º Aniversário do Microsoft Flight Simulator conta com 37 aeronaves, planadores e helicópteros com modelos de voo exclusivos, 25 aeroportos feitos do zero, 4 aeroportos comerciais clássicos, 14 heliportos e 15 aeroportos de planadores.\r\n\r\nO Microsoft Flight Simulator tem cumprido seu papel com os amantes da aviação por todo o mundo por 40 anos. Celebre a premiada franquia com a Edição do 40º Aniversário, repleta de novos recursos, aeronaves e conteúdos que abrangem a história da aviação.\r\n\r\nO mundo está ao seu alcance.\r\n• Paisagens vívidas e detalhadas – Mergulhe no nosso planeta belo e vasto com mais de 1,5 bilhão de construções, 2 trilhões de árvores, montanhas, estradas, rios e muito mais.\r\n•\tMundo dinâmico – A Terra está sempre mudando, inclusive no Microsoft Flight Simulator, com tráfego real, condições climáticas em tempo real e animais.\r\nGanhe suas asas.\r\n•\tAeronaves – Aperfeiçoe suas habilidades de piloto com uma variedade de aviões que vão de aeronaves leves a jatos comerciais com modelos de voos abrangentes. Todas as aeronaves incluem cabines de pilotagem fiéis e instrumentação realista.\r\n•\tNovo sistema de checklist – De profissional a iniciante, ajuste o seu nível desde um voo completamente manual até um totalmente assistido por checklists e orientações destacadas e interativas dos instrumentos.\r\nTeste suas habilidades.\r\n•\tCondições climáticas reais – O novo mecanismo de condições climáticas permite ativar o modo de condições climáticas do mundo real, em tempo real, incluindo informações precisas de direção e velocidade do vento, temperatura, umidade, chuva e mais.\r\n•\tNovo mecanismo de dia e noite – Voe a qualquer hora do dia ou do ano, permitindo o voo VFR noturno, regras de voo visual e navegação.\r\n•\tModelagem aerodinâmica – Com mecanismos de física de última geração e mais de 1000 superfícies de controle por aeronave, a experiência será perfeitamente realista.\r\n\r\nA atualização da Edição do 40º Aniversário inclui:\r\n•\t1 Airbus A310 Airliner realista\r\n•\t2 helicópteros e 14 heliportos\r\n•\t2 planadores e 15 aeroportos de planadores\r\n•\t7 aeronaves históricas famosas, incluindo a Hughes H-4 Hercules (também conhecida como Spruce Goose)\r\n•\t4 aeroportos comerciais clássicos\r\n•\t24 missões clássicas do passado da franquia",
@@ -1626,7 +1798,21 @@
  },
  "BZRB09RQK88P": {
   "description": "É o Scribblenauts em ritmo de festa! Use a sua imaginação e vá fundo neste insuperável embate de múltiplos jogadores! Curta esta experiência festiva dos Scribblenauts, concorrendo com mais de 30,000 objetos do extenso dicionário Scribblenauts a fim de superar seu oponente em mais de 25 mini-jogos!\r\n\r\n• Jogue sozinho ou com até 4 amigos no Modo Embate, traçando sua vitória através do uso de cartas estratégicas e de seu poder criativo. \r\n• Dispute contra um amigo ou contra a CPU no Modo Versus.\r\n• Libere sua imaginação na Caixa de Areia - Crie qualquer coisa nos 8 diferentes níveis e veja o que acontece, seja jogando sozinho ou com um amigo.\r\n• Crie seu próprio Scribblenauta desbloqueando centenas de trajes divertidos e veículos.",
-  "publisher": "Warner Bros. Games"
+  "publisher": "Warner Bros. Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.1797.63841542570664378.9ea70363-66be-4d55-a706-119b27917d1e.764e9749-93f7-4cc0-b37c-f5ded788e8ac",
+   "https://store-images.s-microsoft.com/image/apps.19119.63841542570664378.9ea70363-66be-4d55-a706-119b27917d1e.fd8f9aee-1f25-4abd-84b2-c3b90291309e",
+   "https://store-images.s-microsoft.com/image/apps.46512.63841542570664378.9ea70363-66be-4d55-a706-119b27917d1e.4ed7b4e0-1db4-4e97-b9eb-1223e118a0e1",
+   "https://store-images.s-microsoft.com/image/apps.883.63841542570664378.9ea70363-66be-4d55-a706-119b27917d1e.c6ed53c4-38b1-4294-a526-e3ecf5e9189e",
+   "https://store-images.s-microsoft.com/image/apps.16507.63841542570664378.9ea70363-66be-4d55-a706-119b27917d1e.12106fa9-70c6-4aa9-8be7-7650318d0ba0",
+   "https://store-images.s-microsoft.com/image/apps.57489.63841542570664378.9ea70363-66be-4d55-a706-119b27917d1e.d40b5254-38a9-4453-8b5b-0cadbe8b4630"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-4)",
+   "Tela compartilhada/dividida"
+  ],
+  "size": 1538334720,
+  "read": true
  },
  "C0C3QC3J5JX2": {
   "description": "Mergulhe nos universos encantados do platformer quebra-cabeça indie Seasons after Fall e da ação RPG indie Shiness: the Lightning Kindgom em horas de jogabilidade eletrizante e exploração mágica.\n\nSeasons After Fall é um quebra-cabeça 2D em plataforma, para você mergulhar em um cativante universo e explorar um reino governado pela magia e pela natureza. Com suas habilidades para mudar as estações, você pode alterar o mundo à sua volta: congele rios no inverno, cultive plantas no verão e muito mais!\n\nShiness é um jogo de RPG que o guia em uma jornada por um universo à beira do colapso. Após um pouso forçado forçado numa ilha hostil, você irá encontrar-se em um conflito entre diversos reinos. Enfrentará inimigos perigosos em lutas dinâmicas, misturará magia com jogos de luta tradicionais. Ganhe experiência para seus personagens evoluírem, aprenda novas habilidades e feitiços empolgantes.",

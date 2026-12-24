@@ -85,7 +85,18 @@
    "https://store-images.s-microsoft.com/image/apps.54667.13871433963189546.a1636e0a-4a62-4a8a-b491-09d2452a1e26.986dce13-89bc-4407-b6c1-3442c4011f00",
    "https://store-images.s-microsoft.com/image/apps.55618.13871433963189546.a1636e0a-4a62-4a8a-b491-09d2452a1e26.285c15d0-0a3f-4f63-936c-824c48d9bb4b",
    "https://store-images.s-microsoft.com/image/apps.7382.13871433963189546.a1636e0a-4a62-4a8a-b491-09d2452a1e26.292d534a-55c9-4544-818e-989f8e1ef111"
-  ]
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "Ray Tracing",
+   "60fps+",
+   "Dolby Atmos",
+   "Otimizado para o Xbox Series X|S",
+   "Xbox Play Anywhere"
+  ],
+  "size": 11024044032,
+  "read": true
  },
  "9N1GRKDGJ51F": {
   "description": "SubwaySim 2: Hamburg Edition reúne SubwaySim 2 e os dois DLC de Hamburgo AL1 e DT4 num único pacote para todos os fãs de metro.\n\nExplora as linhas U1/U3 de Berlim e a linha U3 de Hamburgo, com um comportamento de condução autêntico e um ciclo dia-noite dinâmico. Assume os comandos do A3L92 e do HK em Berlim e do DT5 em duas variantes em Hamburgo, e expande a tua frota de Hamburgo com a locomotiva a baterias AL1 e o DT4.\n\nA AL1 abre áreas totalmente novas da rede de Hamburgo: troços de via e locais que não são acessíveis durante o serviço regular, incluindo a oficina de manutenção de via de Saarlandstraße. Em nove cenários dedicados, vais realizar manobras, transferências de veículos e missões especiais relacionadas com obras e grandes eventos, bem como tarefas e situações operacionais especiais na linha U4.\n\nO DT4 traz para SubwaySim 2 mais uma série de comboios da HOCHBAHN. Desde o final dos anos 80, este comboio faz parte da paisagem urbana de Hamburgo, e agora podes finalmente assumir tu próprio os comandos.",
@@ -143,7 +154,24 @@
  },
  "9N4RBWQ471VX": {
   "description": "A Definitive Edition oferece a experiência derradeira aos jogadores de Outward.\r\n\r\nNão é apenas uma revisão visual, mas combina naturalmente as novas mecânicas e funcionalidades de Outward e dos DLCs, Os Soroboreanos e Os Três Irmãos, para parecer uma experiência totalmente nova. Além de novas armas, calaboiços e mecânicas exclusivas dos DLCs, também podes contar com melhorias de qualidade de vida. Aventureiros, agora é a tua melhor hipótese de explorar o mundo de Aurai!\r\n\r\nOutward oferece uma experiência RPG imersiva alinhada com jogabilidade de sobrevivência, a oferecer desafios recompensadores até aos jogadores mais ávidos.\r\n\r\n• Um simples viajante\r\nComo um simples viajante, não terás apenas de esconder ou defender-te de criaturas ameaçadoras, mas também enfrentar condições ambientais perigosas, protegeres-te contra doenças infeciosas, dormir o suficiente e manteres-te hidratado. Embarca em arriscadas expedições por terras bravias para alcançar novas cidades, cumprir missões variadas e descobrir calaboiços escondidos a fervilharem com inimigos formidáveis.\r\n\r\n• Faz-te aos desafios sozinho ou em co-op\r\nPara conseguires sobreviver ao mundo deslumbrante, porém mortífero de Aurai, terás de ser ardiloso, esperto e preparado. Prepara estratégias diversas para derrotares os teus inimigos e não descures das tuas necessidades básicas, a partilhar a tua jornada com um amigo, localmente ou online.\r\n\r\n• Mecânica de construção de cidade: Reconstruir Sirocco: \r\nDeixa a tua marca em Aurai ao ajudares a população sobreviver neste mundo impiedoso! Com a nova mecânica de Construção de Cidade, tornas-te parte da reconstrução do Campo de Refugiados em Nova Sirocco.\r\n\r\n• Sistema de encantamento\r\nArma-te e fica mais forte ao melhorares as tuas armas, acessórios e armaduras através do sistema de encantamento! Para aumentar o dano causado, a resistência ambiental, dano elemental, personalização e mais, encontrarás o encantamento perfeito dentro de 85 receitas.",
-  "publisher": "Prime Matter"
+  "publisher": "Prime Matter",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.11093.13977573392066131.36d2195e-d570-4a73-8ab0-644157e732d3.512752af-a254-40e4-a29d-abcf462885dd",
+   "https://store-images.s-microsoft.com/image/apps.7948.13977573392066131.36d2195e-d570-4a73-8ab0-644157e732d3.d3147449-fe7d-4e94-bf01-1a917de53070",
+   "https://store-images.s-microsoft.com/image/apps.54848.13977573392066131.36d2195e-d570-4a73-8ab0-644157e732d3.6fdc7180-c70f-4507-8dce-8144be41bac7",
+   "https://store-images.s-microsoft.com/image/apps.43795.13977573392066131.36d2195e-d570-4a73-8ab0-644157e732d3.d8da8e3d-0396-44ba-b7a9-1d7706612b7e",
+   "https://store-images.s-microsoft.com/image/apps.50921.13977573392066131.36d2195e-d570-4a73-8ab0-644157e732d3.6d6fa151-d9a0-4cef-823b-3025c9f5cafd",
+   "https://store-images.s-microsoft.com/image/apps.29206.13977573392066131.36d2195e-d570-4a73-8ab0-644157e732d3.622d4e37-bf4e-419b-bd50-bb1b90ac4e82"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Cooperação online (2-2)",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 29438242816,
+  "read": true
  },
  "9N5PGBJ8TBP0": {
   "description": "Disponível para consoles Xbox exclusivamente na Microsoft Store.\n\nO Pacote Tony Hawk’s™ Pro Skater™ 1 - 4 reúne dois remakes aclamados pela crítica que capturam o espírito dos quatro títulos originais, atualizados com visuais e desempenho de nova geração.\n\nEste pacote inclui:\n\n- Acesso entre gerações de console de Tony Hawk's™ Pro Skater™ 1 + 2\n-- Contém as versões do jogo para Xbox Series X|S, Xbox One e Xbox PC\n- Acesso entre gerações de console de Tony Hawk's™ Pro Skater™ 3 + 4\n-- Contém as versões do jogo para Xbox Series X|S, Xbox One e Xbox PC\n\nTONY HAWK'S™ PRO SKATER™ 1 + 2\n\nOs jogos de skate mais clássicos da história estão de volta. Jogue a versão totalmente remasterizada de Tony Hawk’s™ Pro Skater™ e Tony Hawk’s™ Pro Skater™ 2 numa coleção incrível, recriada do zero em alta definição.\n\n- Jogue com o lendário Tony Hawk e o elenco profissional original, além de novos skatistas\n- Ande de skate escutando a trilha sonora que marcou época e novas músicas\n- Faça altas sequências de manobras com a clássica jogabilidade da série Tony Hawk’s™ Pro Skater™\n- Curta todos os modos originais e participe de duelos nos modos locais para dois jogadores\n- Capriche no visual e na criatividade com as funções Crie-Sua-Pista e Crie-Seu-Skatista\n- Dê um rolê nas pistas online e enfrente jogadores do mundo inteiro nos modos e placares Multijogador*\n\nTONY HAWK'S™ PRO SKATER™ 3 + 4\n\nAnime-se para o retorno da lendária franquia com Tony Hawk's™ Pro Skater™ 3 + 4. O jogo que você amava está de volta, com mais skatistas, novas pistas, manobras ainda mais insanas, músicas de arrasar e muito mais.\n\n- Reúna a galera com o modo Multijogador online entre plataformas* para até 8 skatistas em novos e antigos modos de jogo.\n- Entre nas novas pistas ou se divirta nas pistas atemporais de Tony Hawk's™ Pro Skater™ 3 e Tony Hawk's™ Pro Skater™ 4, recriadas de forma autêntica em uma resolução 4K** de cair o queixo, com objetivos simplificados e o formato épico de 2 minutos.\n- Arrase no estilo com os modos expandidos de Crie-Seu-Skatista e Crie-Sua-Pista, incluindo a capacidade de criar objetivos personalizados para compartilhar com os amigos pela primeira vez.\n- Desafie-se ainda mais com objetivos mais difíceis e um Novo Modo de Jogo+.\n\n\nRequisitos de armazenamento sujeitos a alterações. Atualizações obrigatórias podem ser necessárias para jogar.\n\n*O modo Multijogador online requer uma assinatura do Game Pass que inclua modo Multijogador (vendida separadamente) e uma conta da Activision. A jogabilidade entre gerações pode ser limitada a determinados modos e recursos. Conteúdo, funcionalidades, serviços, jogo online e suporte podem não estar disponíveis em todas as regiões e estão sujeitos a variações, alterações ou descontinuação.\n\n**A versão de Xbox Series X do jogo rodará em 4K nativo a 60FPS no Modo Fidelidade. A versão de Xbox Series S renderizará em 1440P e será ampliada para 4K. A saída em 4K requer um dispositivo ou monitor compatível com 4K.\n\nPara mais informações, acesse www.tonyhawkthegame.com.\n\n©/TM/® 2020-2025 Activision Publishing, Inc. TONY HAWK é uma marca registrada de Tony Hawk, Inc.",
@@ -161,7 +189,31 @@
  },
  "9N5RJ569GVZ2": {
   "description": "Faça o upgrade para a Edição Cofre e receba o seguinte conteúdo bônus*:\n\n- Pacote de Operador Aliança Hostil\n-- 4 Skins de Operador: Price, Valeria, Ghost, Blix\n- Pacote de Operador Forças Especiais\n-- 4 Skins de Operador representando o Reino Unido, Alemanha, França e Coreia do Sul, cada uma com pacotes de voz em seus respectivos idiomas\n- Coleção de Arma Emblemática\n-- 5 Armas Emblemáticas\n- BlackCell (1 Temporada)**\n-- Inclui: Passe de Batalha, 20 Escalões de Nível, 1.100 CP e mais\n- Bônus de Mobilização para DMZ\n-- Conteúdo bônus adicional de DMZ\n- Skin de Operador Assassino Implacável\n- Pacote de Camuflagem Pérola Folheada\n-- 2 Camuflagens de arma\n- Projeto de Arma do Circuito Interno\n-- Ostente sua Edição de Aniversário de 25 anos do Xbox, apenas no Xbox Series X|S***\n\n\nDisponível no Xbox Series X|S e Xbox no PC, não disponível no Xbox One. Não disponível no Xbox Game Pass este ano.\n\n*É necessário possuir uma versão digital de Call of Duty®: Modern Warfare® 4 para Xbox Series X|S / Xbox PC (vendida separadamente).\n\n**O resgate se aplica exclusivamente a uma Temporada de BlackCell de Modern Warfare® 4.\n\n***O Projeto de Arma de Circuito Interno apresenta um aspecto visual do Aniversário de 25 do Xbox quando usado no Xbox Series X|S. Nas outras plataformas suportadas, o Projeto aparecerá com o autêntico visual de padrão militar.\n\nPara mais informações, acesse www.callofduty.com/br/pt.\n\n©/TM/® 2026 Activision Publishing, Inc. Este produto contém tecnologia de software licenciada da Id Software ('Id Technology’). Id Technology © 1999-2026 Id Software, Inc.",
-  "publisher": "Activision Publishing Inc."
+  "publisher": "Activision Publishing Inc.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.1261.14032542406050839.e2103a8a-ca84-46fe-a240-1dc72c7530b4.d4b94e22-00ef-4ff7-ac9f-65229d654ebd",
+   "https://store-images.s-microsoft.com/image/apps.10265.14032542406050839.e2103a8a-ca84-46fe-a240-1dc72c7530b4.cb1d9ab1-9b7f-4303-8fb1-0835ce5f62d3",
+   "https://store-images.s-microsoft.com/image/apps.39447.14032542406050839.e2103a8a-ca84-46fe-a240-1dc72c7530b4.e96feac3-882d-43bf-adc7-08ae9f9b2fa7",
+   "https://store-images.s-microsoft.com/image/apps.8372.14032542406050839.ab4d0511-f661-458c-8958-c5f2e187968e.dcb4e82b-ce06-4c01-95fa-c31cf16dff61",
+   "https://store-images.s-microsoft.com/image/apps.62882.14032542406050839.ab4d0511-f661-458c-8958-c5f2e187968e.48de7c42-7715-46d7-a449-334d1342b468",
+   "https://store-images.s-microsoft.com/image/apps.12074.14032542406050839.e2103a8a-ca84-46fe-a240-1dc72c7530b4.9872a46b-57be-4883-b064-dc476193e672"
+  ],
+  "features": [
+   "Multijogador online (2-60)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Taxa de Atualização Variável",
+   "60fps+",
+   "120fps",
+   "Dolby Atmos",
+   "Otimizado para o Xbox Series X|S",
+   "Xbox Play Anywhere"
+  ],
+  "size": 344349188096,
+  "read": true
  },
  "9N5ZXC4H9CVZ": {
   "description": "A derradeira experiência de ficção científica espera por si! Descubra a trilogia Fort Solis, STASIS e STASIS: BONE TOTEM e mergulhe na atmosfera.\n\nFORT SOLIS:\nRespondendo a um invulgar chamado de emergência vindo de uma base mineira remota, Jack chega ao escuro e desolado Forte Solis.\nCom alertas de tempestade iminentes, entra para fazer um contacto desesperado.\n\nÀ medida que a noite avança, os acontecimentos descontrolam-se e o mistério do que aconteceu à tripulação começa a revelar-se.\nA tempestade aproxima-se, limitando a fuga de Jack enquanto tenta resistir até ao amanhecer.\n\nRECURSOS:\nNARRATIVA IMERSIVA - vivencie a longa noite juntamente com o elenco através de registos áudio e vídeo cuidadosamente elaborados;\nVISUAIS DE OUTRO MUNDO - uma combinação de detalhes ricos e animações faciais e corporais cativantes dá vida ao universo de Fort Solis;\nAS VOZES DA TEMPESTADE - as interpretações de Roger Clark, Troy Baker e Julia Brown transmitem emoção a cada capítulo;\n4 CAPÍTULOS, UMA HISTÓRIA - jogue o jogo numa única sessão intensa ou desfrute dele capítulo a capítulo, como uma série de TV episódica.\n\nAVALIAÇÕES:\n“Fort Solis apresenta algumas das melhores dobragens que já ouvi e uma história envolvente que nos prende até à tensa revelação no final.”\nGod is a Geek\n\n“Fort Solis tem aspirações de jogo AAA, e isso é bastante claro de algumas formas. Para começar, o jogo é visualmente deslumbrante. Construído no Unreal Engine e apresentando a jogabilidade numa perspetiva de terceira pessoa, seria fácil confundir este jogo indie com o próximo thriller cinematográfico de grande orçamento.”\nGamespot\n\n***\nSTASIS\nSTASIS é um jogo de aventura de terror e ficção científica isométrico, do tipo apontar e clicar.\nEntrelaça uma narrativa macabra com uma jogabilidade de aventura retro.\n\nCombine itens, interaja com computadores e resolva puzzles enquanto experiencia a atmosfera sombria.\n\nRECURSOS:\n▪ MEXA-SE NO SOM - experimente a banda sonora cinematográfica AAA composta pelo lendário Mark Morgan,\n▪ UMA EXPLOSÃO DO PASSADO - uma aventura retro combinada com uma narrativa macabra,\n▪ EXPLORE O TERRITÓRIO DO NOIVO - clique, leia e interaja para explorar os cantos escuros à sua volta. Reúna itens e pistas que o ajudarão a resolver os puzzles,\n▪ AS VOZES ESTÃO A FICAR MAIS ALTAS - desvende a história com uma dobragem profissional que dá profundidade a cada personagem.\n\nAVALIAÇÕES:\n▪ “Stasis não é um jogo com grandes ideias: é um terror cru e visceral que te vai dilacerar a alma. | 9,5/10” - FORBES\n▪ “A atmosfera do jogo é densa de tensão, mas não tenta deixar-te a suar frio o tempo todo, por isso os poucos momentos em que quebra o ritmo e te surpreende com algo chocante, funcionam muito bem.” - KOTAKU\n▪ “É mais do que apenas “bom para um jogo indie”, é uma experiência obrigatória para os fãs de terror e ficção científica. | 9/10 [INCRÍVEL]” - IGN\n\n*** STASIS: BONE TOTEM\n▪ Metascore: 85%\n▪ Adventure Gamers: 90% - “Se é fã de terror ou um jogador de mente aberta curioso sobre os temas invulgares do jogo, esta é uma recomendação fácil.”\n\nAcompanhe Mac e Charlie, um casal que ganha a vida a vasculhar o oceano em busca de sucata. Mas, quando se deparam com uma plataforma petrolífera abandonada no Oceano Pacífico, descobrem um segredo horripilante que a Corporação Cayne tudo fará para manter escondido.\n\nAo embarcar na sua aventura jogando com Mac, Charlie e o seu fiel Super-Brinquedo, Moses, irá encontrar uma narrativa imersiva repleta de terror arrepiante e reviravoltas inesperadas. Combinando a narrativa emocionante de STASIS com um cenário subaquático tenso, STASIS: BONE TOTEM oferece uma história pessoal que testará os limites da resiliência familiar.\n\nExplore uma enorme base subaquática, resolva quebra-cabeças complexos e desvende um antigo segredo escondido no fundo do oceano. BONE TOTEM apresenta a mesma jogabilidade isométrica de apontar e clicar que tornou STASIS um clássico entre os fãs, mas com um novo elenco e um cenário único que o deixará sem fôlego.\n\nCom visuais impressionantes, banda sonora de Mark Morgan, argumento escrito por uma estrela de Hollywood, dobragem de atores veteranos e um enredo envolvente que vos vai manter na ponta da cadeira, STASIS: BONE TOTEM é um jogo imperdível para os fãs de terror e aventura de ficção científica.\n\nEntão, o que está à espera?\n\nMergulhe no desconhecido e descubra o TOTEM DE OSSOS sob as ondas.",
@@ -267,7 +319,23 @@
  },
  "9N989FXFS1LF": {
   "description": "Abram espaço no sofá e preparem-se para 14 jogos repletos de ação multijogador local!\n\nFormem uma equipa com amigos e familiares, disputem as melhores pontuações e descubram quem tem os reflexos mais rápidos, a estratégia mais inteligente e os nervos mais fortes!\n\nCompitam para construir a melhor ponte, sobrevivam a uma batalha caótica de salsichas, escondam-se dos perseguidores, desimpedam parques de estacionamento lotados ou desafiem-se em percursos criativos de minigolfe. Preferem cooperar? Preparem e sirvam bolos, explorem planetas distantes, escavem tesouros, façam a gestão de um aquário, combinem doces e resolvam quebra-cabeças em conjunto.\n\nAlternem entre partidas competitivas e aventuras cooperativas sempre que quiserem. Os controlos simples permitem que todos entrem em ação, enquanto os diferentes modos de jogo, centenas de níveis, melhorias, visuais e desafios mantêm cada serão de jogos sempre diferente.\n\nEsta coleção inclui:\n- Dig Deep\n- Astro Miner\n- Bridge Race\n- Sausage Wars\n- Candivity\n- Aquarium Land\n- Pocket Minigolf\n- Pocket Mini Golf 2\n- Run Sausage Run!\n- Color Water Sort\n- AMAZE!\n- Baking Time\n- Parking Jam\n- Hide 'N Seek!\n\nAgarrem nos comandos, escolham o próximo desafio e descubram quem manda no sofá!",
-  "publisher": "QubicGames S.A."
+  "publisher": "QubicGames S.A.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.12012.13537222562173850.db2e883c-e996-424d-963e-1a38971c4ddc.d49bb63b-2386-4f31-b900-3605aabd24ad",
+   "https://store-images.s-microsoft.com/image/apps.28198.13537222562173850.db2e883c-e996-424d-963e-1a38971c4ddc.23b21546-3dca-4043-b340-695d2f9fb5e9",
+   "https://store-images.s-microsoft.com/image/apps.43262.13537222562173850.db2e883c-e996-424d-963e-1a38971c4ddc.7a14870a-9130-4c34-a0f1-27734b15b2b1",
+   "https://store-images.s-microsoft.com/image/apps.21451.13537222562173850.db2e883c-e996-424d-963e-1a38971c4ddc.87f54ba0-3d83-4981-b817-4defe1794aab",
+   "https://store-images.s-microsoft.com/image/apps.42980.13537222562173850.db2e883c-e996-424d-963e-1a38971c4ddc.21540fe7-87ec-4baa-ad5b-7881ffc8a1e0",
+   "https://store-images.s-microsoft.com/image/apps.9979.13537222562173850.db2e883c-e996-424d-963e-1a38971c4ddc.0394fd57-6078-44aa-9f56-f0573b537b5b"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Multijogadores locais do Xbox (2-2)",
+   "Um jogador",
+   "Tela compartilhada/dividida"
+  ],
+  "size": 855744512,
+  "read": true
  },
  "9ND8RQGC6KLZ": {
   "description": "Easy Red 2: All Fronts é a edição completa de Easy Red 2, reunindo o jogo base e as expansões Normandy, Stalingrad, Ardennes 1940 & 1944 e Blood on the Danube – Hungary 1945.\n\nCombate em enormes batalhas da Segunda Guerra Mundial inspiradas em acontecimentos reais, em vastos mapas de mundo aberto totalmente destrutíveis. Comanda esquadras de infantaria, opera tanques e aviões, coordena ataques de armas combinadas e joga a solo, em PvP online ou em cooperação.\n\nCampanhas incluídas:\n• Normandy — Participa nos desembarques do Dia D nas praias Omaha, Utah, Sword, Juno e Gold, escala as falésias de Pointe du Hoc e avança para o interior em direção a Carentan, Caen e Saint-Lô.\n• Stalingrad — Atravessa o Volga, combate nas ruínas da cidade e participa em batalhas blindadas nos subúrbios e campos circundantes durante o inverno de 1942-43.\n• Ardennes 1940 & 1944 — Combate em duas campanhas distintas: a Batalha de Stonne durante a invasão de França em 1940 e a gelada Batalha das Ardenas de 1944.\n• Blood on the Danube – Hungary 1945 — Vive o cerco de Budapeste, as ofensivas de socorro Konrad e a Operação Despertar da Primavera em brutais combates de fim de guerra em Budapeste e na região do lago Balaton.\n\nCada expansão adiciona fações, uniformes, armas, veículos, mapas e missões adequados ao período histórico, integrados no combate por esquadras e nos editores de mapas e missões de Easy Red 2.",
@@ -295,7 +363,21 @@
  },
  "9NDV7TNZ249N": {
   "description": "A Edição Lendária inclui:\r\n• DRAGON BALL FighterZ\r\n• Passaporte FighterZ\r\n• Passaporte FighterZ 2\r\n• Passaporte FighterZ 3\r\n• Desbloqueio da Androide 21\r\n• Androide 21 (Jaleco)\r\n• Pacotes Voz do Comentarista 1~4\r\n• Selo: Pacote Garotas\r\n• Avatar de Lobby Exclusivo do Goku SS1\r\n• 4 Selos Extras\r\n\r\nDRAGON BALL FighterZ nasceu inspirado no que torna a série DRAGON BALL tão querida e famosa: lutas infinitas e espetaculares entre guerreiros poderosos.\r\n\r\nEm parceria com a Arc System Works, o jogo maximiza os gráficos de anime de alta qualidade e oferece uma mecânica de jogo fácil de aprender, mas difícil de dominar.\r\n\r\nSuporte/permuta no 3v3\r\nMonte uma superequipe e aprimore suas técnicas para dominar combinações de permuta em alta velocidade.\r\n\r\nIncríveis Recursos Online\r\nPartidas ranqueadas, lobby interativo, Partida Maluca com 6 jogadores... Tem recursos para todos os gostos!\r\n\r\nExclusivo Modo História\r\nExplore cenários inéditos com a Androide 21, uma nova personagem criada sob a supervisão do próprio Akira Toriyama.",
-  "publisher": "Bandai Namco Entertainment America Inc."
+  "publisher": "Bandai Namco Entertainment America Inc.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.33369.13611499071440725.a5847330-db91-43f5-a72e-0498c843a2e5.e38c971a-6c19-4783-b490-5a0846a21a1e",
+   "https://store-images.s-microsoft.com/image/apps.37418.13611499071440725.a5847330-db91-43f5-a72e-0498c843a2e5.f5897243-acf9-4316-a4ce-cf9a6cc55733",
+   "https://store-images.s-microsoft.com/image/apps.26625.13611499071440725.a5847330-db91-43f5-a72e-0498c843a2e5.7d8a5c94-e961-4d91-9bc2-51feef9ce5bf",
+   "https://store-images.s-microsoft.com/image/apps.60182.13611499071440725.a5847330-db91-43f5-a72e-0498c843a2e5.741c91a1-476e-457f-9bda-14f5e02f3efe",
+   "https://store-images.s-microsoft.com/image/apps.65298.13611499071440725.a5847330-db91-43f5-a72e-0498c843a2e5.d2c76ed3-5c7c-4532-82f2-e8a38f875f80",
+   "https://store-images.s-microsoft.com/image/apps.52208.13611499071440725.a5847330-db91-43f5-a72e-0498c843a2e5.35b59329-6214-4a71-8269-50f77f1f1fb2"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (2-8)"
+  ],
+  "size": 10861187072,
+  "read": true
  },
  "9NF6XPSBTTGB": {
   "description": "Você conseguiu. Derrubou um cartel intergaláctico, trouxe a humanidade de volta à beira da extinção e foi atrás de recompensas perigosas até os confins da galáxia. A caça às recompensas trouxe riqueza, fama e amor; mas, quando uma figura misteriosa do seu passado reaparece e coloca a cabeça da sua irmã a prêmio, sua vida confortável vira um caos.\n\nVocê é capaz de arriscar tudo e acabar com uma conspiração intergaláctica que ameaça sua espécie favorita (os humanos) mais uma vez?\n\nHigh On Life VOLTOU para você e sua querida equipe de desajustados perigosos atirarem, esfaquearem e deslizarem por mundos incríveis e perigosos por toda a galáxia para destruir o conglomerado farmacêutico MALIGNO que quer colocar preço na VIDA HUMANA!",
@@ -347,7 +429,27 @@
  },
  "9NL5HL05RB2B": {
   "description": "Amplie os horizontes estratégicos do seu império e tenha mais opções para o seu reinado com a Edição do Colono de Sid Meier's Civilization® VII! A compra da Edição do Colono de Sid Meier's Civilization VII dá direito a versões digitais do jogo para Xbox Series X|S e Xbox One!\n\nA Edição do Colono de Sid Meier's Civilization VII é o melhor jeito para novos jogadores começarem sua jornada pela história com conteúdo adicional que é uma preciosidade. Se você já possui a Edição Standard ou Deluxe de Sid Meier's Civilization VII, você pode comprar o DLC incluído na Edição do Colono separadamente.\n\nA Edição do Colono inclui:\n• Jogo base completo\n• Pacote Tecumseh e Shawnee\n• Coleção Encruzilhadas do Mundo:\n  - 2 líderes: Ada Lovelace e Simón Bolívar\n  - 4 civilizações: Cartago, Grã-Bretanha, Nepal e Bulgária\n  - 4 maravilhas da natureza: Machapuchare, Monte Fuji, Vihren e Vinicunca\n  - 1 bônus cosmético de insígnia\n• Coleção Direito de Governar:\n  - 2 líderes: Genghis Khan e Lakshmibai\n  - 4 civilizações: Assíria, Đại Việt, Cajar e Silla\n  - 4 maravilhas: Grande Bazar, Mausoléu de Halicarnasso, Mesquita de Ubudiah e Wat Xieng Thong\n  - 1 bônus cosmético de insígnia\n• 4 personalidades de líder: \n  - Asoka, personalidade Conquistador do Mundo\n  - Frederico, personalidade Barroco\n  - Himiko, personalidade Alta Xamã\n  - Xerxes, personalidade O Aquemênida\n• Pacote Cosmético Deluxe\n  - 4 personalizações de perfil\n  - 1 skin de batedor alternativa\n\nPACOTE TECUMSEH E SHAWNEE\nEste pacote de conteúdo adiciona o líder Tecumseh e a civilização Shawnee ao Civilization VII!\n\nTecumseh é especialista em diplomacia e defesa. Sua habilidade exclusiva, Nicaakiyakoolaakwe, aumenta o alimento, a produção e a força de combate com base no número de cidades-estado aliadas.\n\nShawnee é uma civilização da Era da Exploração que se destaca na utilização de recursos naturais. Sua habilidade exclusiva, Nepekifaki, fornece mais alimento para assentamentos construídos em rios, mas reduz ligeiramente o alimento para cidades não construídas em rios. Sua maravilha associada é o Monte da Serpente.\n\nCOLEÇÃO ENCRUZILHADAS DO MUNDO\nDescubra novas possibilidades para personalizar seu império com o conteúdo adicional pós-lançamento da Coleção Encruzilhadas do Mundo! Comande dois novos líderes: Simón Bolívar e Ada Lovelace. Lidere quatro novas civilizações: Cartago, Grã-Bretanha, Bulgária e Nepal. Descubra quatro novas maravilhas da natureza incríveis: Machapuchare, Monte Fuji, Vihren e Vinicunca. E personalize ainda mais sua experiência com o bônus cosmético.\n\nCOLEÇÃO DIREITO DE GOVERNAR\nExplore novas possibilidades para seu império personalizado com o conteúdo complementar pós-lançamento da Coleção Direito de Governar! Comande dois novos líderes: Genghis Khan e Lakshmibai. Lidere quatro novas civilizações: Assíria, Đại Việt, Cajar e Silla. Descubra quatro novas maravilhas incríveis: Grande Bazar, Mausoléu de Halicarnasso, Mesquita de Ubudiah e Wat Xieng Thong. E personalize ainda mais sua experiência com o bônus cosmético.\n\n4 PERSONALIDADES DE LÍDER\nExplore personalidades alternativas de quatro líderes de Civilization VII: Asoka (Conquistador do Mundo), Frederico (Barroco), Himiko (Alta Xamã) e Xerxes (O Aquemênida)! Cada personalidade conta com um traje e biografia diferentes para o respectivo líder, além de uma nova habilidade exclusiva e agenda que revelam suas outras facetas.\n\nPACOTE COSMÉTICO DELUXE\n4 personalizações de perfil\nDê um toque especial na aparência do seu perfil de jogador em Civilization VII com personalizações cosméticas como uma insígnia impressionante, um título majestoso, um estandarte ornamentado e uma borda de foto que com certeza chamará a atenção dos outros jogadores! \n\n1 skin de batedor alternativa\nDê um novo visual à sua unidade batedora com este traje cosmético!",
-  "publisher": "2K"
+  "publisher": "2K",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.27078.13713786615968481.e48b6158-78dc-4a3e-b1e6-0b85ff4ba9a3.2ddf49e7-df2c-4ea5-8977-63a4e9a47dc4",
+   "https://store-images.s-microsoft.com/image/apps.54923.13713786615968481.e48b6158-78dc-4a3e-b1e6-0b85ff4ba9a3.1ac07ec4-76dd-48df-8e64-578d6fa5fdc7",
+   "https://store-images.s-microsoft.com/image/apps.30112.13713786615968481.e48b6158-78dc-4a3e-b1e6-0b85ff4ba9a3.8ff43b38-5730-4289-8519-ce07e8983a4d",
+   "https://store-images.s-microsoft.com/image/apps.34004.13713786615968481.e48b6158-78dc-4a3e-b1e6-0b85ff4ba9a3.5d7991f3-7b7a-40ae-b551-d16f5ec6c9b1",
+   "https://store-images.s-microsoft.com/image/apps.23452.13713786615968481.e48b6158-78dc-4a3e-b1e6-0b85ff4ba9a3.82c293f9-97d6-4519-88aa-a1ef78d8e054",
+   "https://store-images.s-microsoft.com/image/apps.35872.13713786615968481.e48b6158-78dc-4a3e-b1e6-0b85ff4ba9a3.29294b0e-fff0-48a5-99c1-85a2721c0e1c"
+  ],
+  "features": [
+   "Multijogador online (2-8)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "60fps+",
+   "Dolby Atmos",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 30158540800,
+  "read": true
  },
  "9NPF9F0DCVKS": {
   "description": "Acompanhe a jornada de James Bond, um jovem recruta habilidoso e, às vezes, imprudente, no programa de treinamento do MI6. Conheça a origem do espião mais famoso do mundo.\n\nDepois de um ato heroico, o jovem aviador naval James Bond recebe a chance de participar do recém-reativado programa 00. No entanto, quando uma missão para deter um agente rebelde acaba em tragédia, ele precisa se unir ao seu mentor relutante, Greenway, para revelar uma grande conspiração e impedir um golpe de Estado.\n\nTORNE-SE O 007 \nDescubra uma nova história, independente e reimaginada, sobre as origens de James Bond e os acontecimentos que levaram um jovem herói audacioso a se tornar o melhor agente do MI6.\n\nUMA EMOCIONANTE AVENTURA DE ESPIONAGEM \nEncare missões em cenários de tirar o fôlego, conduza veículos icônicos e viva uma aventura cinematográfica enquanto persegue um agente rebelde que está sempre um passo à frente.\n\nESPIONAGEM, DO SEU JEITO\nEscolha uma abordagem discreta ou imprudente. Enfrente os inimigos com os punhos ou armas de fogo, use equipamentos para infiltrar-se ou blefe para enganar os guardas. A escolha está em suas mãos.\n\nBEM-VINDO AO MI6 \nColoque suas habilidades à prova e jogue novamente suas missões favoritas com modificadores adicionais. A diversão é infinita!",
@@ -393,7 +495,27 @@
  },
  "9NRPQ7Z4Q2D7": {
   "description": "As cópias de Xbox One de Borderlands 3 incluem uma atualização digital para a versão do Xbox Series X|S! A versão do Xbox Series X suporta a deslumbrante resolução 4K e 60 FPS nos modos para um jogador e no coop online. Curta o caos do coop no sofá com o suporte ampliado para tela dividida local, agora para até 4 jogadores.\r\n\r\nConteúdo Bônus incluso:\r\n• Pacote Cosmético Amara Forma Final do Multiverso\r\n• Pacote Cosmético FL4K Forma Final do Multiverso\r\n• Pacote Cosmético Moze Forma Final do Multiverso\r\n• Pacote Cosmético Zane Forma Final do Multiverso\r\n\r\nSinta o poder de milhares de armas na aventura caótica e premiada de Borderlands 3! Percorra vários mundos como um dos quatro Caça-Arcas — os caçadores de tesouros mais bambambãs das Fronteiras, com árvores de talentos, habilidades e personalização robustas. Jogue sozinho ou junte-se a amigos para enfrentar inimigos insanos, obter espólios até não poder mais e salvar seu lar dos líderes de seita mais brutais da galáxia.\r\n\r\nUMA JORNADA ELETRIZANTE\r\nImpeça que os Gêmeos Calypso unam os clãs de bandidos e controlem o maior poder da galáxia. Só você, com a típica sede de aventura dos Caça-Arcas, tem o arsenal e os aliados necessários para detê-los.\r\n\r\nSEU CAÇA-ARCAS, SEU ESTILO\r\nSeja um dos quatro incríveis Caça-Arcas, cada um com habilidades, árvores de talentos, estilos de jogo únicos e diversas opções de personalização. Todo Caça-Arcas é capaz de causar o caos sozinho, mas nada pode com eles quando se unem.\r\n• Moze como A ATIRADORA: Quando Moze precisa de reforços, ela digiconstrói seu meca (Urso de Ferro) para um golpe de poder de fogo adicional.\r\n• Amara como A NINFA: Lutadora confiante e competente com a habilidade de invocar punhos etéreos, Amara usa seus poderes de Ninfa para esmagar os inimigos.\r\n• FL4K como o DOMAFERAS: A vida de FL4K é a caça. E também das feras leais que seguem cada comando de seu mestre. Sua presa favorita? Bandidos desprevenidos, coitados.\r\n• Zane como o AGENTE: Especializado em equipamentos para o campo de batalha, Zane é muito bom em entrar no combate, criar o caos e sair de fininho como se nunca tivesse estado lá.\r\n\r\nPREPARAR, APONTAR, SAQUEAR\r\nCom milhares de armas e dispositivos, toda luta é uma chance de obter itens novos. Armas de fogo com escudos balísticos de autopropulsão? Confere. Rifles que geram vulcões cuspidores de fogo? Claro. Armas que criam pernas e perseguem inimigos enquanto metralham xingamentos? Sim, tem isso também.\r\n\r\nEXPLORE AS FRONTEIRAS\r\nDesbrave mundos além de Pandora, cada um com novos ambientes para explorar e inimigos para erradicar. Atravesse desertos hostis, abra caminho em cenários urbanos assolados por guerras, avance por pântanos mortais e mais!\r\n\r\nAÇÃO COOPERATIVA RÁPIDA E FÁCIL\r\nJogue com seus amigos online ou em tela dividida, seja qual for seu nível e seu progresso nas missões. Vença inimigos e desafios em equipe, mas receba recompensas que são só para você; ninguém fica sem espólios.",
-  "publisher": "2K"
+  "publisher": "2K",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.42230.14379060370374720.47801139-64e6-4cf6-a197-13396a8111de.572f8b0a-f6f7-4da0-82c6-0f21065f4be4",
+   "https://store-images.s-microsoft.com/image/apps.31072.14379060370374720.47801139-64e6-4cf6-a197-13396a8111de.3798a54c-b282-47ce-83d1-28f19dcffefe",
+   "https://store-images.s-microsoft.com/image/apps.57950.14379060370374720.47801139-64e6-4cf6-a197-13396a8111de.405fe96c-4fd6-4a0d-a225-fbafcf4e9a2b",
+   "https://store-images.s-microsoft.com/image/apps.55226.14379060370374720.47801139-64e6-4cf6-a197-13396a8111de.98597cf9-aba3-4f7e-8c38-533e86ac10a0"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Cooperação online (2-4)",
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (2-4)",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 76109238272,
+  "read": true
  },
  "9NT4X7P8B9NB": {
   "description": "Os mortos se ergueram e a civilização desmoronou. Nem mesmo os militares conseguiram deter os zumbis. Agora cabe a você encontrar sobreviventes, procurar recursos e construir uma comunidade com até três dos seus amigos em um mundo pós-apocalíptico, onde cada decisão importa e você define o que é resistir nessa simulação de sobrevivência a zumbis.\r\n\r\nState of Decay 2: Edição Colossal reimagina o popular jogo de sobrevivência como uma nova experiência a fim de receber os novos jogadores... e aqueles que voltaram dos mortos. Essa edição está recheada com conteúdo novo e remasterizado, oferecendo a experiência suprema de sobrevivência contra os zumbis.\r\n\r\nJunte-se a mais de 10 milhões de jogadores existentes e descubra o que a Edição Colossal tem a oferecer:\r\n\r\n• O jogo básico, mais todos os três pacotes de complementos lançados até hoje, incluindo a nova atualização Volta ao Lar:\r\n     o Volta ao Lar: uma versão em tamanho real, totalmente remasterizada e em mundo aberto do Vale Trumbull para o jogo principal, reintegrando ao mapa as regiões da Montanha Tanner e Fairfield, e adicionando locais novos para explorar, além de novas vistas para admirar.\r\n     o Heartland: uma campanha enorme baseada em uma história ambientada em uma cidade conhecida, com novos desafios\r\n     o Daybreak Pack: um teste para o seu trabalho em equipe durante defesas contra cercos, com jogabilidade de sobreviver à horda\r\n     o Independence Pack: uma comemoração histórica que explode zumbis... com fogos de artifício!\r\n• Gráficos remasterizados e um mecanismo aprimorado com efeitos realistas de névoa\r\n• Uma trilha sonora ampliada com horas de novos arranjos musicais temáticos\r\n• Providence Ridge: um novo mapa de mundo aberto cheio de florestas, zumbis e mistério\r\n• Armas pesadas de duas mãos com novos golpes de combate corpo a corpo para arrebentar as cabeças dos zumbis\r\n• Uma nova experiência introdutória e controles aprimorados para ajudar você a dominar o apocalipse\r\n\r\n... e muitas outras melhorias para a jogabilidade sandbox clássica de mundo aberto.",
@@ -527,7 +649,24 @@
  },
  "9NZFG1GF45RN": {
   "description": "A Edição Deluxe de Planet Zoo 2 inclui o jogo base e o Pacote de Upgrade Deluxe,  que inclui mais 6 espécies de animais  de todo o mundo, além de uma seleção de placas de animais  exclusivas para decorar seu zoológico. \n\nConstrua um mundo mais selvagem em Planet Zoo 2, a sequência do aclamado jogo de simulação de zoológicos. Solte sua criatividade construindo e gerenciando zoológicos únicos pelo mundo com animais incríveis, incluindo espécies aquáticas e voadoras pela primeira vez. Além disso, vá mais longe na conservação animal e solte suas espécies em reservas de vida selvagem amplas e personalizáveis. \n\nANIMAIS IMPRESSIONANTES \nDescubra uma vasta variedade de espécies de animais, cada uma com suas próprias necessidades e comportamentos. Novidades se juntam aos favoritos, como o leão e o chimpanzé-ocidental, criando uma icônica seleção para o zoológico com detalhes surpreendentes. \n\nConstrua belos habitats onde seus animais poderão prosperar e interagir com o mundo ao seu redor de formas autênticas. De comportamentos de pastoreio autênticos a animais se alimentando da vegetação que você fornece. Experimente um salto geracional em detalhes e imersão dos animais com movimentos incrivelmente naturais e emoções expressivas que dão vida aos animais como nunca antes. \n\nESPÉCIES AQUÁTICAS INCRÍVEIS \nPrepare seu traje de mergulho! Espécies totalmente aquáticas fazem uma estreia de tirar o fôlego! Construa aquários espetaculares de água doce ou salgada para abrigar uma incrível seleção de animais aquáticos encantadores. Um novo mundo subaquático aguarda, repleto de cardumes coloridos, tubarões-de-pontas-negras-do-recife, tartarugas-de-pente e muito mais! \n\nVOOS FREQUENTES \nVoe alto com uma mistura diversa de aves totalmente voadoras, brilhantes e coloridas, incluindo o vibrante tucanuçu e o majestoso secretário. Abrigue seus pássaros em aviários personalizáveis construídos com barreiras, colunas de suporte e coberturas dinâmicas de malha, permitindo que eles voem livremente e em segurança. Observe seus comportamentos dinâmicos no chão e no céu enquanto eles voam pelos seus habitats únicos. \n\nRESERVAS DE VIDA SELVAGEM \nA conservação vai além do zoológico! Assuma projetos de conservação globais e atenda a requisitos específicos para soltar seus animais em reservas de vida selvagem vastas e totalmente personalizáveis pelo mundo em ecossistemas vivos criados por você.  \n\nDEIXE SUA CRIATIVIDADE VOAR \nConstrua o zoológico dos seus sonhos em diversos biomas pelo mundo, com quatro novos temas de ambientação que abrangem arquiteturas icônicas do mundo todo e cinco temas que retornam do Planet Zoo original, oferecendo uma vasta coleção de itens de ambientação para construir e criar. \n\nElabore o design de seus zoológicos sem dificuldade com uma variedade de projetos prontos para uso ou solte a criatividade com as ferramentas de construção icônicas de peça por peça da franquia Planet para dar vida às suas ideias. \n\nExplore cada detalhe com ferramentas de escala, cores flexíveis e sistemas de criação de caminhos fáceis de usar, além de novos pincéis de terreno e folhagens para transformar seus zoológicos e reservas de vida selvagem. \n\nGESTÃO SIGNIFICATIVA \nConstrua habitats perfeitos para animais fascinantes atraírem visitantes, aumentando a avaliação do zoológico e gerando renda para financiar novas expansões. \n\nGerencie o cotidiano do zoológico enquanto cria espaços imersivos para seus visitantes, repletos de oportunidades educativas a cada esquina. Atenda às necessidades dos visitantes com uma variedade de lojas e serviços para proporcionar o passeio perfeito. \n\nUM MUNDO MAIS SELVAGEM AGUARDA \nJunte-se à FEN (Fauna and Ecosystems Network) em uma aventura repleta de diversão ao redor do mundo no modo Carreira. Crie uma rede global de zoológicos e reservas de vida selvagem. Negocie animais com outros jogadores no modo Franquia ou aproveite a criatividade ilimitada no modo Sandbox. \n\nCONEXÃO COM A COMUNIDADE \nDescubra um mundo de conteúdos da comunidade na Frontier Workshop. Explore e baixe livremente projetos e criações de jogadores de todas as plataformas e inscreva-se nos seus favoritos para colocá-los em seus zoológicos.",
-  "publisher": "Frontier Developments"
+  "publisher": "Frontier Developments",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.44134.14481826555594989.f4f623b5-4ab4-4f86-a53e-c9d641d6a06c.f36fdb8a-8ee2-426a-99b0-73006c5bf31b",
+   "https://store-images.s-microsoft.com/image/apps.33458.14481826555594989.c927c675-07e3-448c-a3c5-f2dd4b8f6d5b.08f2a2de-4bfe-489a-9049-414a0636066b",
+   "https://store-images.s-microsoft.com/image/apps.53410.14481826555594989.c927c675-07e3-448c-a3c5-f2dd4b8f6d5b.3d9fbb70-7dc8-4807-bd21-5f61ebcf852f",
+   "https://store-images.s-microsoft.com/image/apps.43500.14481826555594989.f4f623b5-4ab4-4f86-a53e-c9d641d6a06c.b5d45246-42f0-4aa0-b8d4-ac7c6f05e7c3",
+   "https://store-images.s-microsoft.com/image/apps.62313.14481826555594989.f4f623b5-4ab4-4f86-a53e-c9d641d6a06c.17e7105d-05b0-4753-b536-1c0b37bcae77",
+   "https://store-images.s-microsoft.com/image/apps.39977.14481826555594989.f4f623b5-4ab4-4f86-a53e-c9d641d6a06c.6ca03cfd-e137-4e97-9055-593f777bdac3"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Ray Tracing",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 46734823424,
+  "read": true
  },
  "9P2HGWB65VCX": {
   "description": "Prepare-se para uma noite de jogos grandiosa e divertida cheia de risadas, surpresas e pedidos de \"só mais um turno!\". Esta coleção dá vida a três jogos júnior clássicos em um videogame perfeito para toda a família.\n\nExplore o tabuleiro de Monopoly Jr., no qual cada rolagem de dados pode te levar a lugares incríveis, obtenha dinheiro e seja o último jogador de pé. Use um chapéu de detetive em Cluedo Jr. ao investigar pistas, descartar suspeitos e solucionar o caso primeiro! E curta The Game of Life Jr., gire a roleta, dirija seu carro e obtenha estrelas no caminho.\n\nJogue solo ou no multijogador local para até 4 jogadores em um único console. Crie seu avatar fofinho, deixe-o com a sua cara com as opções de personalização e desbloqueie roupas e cosméticos jogando.\n\nJogos fáceis de aprender com momentos inesquecíveis a cada rodada, perfeito para noites em família, competições amistosas e sorrisos do começo ao fim!",
@@ -709,7 +848,19 @@
    "https://store-images.s-microsoft.com/image/apps.30621.14152755250607808.2bc99d7b-2217-4b6a-aca2-666fbdb9d894.78fca9bd-df75-42b9-99da-9292d7b76bab",
    "https://store-images.s-microsoft.com/image/apps.12236.14152755250607808.2bc99d7b-2217-4b6a-aca2-666fbdb9d894.2cb61303-e6d3-4b05-b4cf-2cd557c9823c",
    "https://store-images.s-microsoft.com/image/apps.11098.14152755250607808.2bc99d7b-2217-4b6a-aca2-666fbdb9d894.1bf01dd2-1ce6-4b45-b7d3-9eb723b1a473"
-  ]
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "4K Ultra HD",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Ray Tracing",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Xbox Play Anywhere"
+  ],
+  "size": 20043616256,
+  "read": true
  },
  "9PF5RCH1R1L4": {
   "description": "## O melhor instrutor de xadrez!\n\nMelhore seus conhecimentos de xadrez com a ajuda de BOT.vinnik, um professor digital soviético.\n\n- Aprenda a teoria por trás do jogo.\n- Mais de 450 quebra-cabeças de xadrez do tipo \"melhor jogada\", baseados na teoria.\n- Táticas, aberturas e padrões de xeque-mate organizados em 57 capítulos para ampliar seus conhecimentos.\n- Feito por entusiastas de xadrez para entusiastas de xadrez.\n- Divirta-se com o senso de humor peculiar do BOT.vinnik!",
