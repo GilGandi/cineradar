@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.time.OffsetDateTime
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -45,6 +46,9 @@ class QuotaException : ApiException("As requisições do plano acabaram.")
 
 /** Pedidos rápidos demais (HTTP 429 com requisições sobrando no plano). */
 class TooFastException : ApiException("A Streaming Availability pediu para ir mais devagar. O app continua mais tarde.")
+
+/** Falha passageira da internet ou do serviço: vale insistir. */
+class UnstableException(message: String) : ApiException(message)
 
 /** Cliente da Streaming Availability, com a chave da pessoa. */
 class StreamingApi(
@@ -124,12 +128,14 @@ class StreamingApi(
         }
     }
 
-    /** Se o serviço pedir para ir mais devagar, espera e insiste um pouco. */
+    /** Se o serviço pedir para ir mais devagar ou a conexão falhar, espera e insiste um pouco. */
     private suspend fun get(path: String, vararg query: Pair<String, String>): JsonElement? {
         for (pause in retryPauses) {
             try {
                 return getOnce(path, *query)
             } catch (e: TooFastException) {
+                delay(pause)
+            } catch (e: UnstableException) {
                 delay(pause)
             }
         }
@@ -149,12 +155,13 @@ class StreamingApi(
                     resp.code == 404 -> null
                     resp.code == 401 || resp.code == 403 -> throw InvalidKeyException()
                     resp.code == 429 -> throw if (quota != null && quota.remaining > 0) TooFastException() else QuotaException()
+                    resp.code >= 500 -> throw UnstableException("A Streaming Availability está instável (HTTP ${resp.code}). O app continua mais tarde.")
                     !resp.isSuccessful -> throw ApiException("A Streaming Availability respondeu HTTP ${resp.code}. Tente de novo mais tarde.")
                     else -> Json.parseToJsonElement(resp.body?.string().orEmpty())
                 }
             }
         } catch (e: java.io.IOException) {
-            throw ApiException("Sem conexão com a Streaming Availability. Verifique a internet.")
+            throw UnstableException("A conexão com a Streaming Availability falhou. O app continua de onde parou quando for aberto de novo.")
         } catch (e: kotlinx.serialization.SerializationException) {
             throw ApiException("Resposta inesperada da Streaming Availability.")
         }
@@ -179,10 +186,20 @@ object AudioRules {
     private val NAME = Regex("x-ratelimit-(.+-)?(limit|remaining|reset)")
 
     /**
-     * Lê os cabeçalhos de uso: "x-ratelimit-api-request-remaining" (o do plano) ou, sem ele, os de mesmo formato.
+     * Lê os cabeçalhos de uso. O site deles manda "x-quota-used", "x-quota-granted" e "x-quota-reset" (uma data).
+     * A RapidAPI manda "x-ratelimit-api-request-remaining" (o do plano) ou, sem ele, os de mesmo formato.
      * Nulo = a resposta não trouxe o uso.
      */
     fun quota(headers: Map<String, String>, now: Long): Quota? {
+        val own = headers.mapKeys { it.key.lowercase() }
+        val granted = own["x-quota-granted"]?.trim()?.toLongOrNull()
+        val used = own["x-quota-used"]?.trim()?.toLongOrNull()
+        if (granted != null && used != null) return Quota(
+            remaining = (granted - used).coerceAtLeast(0),
+            limit = granted,
+            resetAt = own["x-quota-reset"]?.let { runCatching { OffsetDateTime.parse(it.trim()).toInstant().toEpochMilli() }.getOrNull() },
+            seenAt = now,
+        )
         val groups = headers.entries.mapNotNull { (k, v) ->
             val m = NAME.matchEntire(k.lowercase()) ?: return@mapNotNull null
             Triple(m.groupValues[1], m.groupValues[2], v.trim().toLongOrNull() ?: return@mapNotNull null)

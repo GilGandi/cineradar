@@ -62,17 +62,26 @@ class AudioRepository(context: Context) {
         fun pending(now: Long) = titles.filter { AudioRules.needs(it, entries()[it.detailsId], now) } +
             upcoming.filter { AudioRules.needs(it, entries()[it.title.detailsId], now) }.map { it.title }
         var asks = 0
+        var failure: UnstableException? = null
+        var failures = 0
         try {
             for (t in pending(System.currentTimeMillis()).distinctBy { it.detailsId }) {
                 // Uma consulta por vez, mas um título aberto não espera a lista inteira.
-                lock.withLock {
-                    val before = entries()[t.detailsId]
-                    if (before != null && System.currentTimeMillis() - before.at < FRESH_MS) return@withLock // outra tela acabou de pedir
-                    if (!allowed(asked)) throw QuotaException()
-                    val answer = api.audio(t, search = before?.searched != true)
-                    // Uma busca que não achou não apaga o que já se sabia.
-                    store(t.detailsId, if (answer.isEmpty && before != null && !before.isEmpty) before.copy(at = answer.at) else answer)
-                    asks++
+                try {
+                    lock.withLock {
+                        val before = entries()[t.detailsId]
+                        if (before != null && System.currentTimeMillis() - before.at < FRESH_MS) return@withLock // outra tela acabou de pedir
+                        if (!allowed(asked)) throw QuotaException()
+                        val answer = api.audio(t, search = before?.searched != true)
+                        // Uma busca que não achou não apaga o que já se sabia.
+                        store(t.detailsId, if (answer.isEmpty && before != null && !before.isEmpty) before.copy(at = answer.at) else answer)
+                        asks++
+                        failures = 0
+                    }
+                } catch (e: UnstableException) {
+                    // Uma falha não para a lista inteira: este título fica para a próxima vez.
+                    failure = e
+                    if (++failures == MAX_FAILURES) return e
                 }
                 if (asks % BATCH == 0) onProgress()
                 delay(PAUSE_MS)
@@ -81,7 +90,7 @@ class AudioRepository(context: Context) {
         } catch (e: ApiException) {
             return e
         }
-        return null
+        return failure
     }
 
     /** O que continua sem resposta pode estar na lista de novidades da Netflix, com outro código. */
@@ -118,6 +127,7 @@ class AudioRepository(context: Context) {
         const val KEY = "streaming_chave"
         const val QUOTA = "streaming_uso"
         const val NEWS_AT = "streaming_novidades"
+        const val MAX_FAILURES = 3 // seguidas
         const val BATCH = 10
         const val PAUSE_MS = 250L
         const val FRESH_MS = 60_000L
