@@ -47,6 +47,9 @@ class AudioRepository(context: Context) {
     /** Quantos títulos já têm o áudio guardado e quantos o serviço respondeu sem ele. */
     val known: Pair<Int, Int> get() = entries().values.partition { !it.isEmpty }.let { (a, b) -> a.size to b.size }
 
+    /** Quantos ficaram sem áudio, por motivo. */
+    val missing: Map<Missing, Int> get() = entries().values.mapNotNull { it.missing }.groupingBy { it }.eachCount()
+
     fun apply(t: Title): Title = AudioRules.apply(t, entries()[t.detailsId])
     fun apply(u: Upcoming): Upcoming = AudioRules.apply(u, entries()[u.title.detailsId])
 
@@ -59,7 +62,7 @@ class AudioRepository(context: Context) {
         val key = key
         if (key.isEmpty()) return null
         val api = api(key)
-        fun pending(now: Long) = titles.filter { AudioRules.needs(it, entries()[it.detailsId], now) } +
+        fun pending(now: Long) = titles.filter { AudioRules.needs(it, entries()[it.detailsId], now, asked) } +
             upcoming.filter { AudioRules.needs(it, entries()[it.title.detailsId], now) }.map { it.title }
         var asks = 0
         var failure: UnstableException? = null
@@ -97,8 +100,11 @@ class AudioRepository(context: Context) {
     private suspend fun updateFromNews(api: StreamingApi, titles: List<Title>) = lock.withLock {
         val now = System.currentTimeMillis()
         val missing = titles.filter { AudioRules.inNews(it, entries()[it.detailsId]) }.distinctBy { it.detailsId }
-        if (missing.isEmpty() || now - (prefs.get(NEWS_AT, "").toLongOrNull() ?: 0) < AudioRules.NEWS_EVERY || !allowed(false)) return@withLock
-        api.fromNews(missing, canAsk = { allowed(false) }) { t, entry -> store(t.detailsId, entry) }
+        val last = prefs.get(NEWS_AT, "").toLongOrNull()
+        if (missing.isEmpty() || now - (last ?: 0) < AudioRules.NEWS_EVERY || !allowed(false)) return@withLock
+        // Só o último mês pode ser pedido: mais que isso é a lista inteira.
+        val since = last?.minus(AudioRules.NEWS_OVERLAP)?.takeIf { now - it < 30 * DAY }
+        api.fromNews(missing, since, canAsk = { allowed(false) }) { t, entry -> store(t.detailsId, entry) }
         prefs.put(NEWS_AT, now.toString())
     }
 

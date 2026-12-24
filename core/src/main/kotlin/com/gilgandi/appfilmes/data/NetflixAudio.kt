@@ -19,6 +19,10 @@ import java.util.concurrent.TimeUnit
 @Serializable
 data class Languages(val audio: List<String> = emptyList(), val subtitles: List<String> = emptyList())
 
+/** Por que um título ficou sem áudio. */
+@Serializable
+enum class Missing { UNKNOWN, NOT_ON_NETFLIX, NO_LANGUAGES }
+
 /** O que a Streaming Availability respondeu sobre um filme ou série na Netflix do Brasil. Vazio = ela não tem o título. */
 @Serializable
 data class AudioEntry(
@@ -27,6 +31,8 @@ data class AudioEntry(
     val seasons: Map<Int, Languages> = emptyMap(),
     /** Já foi procurado também pelo nome. As respostas da 1.8.1 e anteriores não foram. */
     val searched: Boolean = false,
+    /** Só quando [isEmpty]. Nulo = resposta da 1.8.3 ou anterior. */
+    val missing: Missing? = null,
 ) {
     val isEmpty: Boolean get() = all.audio.isEmpty() && seasons.isEmpty()
 
@@ -73,22 +79,24 @@ class StreamingApi(
      */
     suspend fun audio(t: Title, search: Boolean = true): AudioEntry {
         val now = System.currentTimeMillis()
+        var missing = Missing.UNKNOWN
         val imdb = t.imdbId?.takeIf { it.startsWith("tt") }
         if (imdb != null) {
             val entry = byId(imdb)
             if (entry != null && !entry.isEmpty) return entry
-            if (!search) return AudioEntry(now, searched = true)
+            missing = entry?.missing ?: missing
+            if (!search) return AudioEntry(now, searched = true, missing = missing)
         }
         // Sem a página da Netflix (antes da estreia) não há como conferir o que a busca trouxer.
-        if (t.offers.none { it.isNetflix }) return AudioEntry(now, searched = true)
+        if (t.offers.none { it.isNetflix }) return AudioEntry(now, searched = true, missing = missing)
         for (name in listOfNotNull(t.originalTitle, t.title).distinct()) {
             val found = (get(
                 "shows/search/title", "country" to COUNTRY, "series_granularity" to "season",
                 "title" to name, "show_type" to if (t.kind == Kind.MOVIE) "movie" else "series",
             ) as? JsonArray).orEmpty().mapNotNull { it.obj() }.firstOrNull { AudioRules.sameNetflixPage(it, t) }
-            if (found != null) return AudioRules.parse(found, now)
+            if (found != null) return AudioRules.parse(found, now).let { if (it.isEmpty) it.copy(searched = true) else it }
         }
-        return AudioEntry(now, searched = true)
+        return AudioEntry(now, searched = true, missing = missing)
     }
 
     private suspend fun byId(id: String): AudioEntry? =
@@ -96,9 +104,10 @@ class StreamingApi(
 
     /**
      * Procura [titles] entre as novidades do último mês na Netflix do Brasil, pela página da Netflix. Cada página da
-     * lista traz 25 novidades e gasta uma requisição. [canAsk] é conferido antes de cada uma.
+     * lista traz 25 novidades e gasta uma requisição. [canAsk] é conferido antes de cada uma. [since] = só o que chegou
+     * depois disso.
      */
-    suspend fun fromNews(titles: List<Title>, canAsk: () -> Boolean, onFound: (Title, AudioEntry) -> Unit) {
+    suspend fun fromNews(titles: List<Title>, since: Long?, canAsk: () -> Boolean, onFound: (Title, AudioEntry) -> Unit) {
         val missing = titles.toMutableList()
         for (item in listOf("show", "season")) {
             var cursor: String? = null
@@ -107,7 +116,7 @@ class StreamingApi(
                 if (missing.isEmpty() || !canAsk()) return
                 val query = listOfNotNull(
                     "country" to COUNTRY, "catalogs" to "netflix", "change_type" to "new", "item_type" to item,
-                    "order_direction" to "desc", cursor?.let { "cursor" to it },
+                    "order_direction" to "desc", since?.let { "from" to (it / 1000).toString() }, cursor?.let { "cursor" to it },
                 )
                 val answer = get("changes", *query.toTypedArray())?.obj() ?: break
                 for (show in answer.o("shows")?.values.orEmpty().mapNotNull { it.obj() }) {
@@ -221,7 +230,11 @@ object AudioRules {
 
     private val PREFERRED = listOf("api-request-", "api-requests-", "requests-", "")
 
-    fun parse(show: JsonObject, now: Long): AudioEntry = AudioEntry(
+    fun parse(show: JsonObject, now: Long): AudioEntry = languagesOf(show, now).let {
+        if (it.isEmpty) it.copy(missing = if (netflix(show).isEmpty()) Missing.NOT_ON_NETFLIX else Missing.NO_LANGUAGES) else it
+    }
+
+    private fun languagesOf(show: JsonObject, now: Long): AudioEntry = AudioEntry(
         at = now,
         all = languages(show),
         seasons = show.a("seasons").mapNotNull { it.obj() }.mapIndexed { i, s ->
@@ -275,11 +288,13 @@ object AudioRules {
 
     /**
      * Vale gastar uma requisição com [t]? Dublagem achada não muda mais. Sem ela, confere de novo de vez em quando:
-     * a cada semana no que chegou há pouco, porque a dublagem às vezes atrasa, e a cada mês no resto.
+     * a cada semana no que chegou há pouco, porque a dublagem às vezes atrasa, e a cada mês no resto. Se a pessoa abriu
+     * o título ([asked]) e ele está sem resposta, basta que a última tenha algumas horas.
      */
-    fun needs(t: Title, entry: AudioEntry?, now: Long): Boolean {
+    fun needs(t: Title, entry: AudioEntry?, now: Long, asked: Boolean = false): Boolean {
         if (t.national || !t.offers.any { it.isNetflix }) return false
         if (t.offers.any { "pt" in it.audio }) return false // já se sabe que é dublado, por outra plataforma
+        if (asked && entry?.isEmpty == true) return now - entry.at > OPENED
         return isStale(t, entry, now)
     }
 
@@ -288,7 +303,7 @@ object AudioRules {
 
     private fun isStale(t: Title, entry: AudioEntry?, now: Long): Boolean {
         if (entry == null) return true
-        if (entry.isEmpty && !entry.searched) return true
+        if (entry.isEmpty && (!entry.searched || entry.missing == null)) return true // de uma versão que procurava menos
         if ("pt" in entry.of(t)?.audio.orEmpty()) return false
         val wait = when {
             t.newsAt == null -> MONTH
@@ -303,7 +318,12 @@ object AudioRules {
         entry != null && entry.isEmpty && !t.national && t.newsAt != null && t.offers.any { it.isNetflix } && t.offers.none { "pt" in it.audio }
 
     /** De quanto em quanto tempo a lista de novidades é consultada de novo. */
-    const val NEWS_EVERY = 2 * 24 * 60 * 60 * 1000L
+    const val NEWS_EVERY = 20 * 60 * 60 * 1000L
+
+    /** A lista é relida desde alguns dias antes da última vez: o serviço pode demorar a completar os idiomas. */
+    const val NEWS_OVERLAP = 3 * 24 * 60 * 60 * 1000L
+
+    private const val OPENED = 6 * 60 * 60 * 1000L
 
     private const val DAY = 24 * 60 * 60 * 1000L
     private const val WEEK = 7 * DAY

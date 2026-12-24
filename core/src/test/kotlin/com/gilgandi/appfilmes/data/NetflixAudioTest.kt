@@ -177,19 +177,22 @@ class NetflixAudioTest {
             }
         }
         val found = mutableMapOf<String, AudioEntry>()
-        api.fromNews(listOf(movie(), lost, series), { true }) { t, e -> found[t.jwId] = e }
+        api.fromNews(listOf(movie(), lost, series), null, { true }) { t, e -> found[t.jwId] = e }
         assertEquals(setOf("tm1", "tss2"), found.keys)
         assertTrue(AudioRules.apply(series, found["tss2"]).subtitled) // vale o áudio da temporada, não o da série
         assertEquals(4, asked.size)
         asked.clear()
-        api.fromNews(listOf(movie()), { false }) { _, _ -> }
+        api.fromNews(listOf(movie()), null, { false }) { _, _ -> }
         assertTrue(asked.isEmpty())
     }
 
     @Test fun `quem ficou sem resposta na versao anterior e procurado de novo`() {
         val t = movie().copy(addedAt = "2027-01-01")
         assertTrue(AudioRules.needs(t, AudioEntry(now), now + 1))
-        val tried = AudioEntry(now, searched = true)
+        assertTrue(AudioRules.needs(t, AudioEntry(now, searched = true), now + 1)) // 1.8.3: sem o motivo
+        val tried = AudioEntry(now, searched = true, missing = Missing.UNKNOWN)
+        assertFalse(AudioRules.needs(t, tried, now + day / 24, asked = true))
+        assertTrue(AudioRules.needs(t, tried, now + day / 2, asked = true))
         assertFalse(AudioRules.needs(t, tried, now + 3 * day))
         assertTrue(AudioRules.needs(t, tried, now + 8 * day))
         assertTrue(AudioRules.inNews(t, tried))
@@ -217,5 +220,17 @@ class NetflixAudioTest {
         calls = 0
         assertTrue(runCatching { flaky(9).audio(movie()) }.exceptionOrNull() is UnstableException)
         assertEquals(3, calls)
+    }
+
+    @Test fun `diz por que ficou sem audio`() = runBlocking {
+        assertEquals(Missing.UNKNOWN, fake { 404 to "{}" }.audio(movie(), search = false).missing)
+        assertEquals(Missing.NOT_ON_NETFLIX, fake { 200 to show(option("por", service = "prime")) }.audio(movie(), search = false).missing)
+        assertEquals(Missing.NO_LANGUAGES, fake { 200 to show(option()) }.audio(movie(), search = false).missing)
+        assertNull(fake { 200 to show(option("por")) }.audio(movie()).missing)
+    }
+
+    @Test fun `novidades desde uma data`() = runBlocking {
+        fake { 200 to """{"changes":[],"hasMore":false,"shows":{}}""" }.fromNews(listOf(movie()), 1_798_000_000_000, { true }) { _, _ -> }
+        assertEquals("1798000000", asked.first().url.queryParameter("from"))
     }
 }
