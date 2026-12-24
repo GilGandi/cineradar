@@ -1,12 +1,33 @@
 package com.gilgandi.appfilmes.data
 
 import kotlinx.serialization.json.Json
+import java.net.URLDecoder
 import java.text.Normalizer
 import java.util.Locale
 
 /** A página pública de um título na Netflix (sem login) lista o áudio e as legendas em "Mais detalhes". Regras sem rede nem Android. */
 object NetflixPageRules {
     fun url(netflixId: String) = "https://www.netflix.com/br/title/$netflixId"
+
+    /**
+     * O "site para computador" dos navegadores de celular: tira do nome do navegador ([phone]) o que diz Android, porque a
+     * Netflix manda o Android para o aplicativo dela em vez de abrir a página. Leva também o nome deste app.
+     */
+    fun desktop(phone: String, app: String): String =
+        phone.replaceFirst(Regex("\\([^)]*\\)"), "(X11; Linux x86_64)").replace(Regex(" (Mobile|Version/[\\d.]+)(?= )"), "") + " " + app
+
+    /**
+     * Para onde seguir quando a página desvia para [url]: páginas da Netflix, sempre por https. Um endereço de aplicativo
+     * (intent://…) pode trazer a página que serve de alternativa. Nulo = não seguir.
+     */
+    fun follow(url: String): String? {
+        val target = if (url.startsWith("intent:")) {
+            Regex("S\\.browser_fallback_url=([^;]+)").find(url)?.let { URLDecoder.decode(it.groupValues[1], "UTF-8") } ?: return null
+        } else url
+        return PAGE.find(target)?.let { "https://" + target.substring(it.range.last + 1 - it.groupValues[1].length) }
+    }
+
+    private val PAGE = Regex("^https?://((?:[a-z0-9-]+\\.)*netflix\\.com(?=[/?#]|$))", RegexOption.IGNORE_CASE)
 
     /**
      * Devolve, em JSON, os textos que vêm depois de cada título "Áudio" e "Legendas" da página: [[áudio...], [legendas...], [resumo]].

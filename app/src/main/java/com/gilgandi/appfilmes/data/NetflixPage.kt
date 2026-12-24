@@ -9,6 +9,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.gilgandi.appfilmes.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -31,6 +32,8 @@ class NetflixPage(private val context: Context) {
         seen = ""
         var refused: Int? = null
         var failure: String? = null
+        var detour: String? = null
+        var detours = 0
         val web = try {
             WebView(context.applicationContext)
         } catch (e: Exception) { // aparelho sem o componente WebView, ou no meio de uma atualização dele
@@ -38,15 +41,23 @@ class NetflixPage(private val context: Context) {
         }
         try {
             web.settings.javaScriptEnabled = true
+            web.settings.userAgentString = NetflixPageRules.desktop(web.settings.userAgentString, "CineRadar/${BuildConfig.VERSION_NAME}")
+            web.settings.useWideViewPort = true
             web.settings.domStorageEnabled = true
             web.settings.blockNetworkImage = true
             web.settings.mediaPlaybackRequiresUserGesture = true
             CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
             web.webViewClient = object : WebViewClient() {
-                // No celular a página tenta abrir o app da Netflix (nflx://, intent://www.netflix.com/…). Seguir esse endereço
-                // troca a página por um erro, então só passa o que é página da Netflix mesmo.
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                    request.url.scheme != "https" || request.url.host?.let { it == "netflix.com" || it.endsWith(".netflix.com") } != true
+                // Só segue páginas da Netflix. Um endereço de aplicativo (nflx://, intent://…) trocaria a página por um erro.
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if (!request.isForMainFrame) return false
+                    val url = request.url.toString()
+                    val target = NetflixPageRules.follow(url)
+                    if (target == url) return false
+                    detour = url
+                    if (target != null && ++detours <= MAX_DETOURS) view.post { view.loadUrl(target) }
+                    return true
+                }
 
                 override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
                     if (request.isForMainFrame && response.statusCode != 404) refused = response.statusCode
@@ -69,6 +80,10 @@ class NetflixPage(private val context: Context) {
                 NetflixPageRules.parse(result)?.let { return@withContext it }
                 NetflixPageRules.seen(result)?.let { seen = it }
             }
+            // Em branco não quer dizer "sem áudio": a página nem abriu.
+            if (seen.isEmpty() || seen.startsWith("blank")) {
+                throw UnstableException("A página da Netflix ficou em branco" + (detour?.let { ": desviou para ${it.take(200)}" } ?: "") + ".")
+            }
             null
         } finally {
             web.stopLoading()
@@ -82,7 +97,8 @@ class NetflixPage(private val context: Context) {
     }
 
     private companion object {
-        const val WIDTH = 1080
+        const val MAX_DETOURS = 3
+        const val WIDTH = 1280
         const val HEIGHT = 8000
         const val STEP_MS = 700L
         const val TRIES = 25

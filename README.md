@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.9.6**
+Versão atual: **1.9.7**
 
 ## O que faz
 
@@ -41,7 +41,8 @@ Não precisa de chave. Uso pessoal.
 
 O JustWatch não informa o áudio da Netflix. Ele vem de três fontes:
 
-**Página do título na Netflix**, aberta no aparelho, sem conta, num navegador invisível. Por conta própria o app só lê os lançamentos do dia que a
+**Página do título na Netflix**, aberta no aparelho, sem conta, num navegador invisível, na versão para computador (a de celular
+desvia para o aplicativo dela). Por conta própria o app só lê os lançamentos do dia que a
 wiki não confirma, uma página por vez, com pausa; título aberto e sem áudio também é lido. Se a Netflix recusar, o app para até o dia seguinte.
 Os termos de uso e o `robots.txt` dela não permitem leitura automática: por isso o uso é mínimo, e pode deixar de funcionar.
 

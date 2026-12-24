@@ -212,7 +212,7 @@ class AudioRepository(context: Context) {
         const val QUOTA = "streaming_uso"
         const val NEWS_AT = "streaming_novidades"
         const val LISTED = "netflix:" // chave do que veio da lista de novidades, pelo número da página na Netflix
-        const val SITE = "pagina:" // chave do que foi lido na página da Netflix, pelo número dela
+        const val SITE = "pagina2:" // chave do que foi lido na página da Netflix, pelo número dela
         const val SEEN = "netflix_pagina"
         const val REFUSED = "netflix_recusou"
         const val MAX_PAGES = 25 // por vez
