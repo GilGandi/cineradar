@@ -24,3 +24,10 @@ dependencies {
     api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     testImplementation("junit:junit:4.13.2")
 }
+
+// Jogos de Xbox: ./gradlew :core:jogos --args="/caminho/da/pasta"
+tasks.register<JavaExec>("jogos") {
+    group = "application"
+    mainClass.set("com.gilgandi.appfilmes.coletor.Jogos")
+    classpath = sourceSets["main"].runtimeClasspath
+}
