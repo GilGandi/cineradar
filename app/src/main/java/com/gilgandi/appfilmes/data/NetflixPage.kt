@@ -24,7 +24,7 @@ class NetflixPage(private val context: Context) {
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun read(netflixId: String): Languages? = withContext(Dispatchers.Main) {
         var refused: Int? = null
-        var offline = false
+        var failure: String? = null
         val web = try {
             WebView(context.applicationContext)
         } catch (e: Exception) { // aparelho sem o componente WebView, ou no meio de uma atualização dele
@@ -37,22 +37,24 @@ class NetflixPage(private val context: Context) {
             web.settings.mediaPlaybackRequiresUserGesture = true
             CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
             web.webViewClient = object : WebViewClient() {
+                // No celular a página tenta abrir o app da Netflix (nflx://, intent://www.netflix.com/…). Seguir esse endereço
+                // troca a página por um erro, então só passa o que é página da Netflix mesmo.
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                    request.url.host?.let { it == "netflix.com" || it.endsWith(".netflix.com") } != true
+                    request.url.scheme != "https" || request.url.host?.let { it == "netflix.com" || it.endsWith(".netflix.com") } != true
 
                 override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
                     if (request.isForMainFrame && response.statusCode != 404) refused = response.statusCode
                 }
 
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (request.isForMainFrame) offline = true
+                    if (request.isForMainFrame && error.errorCode != ERROR_UNSUPPORTED_SCHEME) failure = "${error.description} (${error.errorCode})"
                 }
             }
             web.loadUrl(NetflixPageRules.url(netflixId))
             repeat(TRIES) {
                 delay(STEP_MS)
                 refused?.let { throw NetflixRefusedException(it) }
-                if (offline) throw UnstableException("Sem conexão com o site da Netflix. Verifique a internet.")
+                failure?.let { throw UnstableException("A página da Netflix não abriu: $it.") }
                 NetflixPageRules.parse(web.run(NetflixPageRules.SCRIPT))?.let { return@withContext it }
             }
             null
