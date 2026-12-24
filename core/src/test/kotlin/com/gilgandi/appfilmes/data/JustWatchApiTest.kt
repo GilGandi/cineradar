@@ -98,8 +98,22 @@ class JustWatchApiTest {
         assertEquals("sem nome em português, fica o que há", "Revenge", movie("Revenge", "English text", "Revenge", "Revenge"))
     }
 
-    @Test fun `titulo que o Brasil usa em ingles ou ja traduzido nao vira o de Portugal`() {
+    @Test fun `nome que o Brasil usa em ingles nao vira o de Portugal`() {
         assertEquals("Friends", movie("Friends", "Sinopse brasileira", "Amigos", "Friends"))
+        assertEquals("sem alfabeto latino não serve", "Bye Bye, Earth", movie("Bye Bye, Earth", "English text", "ばいばい、アース", "Bye Bye, Earth"))
+    }
+
+    @Test fun `mudar a regra dos titulos confere a lista de novo no mesmo dia`() = runBlocking {
+        val today = LocalDate.parse("2026-12-22")
+        val fetched = ReleaseFetcher(JustWatchApi(limited(1000))).update(null, today).cache
+        val daily = ReleaseFetcher(JustWatchApi(limited(1000))).update(fetched, today).cache
+        assertEquals("2026-12-22", daily.refreshedAt)
+        assertEquals(ReleaseFetcher.TITLE_RULES, daily.titleRules)
+        val again = ReleaseFetcher(JustWatchApi(limited(1000))).update(daily.copy(titleRules = 0), today).cache
+        assertEquals(ReleaseFetcher.TITLE_RULES, again.titleRules)
+    }
+
+    @Test fun `titulo ja traduzido ou nacional nao muda`() {
         assertEquals("Tempestade", movie("Tempestade", "English text", "Storm", "Storm"))
         assertEquals("Produção Nacional", movie("National", "English text", "Outro", "National", original = "Produção Nacional", country = "BR"))
     }

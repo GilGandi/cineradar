@@ -363,6 +363,9 @@ class JustWatchApi(
 
     private fun isEpisodeName(s: String) = Regex("^(episode|epis[oó]dio)\\s*\\d+$", RegexOption.IGNORE_CASE).matches(s.trim())
 
+    /** Às vezes o título em "pt" é só o original em japonês ou outro alfabeto. */
+    private fun isLatin(s: String) = s.all { !it.isLetter() || Character.UnicodeScript.of(it.code) == Character.UnicodeScript.LATIN }
+
     /** Quando falta a sinopse brasileira, o JustWatch manda a inglesa no lugar. */
     private fun untranslated(node: JsonObject?): Boolean {
         val br = node.o("content").s("shortDescription")
@@ -379,7 +382,7 @@ class JustWatchApi(
      */
     private fun localTitle(node: JsonObject?): String? {
         val br = node.o("content").s("title")?.trim()
-        val pt = node.o("portugal").s("title")?.trim()?.takeUnless(::isEpisodeName) ?: return br
+        val pt = node.o("portugal").s("title")?.trim()?.takeUnless { isEpisodeName(it) || !isLatin(it) } ?: return br
         val missing = br == null || isEpisodeName(br) || (untranslated(node) && br == node.o("english").s("title")?.trim())
         return if (missing && !pt.equals(br, ignoreCase = true)) pt else br
     }

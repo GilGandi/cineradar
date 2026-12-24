@@ -33,7 +33,7 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
         var items = ReleaseFeed.merge(cached?.items.orEmpty(), fetched.flatMap { it.titles }, today, arrivals)
         // Uma vez por dia, confere notas, áudio e ofertas da lista inteira. Nunca junto com dias antigos, para
         // não passar do limite do JustWatch: fica para a execução seguinte.
-        val stale = !isBig && cached?.refreshedAt != today.toString()
+        val stale = !isBig && (cached?.refreshedAt != today.toString() || cached.titleRules != TITLE_RULES)
         var refreshed = false
         if (stale) {
             val batches = coroutineScope {
@@ -52,6 +52,7 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
             fullAt = if (isFull) today.toString() else cached?.fullAt,
             pending = failed.map { it.toString() },
             refreshedAt = if (refreshed) today.toString() else cached?.refreshedAt,
+            titleRules = if (refreshed) TITLE_RULES else cached?.titleRules ?: 0,
         )
         return Update(cache, ReleaseFeed.mergeNews(news, fetched.flatMap { it.events }, items, today))
     }
@@ -85,6 +86,9 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
     companion object {
         /** Muda quando as regras mudam: listas de outra versão são descartadas. */
         const val CACHE_VERSION = 10
+
+        /** Muda quando muda a escolha do nome do título (JustWatchApi.localTitle). */
+        const val TITLE_RULES = 1
 
         /** Quedas de preço só interessam nestes dias, e deles depende o aviso diário. */
         private const val RECENT_DAYS = 3
