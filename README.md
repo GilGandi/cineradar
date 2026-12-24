@@ -42,7 +42,7 @@ O JustWatch não informa o áudio da Netflix. Ele vem da [Streaming Availability
 com a chave que a pessoa cola em Configurações (do site deles ou da RapidAPI). Sem chave, o app funciona como antes.
 
 - **A chave** fica nos dados do app, no aparelho: nunca vai para o repositório nem para o GitHub Actions, e as atualizações a preservam.
-- **O uso** mostrado é o que o serviço manda nos cabeçalhos `x-ratelimit-*` de cada resposta. O app não faz conta própria.
+- **O uso** mostrado é o que o serviço manda nos cabeçalhos de cada resposta (`x-quota-*` no site deles, `x-ratelimit-*` na RapidAPI). O app não faz conta própria.
 - **As consultas** saem do aparelho, uma por filme ou série, e a resposta fica guardada. Dublagem achada não é consultada de novo; sem
   ela, o app confere a cada semana (estreias; 2 dias se falta só a temporada) ou mês. Só entram estreias, temporadas de "Em breve", o ranking aberto e os títulos
   que a pessoa abre. A busca usa o que já se sabe.

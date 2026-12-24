@@ -196,4 +196,26 @@ class NetflixAudioTest {
         assertFalse(AudioRules.inNews(movie(), tried))
         assertFalse(AudioRules.inNews(t, AudioEntry(now, Languages(listOf("en")))))
     }
+
+    @Test fun `uso das chaves do site deles`() {
+        val q = AudioRules.quota(
+            mapOf("X-Quota-Used" to "212", "X-Quota-Granted" to "1000", "X-Quota-Reset" to "2027-01-01T00:00:00Z", "x-ratelimit-limit" to "20", "x-ratelimit-remaining" to "19"), now,
+        )!!
+        assertEquals(212L, q.used)
+        assertEquals(788L, q.remaining)
+        assertEquals(1_798_761_600_000L, q.resetAt)
+        assertNull(AudioRules.quota(mapOf("x-quota-used" to "1", "x-quota-granted" to "1000", "x-quota-reset" to "?"), now)?.resetAt)
+    }
+
+    @Test fun `conexao que cai e tentada de novo`() = runBlocking {
+        var calls = 0
+        fun flaky(fails: Int) = StreamingApi("abc", {}, OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+            if (++calls <= fails) throw java.io.IOException("reset")
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("x").body(show(option("por")).toResponseBody()).build()
+        }).build(), retryPauses = listOf(1, 1))
+        assertEquals(listOf("pt"), flaky(2).audio(movie()).all.audio)
+        calls = 0
+        assertTrue(runCatching { flaky(9).audio(movie()) }.exceptionOrNull() is UnstableException)
+        assertEquals(3, calls)
+    }
 }
