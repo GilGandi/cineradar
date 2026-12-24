@@ -32,6 +32,27 @@ class NetflixPageTest {
         assertEquals(listOf("zh"), page(listOf("Mandarim (putonghua) [original]\nLegendas\nPortuguês"))?.audio)
     }
 
+    @Test fun `pede o site para computador e diz que app e`() {
+        assertEquals(
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 CineRadar/1",
+            NetflixPageRules.desktop(
+                "Mozilla/5.0 (Linux; Android 16; SM-S911B Build/BP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36",
+                "CineRadar/1",
+            ),
+        )
+    }
+
+    @Test fun `so segue paginas da Netflix`() {
+        val page = "https://www.netflix.com/br/title/1?x=2"
+        assertEquals(page, NetflixPageRules.follow(page))
+        assertEquals(page, NetflixPageRules.follow("http://www.netflix.com/br/title/1?x=2"))
+        assertEquals(page, NetflixPageRules.follow("intent://www.netflix.com/title/1#Intent;scheme=nflx;S.browser_fallback_url=https%3A%2F%2Fwww.netflix.com%2Fbr%2Ftitle%2F1%3Fx%3D2;end"))
+        assertNull(NetflixPageRules.follow("nflx://www.netflix.com/title/1"))
+        assertNull(NetflixPageRules.follow("intent://www.netflix.com/title/1#Intent;scheme=nflx;end"))
+        assertNull(NetflixPageRules.follow("https://play.google.com/store/apps/details?id=com.netflix.mediaclient"))
+        assertNull(NetflixPageRules.follow("https://www.netflix.com.exemplo.com/"))
+    }
+
     @Test fun `portugues de Portugal nao conta`() {
         assertEquals(listOf("en"), page(listOf("Inglês, Português (Portugal)\nLegendas"))?.audio)
     }
