@@ -1,10 +1,12 @@
 package com.gilgandi.appfilmes.coletor
 
+import com.gilgandi.appfilmes.data.CheckedPrices
 import com.gilgandi.appfilmes.data.DailyCache
 import com.gilgandi.appfilmes.data.DubWiki
 import com.gilgandi.appfilmes.data.DubsFile
 import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.NewsFile
+import com.gilgandi.appfilmes.data.PlanPrices
 import com.gilgandi.appfilmes.data.PlansFile
 import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleaseFetcher
@@ -22,7 +24,7 @@ import java.time.ZoneId
  * - lancamentos.json: a lista que o app mostra;
  * - avisos.json: chegadas, dublagens e preços de títulos de qualquer ano, para os salvos;
  * - embreve.json: estreias com dia marcado;
- * - planos.json: preço mensal de cada plataforma, para o custo dos lançamentos;
+ * - planos.json: preço mensal sem anúncios de cada plataforma, para o custo dos lançamentos, uma vez por mês;
  * - dublagens.json: títulos da Netflix que a Dublagem Wiki confirma como dublados;
  * - chegadas.json: a primeira data de chegada de cada título, guardada por mais de um ano.
  */
@@ -50,7 +52,11 @@ fun main(args: Array<String>) = runBlocking {
     val jw = JustWatchApi(patience = 2 * 60_000) // depois disso, publica o que veio e continua na próxima execução
     // Primeiro, porque são poucos pedidos. Se falharem, ficam as estreias publicadas antes.
     val upcoming = runCatching { jw.upcoming(today.toString()) }
-    val plans = runCatching { jw.plans().ifEmpty { error("nenhum preço veio") } }
+    // Uma vez por mês, ou quando a conferência à mão (precos.json) mudar.
+    val checked = json.decodeFromString(CheckedPrices.serializer(), CheckedPrices::class.java.getResource("/precos.json")!!.readText())
+    val oldPlans = runCatching { json.decodeFromString(PlansFile.serializer(), plansFile.readText()) }.getOrNull()?.takeIf { it.version == version }
+    val plans = if (!PlanPrices.isDue(oldPlans, checked, System.currentTimeMillis())) null
+    else runCatching { PlanPrices(jw).fetch(checked, version, today, log = ::println, warn = { println("::warning::Preço não conferido na App Store. $it") }) }
     val (updated, events) = ReleaseFetcher(jw).update(previous, today, arrivals, news)
     // Dublagem na Netflix. Se a wiki ou os populares falharem, vale o que já se sabia.
     val oldDubs = runCatching { json.decodeFromString(DubsFile.serializer(), dubsFile.readText()) }.getOrDefault(DubsFile())
@@ -75,7 +81,10 @@ fun main(args: Array<String>) = runBlocking {
         .onSuccess { upcomingFile.writeText(json.encodeToString(UpcomingFile.serializer(), UpcomingFile(version, updated.loadedAt, it.map { u -> u.copy(dubbed = u.dubbed || u.where.any { o -> o.isNetflix } && u.title.detailsId in dubs.pages) }))) }
         .onFailure { println("::warning::Estreias futuras não atualizadas: ${it.message}") }
     plans
-        .onSuccess { plansFile.writeText(json.encodeToString(PlansFile.serializer(), PlansFile(version, updated.loadedAt, it))) }
-        .onFailure { println("::warning::Preços das assinaturas não atualizados: ${it.message}") }
+        ?.onSuccess { file ->
+            plansFile.writeText(json.encodeToString(PlansFile.serializer(), file))
+            println("Assinaturas: " + file.plans.filter { it.checkedAt != null }.joinToString { "${it.name} ${it.price} (${it.checkedAt})" })
+        }
+        ?.onFailure { println("::warning::Preços das assinaturas não atualizados: ${it.message}") }
     println("${events.size} avisos. " + "${updated.items.size} lançamentos, ${known.size} datas de chegada" + if (updated.day.isEmpty()) " (faltaram ${updated.pending.size} dias)" else "")
 }

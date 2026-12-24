@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-24",
+  "plans": [
+    { "packageId": "nfx", "name": "Netflix", "tier": "Padrão", "price": 51.90 },
+    { "packageId": "prv", "name": "Amazon Prime Video", "tier": "com o adicional sem anúncios", "price": 29.90 },
+    { "packageId": "dnp", "name": "Disney Plus", "tier": "Padrão", "price": 49.90 },
+    { "packageId": "mxx", "name": "HBO Max", "tier": "Standard", "price": 51.90 },
+    { "packageId": "gop", "name": "Globoplay", "tier": "Premium", "price": 39.90 },
+    { "packageId": "pmp", "name": "Paramount Plus", "tier": "Padrão", "price": 34.90 },
+    { "packageId": "atp", "name": "Apple TV", "price": 34.90 },
+    { "packageId": "cru", "name": "Crunchyroll", "tier": "Fan", "price": 19.90 }
+  ]
+}

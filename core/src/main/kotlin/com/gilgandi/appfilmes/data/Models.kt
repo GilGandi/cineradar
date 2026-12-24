@@ -180,6 +180,9 @@ fun planLabel(name: String): String? = when (PLAN_SUFFIX.find(name.trim())?.grou
     else -> null
 }
 
+/** Plano com anúncios de uma plataforma que também tem um sem eles. */
+internal fun hasAds(name: String): Boolean = planLabel(name) == "Plano com anúncios"
+
 fun brands(offers: List<Offer>): List<Brand> = offers.distinctBy { it.packageId }
     .groupBy { brandKey(it.name) }.values
     .map { list -> list.sortedBy { if (planLabel(it.name) == null) 0 else 1 } }

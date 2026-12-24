@@ -26,7 +26,7 @@ class CostsTest {
                 movie("b", offer("nfx")),
                 movie("c", offer("itu", "BUY", 30.0), offer("amz", "BUY", 25.0), offer("itu", "RENT", 10.0)),
                 movie("d", offer("itu", "RENT", 12.0)),
-                movie("e", offer("nfx"), offer("plu", "ADS")),
+                movie("e", offer("nfx"), offer("plu", "FREE")),
                 movie("f", offer("now")),
             ),
             plans,
@@ -59,12 +59,45 @@ class CostsTest {
         assertEquals(listOf(Subscription(plans[0], 2)), CostCalculator.costs(list, plans).subscriptions)
     }
 
+    @Test fun `plataforma conferida usa um plano so, sem anuncios, ate para canal e plano com anuncios`() {
+        val checked = PlanPrices.combine(listOf(Plan("nfx", "Netflix", 51.9, "Padrão", "2026-12-24"), Plan("mxx", "HBO Max", 51.9, "Standard", "2026-12-24")), plans)
+        assertEquals(setOf("nfx", "mxx", "prv"), checked.map { it.packageId }.toSet())
+        val c = CostCalculator.costs(listOf(movie("a", offer("nfa")), movie("b", offer("aho")), movie("c", offer("nfx"), offer("plu", "ADS")), movie("d", offer("plu", "ADS"))), checked)
+        assertEquals(setOf("nfx", "mxx"), ids(c))
+        assertEquals(103.8, c.monthly, 0.001)
+        assertEquals(1, c.free)
+        assertEquals(1, c.freeWithAds)
+    }
+
+    @Test fun `preco da App Store so corrige para cima`() {
+        val html = """<li><span>Antes Standard Mensal</span> <span>R$ 44,90</span></li><li><span>Standard Mensal</span><span>R$&nbsp;55,90</span></li>"""
+        assertEquals(55.9, PlanPrices.storePrice(html, "Standard Mensal")!!, 0.0)
+        assertEquals(55.9, PlanPrices.storePrice("""[["Standard Mensal","R$ 55,90"],["Outro","R$ 1,00"]]""", "Standard Mensal")!!, 0.0)
+        assertEquals(null, PlanPrices.storePrice(html, "Platinum Mensal"))
+        val plan = Plan("mxx", "HBO Max", 51.9, checkedAt = "2026-12-24")
+        val today = java.time.LocalDate.parse("2027-01-23")
+        assertEquals(55.9, PlanPrices.merge(plan, 55.9, today).price, 0.0)
+        assertEquals(plan, PlanPrices.merge(plan, 44.9, today))
+        assertEquals(plan, PlanPrices.merge(plan, 419.9, today))
+    }
+
+    @Test fun `consulta uma vez por mes ou quando a conferencia muda`() {
+        val day = 24 * 60 * 60 * 1000L
+        val old = PlansFile(10, 0, emptyList(), "2026-12-24")
+        assertEquals(false, PlanPrices.isDue(old, CheckedPrices("2026-12-24", emptyList()), 29 * day))
+        assertEquals(true, PlanPrices.isDue(old, CheckedPrices("2026-12-24", emptyList()), 30 * day))
+        assertEquals(true, PlanPrices.isDue(old, CheckedPrices("2027-01-01", emptyList()), day))
+        val forced = old.copy(loadedAt = day)
+        assertEquals(forced, PlanPrices.newer(forced, old))
+        assertEquals("2027-01-01", PlanPrices.newer(forced, old.copy(checkedAt = "2027-01-01"))?.checkedAt)
+    }
+
     @Test fun `lista vazia custa zero`() = assertEquals(0.0, CostCalculator.costs(emptyList(), plans).total, 0.0)
 
     @Test fun `plano e o mensal mais barato em reais, sem teste gratis nem anual`() = runBlocking {
         fun plan(price: String, days: Int = 30, trial: Boolean = false, currency: String = "BRL") =
             """{"retailPrice":"$price","currency":"$currency","durationDays":$days,"isTrial":$trial}"""
-        val offers = listOf(plan("44,90 R$"), plan("19,90 R$"), plan("1,00 R$", trial = true), plan("9,00 R$", days = 365), plan("5,00 US$", currency = "USD"))
+        val offers = listOf("""{"title":"básico com anúncios","retailPrice":"9,90 R$","currency":"BRL","durationDays":30,"isTrial":false}""", plan("44,90 R$"), plan("19,90 R$"), plan("1,00 R$", trial = true), plan("9,00 R$", days = 365), plan("5,00 US$", currency = "USD"))
         val body = """{"data":{"packages":[{"shortName":"x","clearName":"X","planOffers":[${offers.joinToString()}]},{"shortName":"y","clearName":"Y","planOffers":[]}]}}"""
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("")

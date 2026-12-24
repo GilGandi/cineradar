@@ -14,6 +14,7 @@ import com.gilgandi.appfilmes.data.Costs
 import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.Plan
+import com.gilgandi.appfilmes.data.PlansFile
 import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.data.Published
 import com.gilgandi.appfilmes.data.Quota
@@ -93,7 +94,9 @@ data class UiState(
     val upcoming: List<Upcoming> = emptyList(),
     val reminders: Map<String, Upcoming> = emptyMap(),
     val soonPortuguese: Boolean = true, // "Em breve" só com o que deve ter áudio em português
-    val plans: List<Plan> = emptyList(), // preço das assinaturas
+    val prices: PlansFile? = null, // preço das assinaturas
+    val pricesLoading: Boolean = false,
+    val pricesError: String? = null,
     // Populares no Brasil
     val chart: Chart? = null, // nulo = ainda não carregou
     val chartType: SearchType = SearchType.MOVIE,
@@ -151,6 +154,8 @@ data class UiState(
     val visible: List<Title>
         get() = (if (highlighted.isNotEmpty()) all.filter { it.jwId in highlighted } else inPeriod.filter(::wanted))
             .sortedWith(ReleaseFeed.arrivalOrder)
+
+    val plans: List<Plan> get() = prices?.plans.orEmpty()
 
     /** Quanto custa ter tudo o que os filtros mostram. */
     val costs: Costs get() = CostCalculator.costs(visible, plans)
@@ -251,7 +256,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun show(p: Published) = _state.update {
-        it.copy(all = p.releases.items, loadedAt = p.releases.loadedAt, upcoming = p.upcoming, plans = p.plans).withAudio()
+        it.copy(all = p.releases.items, loadedAt = p.releases.loadedAt, upcoming = p.upcoming, prices = p.prices).withAudio()
+    }
+
+    /** Botão "Atualizar preços": consulta agora, sem esperar a consulta mensal. */
+    fun refreshPrices() {
+        if (_state.value.pricesLoading) return
+        _state.update { it.copy(pricesLoading = true, pricesError = null) }
+        viewModelScope.launch {
+            try {
+                val prices = repo.refreshPrices(jw)
+                _state.update { it.copy(prices = prices, pricesLoading = false) }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                _state.update { it.copy(pricesLoading = false, pricesError = e.message ?: e.toString()) }
+            }
+        }
     }
 
     // ---------------- Áudio da Netflix ----------------

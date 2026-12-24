@@ -12,19 +12,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gilgandi.appfilmes.data.Costs
+import java.text.SimpleDateFormat
 import java.time.LocalDate
+import java.util.Date
 
 /** Quanto custa ter tudo o que a aba Estreias mostra com os filtros escolhidos. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CostSheet(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Period) -> Unit, onDismiss: () -> Unit) {
+fun CostSheet(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Period) -> Unit, onRefresh: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        CostContent(state, costs, today, onPeriod)
+        CostContent(state, costs, today, onPeriod, onRefresh)
     }
 }
 
 @Composable
-fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Period) -> Unit) {
+fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Period) -> Unit, onRefresh: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -36,7 +38,7 @@ fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Perio
                 val filters = listOfNotNull(state.section.label, "em português".takeIf { state.dubbedOnly }, state.genre)
                 Text("Para ter tudo · ${filters.joinToString()}", style = MaterialTheme.typography.titleSmall)
                 Text(formatPrice(costs.total), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                Note(titles(n) + if (costs.subscriptions.isEmpty()) "" else ", com um mês de cada assinatura")
+                Note(titles(n) + if (costs.subscriptions.isEmpty()) "" else ", com um mês de cada assinatura, sem anúncios")
             }
             if (costs.subscriptions.isNotEmpty()) {
                 HorizontalDivider()
@@ -55,6 +57,7 @@ fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Perio
             if (costs.free > 0) {
                 HorizontalDivider()
                 Line("De graça · ${titles(costs.free)}", 0.0, header = true)
+                if (costs.freeWithAds > 0) Note("${titles(costs.freeWithAds)} com anúncios: não há versão por assinatura.")
             }
             if (costs.forSale > 0) {
                 HorizontalDivider()
@@ -69,11 +72,29 @@ fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Perio
             if (costs.subscriptions.isNotEmpty()) {
                 HorizontalDivider()
                 Text("Quais assinaturas", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-                Note("A combinação mais barata que tem todos os títulos, com o menor plano mensal de cada plataforma. O número é quantos ela tem; um título pode estar em mais de uma.")
-                costs.subscriptions.forEach { Line("${it.plan.name} · ${it.titles}", it.plan.price) }
+                Note("A combinação mais barata que tem todos os títulos, com o menor plano mensal sem anúncios de cada plataforma. O número é quantos ela tem; um título pode estar em mais de uma.")
+                costs.subscriptions.forEach { (plan, n) ->
+                    Line(listOfNotNull(plan.name, plan.tier?.let { "($it)" }).joinToString(" ") + (if (plan.checkedAt == null) "*" else "") + " · $n", plan.price)
+                }
+                if (costs.subscriptions.any { it.plan.checkedAt == null }) Note("* Preço do JustWatch, que pode estar desatualizado ou incluir anúncios.")
             }
+            HorizontalDivider()
+            Prices(state, onRefresh)
         }
     }
+}
+
+/** De quando são os preços das assinaturas, e o botão para consultar de novo. */
+@Composable
+private fun Prices(state: UiState, onRefresh: () -> Unit) = Column {
+    state.prices?.let { p ->
+        val day = SimpleDateFormat("dd/MM/yyyy", PT_BR).format(Date(p.loadedAt))
+        Note("Preços das assinaturas consultados em $day. O app consulta de novo uma vez por mês." +
+            (formatIsoDate(p.checkedAt)?.let { " Os das principais plataformas foram conferidos à mão em $it." } ?: ""))
+    }
+    state.pricesError?.let { Text("Não consegui atualizar: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    Note("Atualizar agora consulta Disney+, HBO Max, Paramount+ e as marcadas com *. As outras, como a Netflix, só mudam na conferência à mão.")
+    TextButton(onClick = onRefresh, enabled = !state.pricesLoading) { Text(if (state.pricesLoading) "Consultando os preços…" else "Atualizar preços agora") }
 }
 
 private fun titles(n: Int) = if (n == 1) "1 título" else "$n títulos"
