@@ -258,7 +258,7 @@ fun DetailsScreen(
 
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Dados: JustWatch." + if (t?.wikiPage == null && offers.any { it.isNetflix && it.audio.isNotEmpty() }) " Áudio da Netflix: Streaming Availability API by Movie of the Night." else "",
+                    "Dados: JustWatch." + if (t?.wikiPage == null && offers.any { it.isNetflix && it.audio.isNotEmpty() }) " Áudio da Netflix: página da Netflix ou Streaming Availability API by Movie of the Night." else "",
                     style = MaterialTheme.typography.labelSmall,
                 )
                 t?.wikiPage?.let { page ->
