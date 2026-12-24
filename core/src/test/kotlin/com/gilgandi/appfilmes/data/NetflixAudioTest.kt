@@ -67,8 +67,8 @@ class NetflixAudioTest {
         assertFalse(AudioRules.needs(movie(), dub, now + 365 * day))
         assertFalse(AudioRules.needs(movie(), sub, now + 8 * day))
         assertTrue(AudioRules.needs(movie(), sub, now + 31 * day))
-        // Estreia: confere a cada semana, mesmo com o áudio já aplicado na lista.
-        assertTrue(AudioRules.needs(AudioRules.apply(movie().copy(addedAt = "2027-01-01"), sub), sub, now + 8 * day))
+        // Estreia: confere a cada duas semanas, mesmo com o áudio já aplicado na lista.
+        assertTrue(AudioRules.needs(AudioRules.apply(movie().copy(addedAt = "2027-01-01"), sub), sub, now + 15 * day))
         assertFalse(AudioRules.needs(movie().copy(productionCountries = listOf("BR")), null, now))
         assertFalse(AudioRules.needs(movie(netflix().copy(packageId = "prv")), null, now))
     }
@@ -160,30 +160,41 @@ class NetflixAudioTest {
         assertEquals(listOf("pt"), api.audio(movie()).all.audio)
         assertEquals(3, asked.size)
         asked.clear()
-        assertTrue(api.audio(movie(), search = false).isEmpty) // a busca pelo nome só é feita uma vez
+        assertTrue(api.audio(movie(), AudioEntry(now, searched = true, missing = Missing.UNKNOWN)).isEmpty) // a busca pelo nome só é feita uma vez
         assertEquals(1, asked.size)
     }
 
-    @Test fun `acha nas novidades pela pagina da Netflix`() = runBlocking {
-        val series = season(2).copy(offers = listOf(netflix(5)))
-        val lost = movie(netflix(8)).copy(jwId = "tm8")
-        val seasons = ""","seasons":[{"title":"Season 2","streamingOptions":{"br":[${option("kor", id = 5)}]}}]"""
+    @Test fun `a lista de novidades traz varios titulos por requisicao`() = runBlocking {
         val api = fake { r ->
-            when {
-                r.url.encodedPath.endsWith("/shows/55") -> 200 to show(option("kor", "por", id = 5), seasons)
-                r.url.queryParameter("item_type") == "season" -> 200 to """{"changes":[],"hasMore":false,"shows":{"55":${show(option("kor", "por", id = 5), ""","id":"55"""")}}}"""
-                r.url.queryParameter("cursor") == "a:1" -> 200 to """{"changes":[],"hasMore":false,"shows":{"1":${show(option("por"), ""","id":"1"""")}}}"""
-                else -> 200 to """{"changes":[],"hasMore":true,"nextCursor":"a:1","shows":{}}"""
-            }
+            if (r.url.queryParameter("cursor") == "a:1") 200 to """{"shows":{"55":${show(option("kor", "por", id = 5), ""","id":"55","seasonCount":2""")}}}"""
+            else 200 to """{"nextCursor":"a:1","shows":{"1":${show(option("por"), ""","id":"1"""")},"2":${show(option("eng", id = 9), ""","id":"2","seasonCount":1""")}}}"""
         }
-        val found = mutableMapOf<String, AudioEntry>()
-        api.fromNews(listOf(movie(), lost, series), null, { true }) { t, e -> found[t.jwId] = e }
-        assertEquals(setOf("tm1", "tss2"), found.keys)
-        assertTrue(AudioRules.apply(series, found["tss2"]).subtitled) // vale o áudio da temporada, não o da série
-        assertEquals(4, asked.size)
+        val listed = mutableMapOf<String, AudioEntry>()
+        api.news(1_798_000_000_000, { true }) { listed += it }
+        assertEquals(setOf("1", "5", "9"), listed.keys)
+        assertEquals(2, asked.size)
+        assertEquals("1798000000", asked.first().url.queryParameter("from"))
+        assertEquals("1", AudioRules.netflixId(movie()))
+        assertTrue(AudioRules.covers(listed.getValue("1"), movie()))
+        assertTrue(AudioRules.covers(listed.getValue("9"), season(1)))
+        assertFalse(AudioRules.covers(listed.getValue("5"), season(2))) // não se sabe de qual temporada é o áudio
+        assertEquals("55", listed.getValue("5").showId)
         asked.clear()
-        api.fromNews(listOf(movie()), null, { false }) { _, _ -> }
+        api.news(null, { false }) { }
         assertTrue(asked.isEmpty())
+    }
+
+    @Test fun `sem idiomas no Brasil vale a dublagem brasileira de outro pais`() = runBlocking {
+        fun world(region: String) = """{"streamingOptions":{"br":[${option()}],"us":[${option("eng", "por-$region")}]}}"""
+        val api = fake { r -> 200 to if (r.url.queryParameter("country") == "br") show(option()) else world("BRA") }
+        val e = api.audio(movie())
+        assertEquals(listOf("pt"), e.all.audio)
+        assertEquals(2, asked.size)
+        asked.clear()
+        // Da próxima vez vai direto ao pedido com todos os países.
+        val none = fake { 200 to world("PRT") }.audio(movie(), AudioEntry(now, searched = true, missing = Missing.NO_LANGUAGES))
+        assertTrue(none.isEmpty && none.abroad)
+        assertEquals(1, asked.size)
     }
 
     @Test fun `quem ficou sem resposta na versao anterior e procurado de novo`() {
@@ -191,13 +202,13 @@ class NetflixAudioTest {
         assertTrue(AudioRules.needs(t, AudioEntry(now), now + 1))
         assertTrue(AudioRules.needs(t, AudioEntry(now, searched = true), now + 1)) // 1.8.3: sem o motivo
         val tried = AudioEntry(now, searched = true, missing = Missing.UNKNOWN)
-        assertFalse(AudioRules.needs(t, tried, now + day / 24, asked = true))
-        assertTrue(AudioRules.needs(t, tried, now + day / 2, asked = true))
+        assertFalse(AudioRules.needs(t, tried, now + day / 2, asked = true))
+        assertTrue(AudioRules.needs(t, tried, now + 2 * day, asked = true))
         assertFalse(AudioRules.needs(t, tried, now + 3 * day))
-        assertTrue(AudioRules.needs(t, tried, now + 8 * day))
-        assertTrue(AudioRules.inNews(t, tried))
-        assertFalse(AudioRules.inNews(movie(), tried))
-        assertFalse(AudioRules.inNews(t, AudioEntry(now, Languages(listOf("en")))))
+        assertTrue(AudioRules.needs(t, tried, now + 15 * day))
+        // 1.8.4: ainda não procurava nos outros países.
+        assertTrue(AudioRules.needs(t, tried.copy(missing = Missing.NO_LANGUAGES), now + 1))
+        assertFalse(AudioRules.needs(t, tried.copy(missing = Missing.NO_LANGUAGES, abroad = true), now + 1))
     }
 
     @Test fun `uso das chaves do site deles`() {
@@ -223,14 +234,9 @@ class NetflixAudioTest {
     }
 
     @Test fun `diz por que ficou sem audio`() = runBlocking {
-        assertEquals(Missing.UNKNOWN, fake { 404 to "{}" }.audio(movie(), search = false).missing)
-        assertEquals(Missing.NOT_ON_NETFLIX, fake { 200 to show(option("por", service = "prime")) }.audio(movie(), search = false).missing)
-        assertEquals(Missing.NO_LANGUAGES, fake { 200 to show(option()) }.audio(movie(), search = false).missing)
+        assertEquals(Missing.UNKNOWN, fake { 404 to "{}" }.audio(movie()).missing)
+        assertEquals(Missing.NOT_ON_NETFLIX, fake { 200 to show(option("por", service = "prime")) }.audio(movie()).missing)
+        assertEquals(Missing.NO_LANGUAGES, fake { 200 to show(option()) }.audio(movie()).missing)
         assertNull(fake { 200 to show(option("por")) }.audio(movie()).missing)
-    }
-
-    @Test fun `novidades desde uma data`() = runBlocking {
-        fake { 200 to """{"changes":[],"hasMore":false,"shows":{}}""" }.fromNews(listOf(movie()), 1_798_000_000_000, { true }) { _, _ -> }
-        assertEquals("1798000000", asked.first().url.queryParameter("from"))
     }
 }

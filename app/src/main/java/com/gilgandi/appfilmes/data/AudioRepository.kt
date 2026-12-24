@@ -10,11 +10,12 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * Áudio da Netflix, que o JustWatch não informa: vem da Streaming Availability, com a chave que a pessoa colocou em
- * Configurações. A chave e as respostas ficam nos dados do app, que as atualizações preservam.
+ * Áudio da Netflix, que o JustWatch não informa: vem da Dublagem Wiki, pelo coletor, e da Streaming Availability, com a
+ * chave que a pessoa colocou em Configurações. A chave e as respostas ficam nos dados do app, que as atualizações preservam.
  */
 class AudioRepository(context: Context) {
     private val file = File(context.filesDir, "audio-netflix.json")
+    private val wikiFile = File(context.filesDir, ReleasesRepository.DUBS)
     private val prefs = Prefs(context)
 
     /** Chave da Streaming Availability. Vazia = o app não consulta. */
@@ -44,40 +45,62 @@ class AudioRepository(context: Context) {
         prefs.put(KEY, clean)
     }
 
-    /** Quantos títulos já têm o áudio guardado e quantos o serviço respondeu sem ele. */
-    val known: Pair<Int, Int> get() = entries().values.partition { !it.isEmpty }.let { (a, b) -> a.size to b.size }
+    /** Quantos de [titles] têm o áudio da Netflix e por que os outros não têm. Nulo = ainda não consultados. */
+    fun summary(titles: List<Title>): Pair<Int, Map<Missing?, Int>> {
+        val netflix = titles.filter { it.onNetflix && !it.national }.distinctBy { it.detailsId }.map(::apply)
+        val (known, rest) = netflix.partition { t -> t.offers.any { it.isNetflix && it.audio.isNotEmpty() } }
+        return known.size to rest.groupingBy { entry(it)?.missing }.eachCount()
+    }
 
-    /** Quantos ficaram sem áudio, por motivo. */
-    val missing: Map<Missing, Int> get() = entries().values.mapNotNull { it.missing }.groupingBy { it }.eachCount()
+    /** Quantos títulos da Netflix a Dublagem Wiki confirma como dublados, entre os publicados pelo coletor. */
+    val wikiCount: Int get() = wiki().size
 
-    fun apply(t: Title): Title = AudioRules.apply(t, entries()[t.detailsId])
+    private fun listed(t: Title): AudioEntry? = AudioRules.netflixId(t)?.let { entries()[LISTED + it] }
+
+    /** O que se sabe de [t]: a resposta dele ou, se for mais nova, a da lista de novidades. */
+    private fun entry(t: Title): AudioEntry? {
+        val own = entries()[t.detailsId]
+        val listed = listed(t)?.takeIf { AudioRules.covers(it, t) } ?: return own
+        return if (own == null || own.isEmpty || listed.at > own.at) listed else own
+    }
+
+    fun apply(t: Title): Title = AudioRules.applyWiki(AudioRules.apply(t, entry(t)), wiki()[t.detailsId])
     fun apply(u: Upcoming): Upcoming = AudioRules.apply(u, entries()[u.title.detailsId])
 
     /**
-     * Consulta o que ainda não se sabe. [onProgress] é chamado a cada punhado de respostas. Devolve o erro que a fez
-     * parar, se houve: o que faltou fica para a próxima vez. [asked] = a pessoa abriu o título: pode usar a reserva.
-     * [news] = [titles] é a lista completa: procura também nas novidades da Netflix.
+     * Consulta o que ainda não se sabe. Primeiro a lista de novidades, em que cada requisição traz 25 títulos; depois, um
+     * por um, só os que faltarem. [onProgress] é chamado a cada punhado de respostas. Devolve o erro que a fez parar, se
+     * houve: o que faltou fica para a próxima vez. [asked] = a pessoa abriu o título: pode usar a reserva.
      */
-    suspend fun update(titles: List<Title>, upcoming: List<Upcoming> = emptyList(), asked: Boolean = false, news: Boolean = false, onProgress: () -> Unit = {}): ApiException? {
+    suspend fun update(titles: List<Title>, upcoming: List<Upcoming> = emptyList(), asked: Boolean = false, onProgress: () -> Unit = {}): ApiException? {
         val key = key
         if (key.isEmpty()) return null
         val api = api(key)
-        fun pending(now: Long) = titles.filter { AudioRules.needs(it, entries()[it.detailsId], now, asked) } +
-            upcoming.filter { AudioRules.needs(it, entries()[it.title.detailsId], now) }.map { it.title }
+        fun pending(now: Long) = titles.map(::apply).filter { AudioRules.needs(it, entry(it), now, asked) }
         var asks = 0
         var failure: UnstableException? = null
         var failures = 0
         try {
-            for (t in pending(System.currentTimeMillis()).distinctBy { it.detailsId }) {
+            if (!asked && titles.any { it.newsAt != null && AudioRules.wants(apply(it), entry(it)) }) {
+                try {
+                    updateNews(api)
+                } catch (e: UnstableException) {
+                    failure = e
+                }
+                onProgress()
+            }
+            val now = System.currentTimeMillis()
+            val soon = upcoming.filter { AudioRules.needs(it, entries()[it.title.detailsId], now) }.map { it.title }
+            for (t in (pending(now) + soon).distinctBy { it.detailsId }) {
                 // Uma consulta por vez, mas um título aberto não espera a lista inteira.
                 try {
                     lock.withLock {
                         val before = entries()[t.detailsId]
                         if (before != null && System.currentTimeMillis() - before.at < FRESH_MS) return@withLock // outra tela acabou de pedir
                         if (!allowed(asked)) throw QuotaException()
-                        val answer = api.audio(t, search = before?.searched != true)
+                        val answer = api.audio(t, before, listed(t)?.showId)
                         // Uma busca que não achou não apaga o que já se sabia.
-                        store(t.detailsId, if (answer.isEmpty && before != null && !before.isEmpty) before.copy(at = answer.at) else answer)
+                        store(mapOf(t.detailsId to if (answer.isEmpty && before != null && !before.isEmpty) before.copy(at = answer.at) else answer))
                         asks++
                         failures = 0
                     }
@@ -89,22 +112,20 @@ class AudioRepository(context: Context) {
                 if (asks % BATCH == 0) onProgress()
                 delay(PAUSE_MS)
             }
-            if (news) updateFromNews(api, titles)
         } catch (e: ApiException) {
             return e
         }
         return failure
     }
 
-    /** O que continua sem resposta pode estar na lista de novidades da Netflix, com outro código. */
-    private suspend fun updateFromNews(api: StreamingApi, titles: List<Title>) = lock.withLock {
+    /** Lê a lista de novidades da Netflix, uma vez por dia. Ela serve também para o que o JustWatch só mostrar depois. */
+    private suspend fun updateNews(api: StreamingApi) = lock.withLock {
         val now = System.currentTimeMillis()
-        val missing = titles.filter { AudioRules.inNews(it, entries()[it.detailsId]) }.distinctBy { it.detailsId }
         val last = prefs.get(NEWS_AT, "").toLongOrNull()
-        if (missing.isEmpty() || now - (last ?: 0) < AudioRules.NEWS_EVERY || !allowed(false)) return@withLock
+        if (now - (last ?: 0) < AudioRules.NEWS_EVERY || !allowed(false)) return@withLock
         // Só o último mês pode ser pedido: mais que isso é a lista inteira.
         val since = last?.minus(AudioRules.NEWS_OVERLAP)?.takeIf { now - it < 30 * DAY }
-        api.fromNews(missing, since, canAsk = { allowed(false) }) { t, entry -> store(t.detailsId, entry) }
+        api.news(since, canAsk = { allowed(false) }) { page -> store(page.mapKeys { LISTED + it.key }) }
         prefs.put(NEWS_AT, now.toString())
     }
 
@@ -118,8 +139,9 @@ class AudioRepository(context: Context) {
         memory ?: runCatching { json.decodeFromString(type, file.readText()) }.getOrDefault(emptyMap()).also { memory = it }
     }
 
-    private fun store(id: String, entry: AudioEntry) = synchronized(LOCK) {
-        val all = entries() + (id to entry)
+    private fun store(new: Map<String, AudioEntry>) = synchronized(LOCK) {
+        val old = System.currentTimeMillis() - KEEP_LISTED
+        val all = entries().filterNot { (id, e) -> id.startsWith(LISTED) && e.at < old } + new
         memory = all
         runCatching {
             val tmp = File(file.parentFile, file.name + ".tmp")
@@ -129,15 +151,26 @@ class AudioRepository(context: Context) {
         Unit
     }
 
+    /** Id do filme ou da série -> página da Dublagem Wiki, do arquivo que o coletor publica. */
+    private fun wiki(): Map<String, String> {
+        val at = wikiFile.lastModified()
+        wikiMemory?.takeIf { it.first == at }?.let { return it.second }
+        val pages = runCatching { json.decodeFromString(DubsFile.serializer(), wikiFile.readText()).pages }.getOrDefault(emptyMap())
+        wikiMemory = at to pages
+        return pages
+    }
+
     private companion object {
         const val KEY = "streaming_chave"
         const val QUOTA = "streaming_uso"
         const val NEWS_AT = "streaming_novidades"
+        const val LISTED = "netflix:" // chave do que veio da lista de novidades, pelo número da página na Netflix
         const val MAX_FAILURES = 3 // seguidas
         const val BATCH = 10
         const val PAUSE_MS = 250L
         const val FRESH_MS = 60_000L
         const val DAY = 24 * 60 * 60 * 1000L
+        const val KEEP_LISTED = 45 * DAY
         val json = Json { ignoreUnknownKeys = true }
         val type = MapSerializer(String.serializer(), AudioEntry.serializer())
         val LOCK = Any()
@@ -145,5 +178,6 @@ class AudioRepository(context: Context) {
 
         /** O app, o widget e a notificação usam as mesmas respostas. */
         @Volatile var memory: Map<String, AudioEntry>? = null
+        @Volatile var wikiMemory: Pair<Long, Map<String, String>>? = null
     }
 }

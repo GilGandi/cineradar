@@ -65,7 +65,7 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Áudio da Netflix", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.audioKey.isEmpty()) Text(
-                    "O JustWatch não informa o áudio da Netflix. Com uma chave grátis da Streaming Availability, o app mostra o que é dublado nela.",
+                    "O JustWatch não informa o áudio da Netflix. A Dublagem Wiki confirma ${state.wikiCount} dublados. Com uma chave grátis da Streaming Availability, o app descobre muitos outros.",
                     style = MaterialTheme.typography.bodySmall,
                 ) else AudioUsage(state)
                 OutlinedButton(onClick = { editingKey = true }, modifier = Modifier.fillMaxWidth()) {
@@ -112,7 +112,8 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
 
 private fun date(ms: Long, pattern: String) = SimpleDateFormat(pattern, PT_BR).format(Date(ms))
 
-private fun Missing.text() = when (this) {
+private fun Missing?.text() = when (this) {
+    null -> "ainda não consultados, ou falta a temporada"
     Missing.UNKNOWN -> "o serviço não conhece o título"
     Missing.NOT_ON_NETFLIX -> "conhece, mas não o lista na Netflix do Brasil"
     Missing.NO_LANGUAGES -> "está na lista, mas sem os idiomas"
@@ -142,12 +143,10 @@ private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp
         val reset = q.resetAt?.let { " Renova em ${date(it, "dd/MM")}." }.orEmpty()
         Text("Informado pelo serviço em ${date(q.seenAt, "dd/MM 'às' HH:mm")}.$reset", style = small, color = color)
     }
-    val (found, missing) = state.audioKnown
-    if (found + missing > 0) Text("Áudio encontrado em $found títulos" + (if (missing > 0) "; $missing sem resposta" else "") + ".", style = small)
-    else if (!state.audioLoading && state.audioError == null) Text("Nenhum título consultado ainda.", style = small)
-    state.audioMissing.entries.sortedByDescending { it.value }.forEach { (why, n) ->
-        Text("• $n: ${why.text()}", style = small, color = color)
-    }
+    val missing = state.audioMissing.values.sum()
+    if (state.audioKnown + missing > 0) Text("Estreias da Netflix: ${state.audioKnown} com áudio" + (if (missing > 0) "; $missing sem resposta" else "") + ".", style = small)
+    state.audioMissing.entries.sortedByDescending { it.value }.forEach { (why, n) -> Text("• $n: ${why.text()}", style = small, color = color) }
+    if (state.wikiCount > 0) Text("A Dublagem Wiki confirma ${state.wikiCount} títulos dublados, contando populares e estreias futuras.", style = small)
     if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = color)
     state.audioError?.let { Text(it, style = small, color = MaterialTheme.colorScheme.error) }
 }

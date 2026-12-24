@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.gilgandi.appfilmes.data.Brand
 import com.gilgandi.appfilmes.data.JustWatchApi
+import com.gilgandi.appfilmes.data.DubWikiRules
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.Offer
 import com.gilgandi.appfilmes.data.SavedItem
@@ -215,7 +216,7 @@ fun DetailsScreen(
                     if (list.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(label, style = MaterialTheme.typography.labelLarge)
-                        list.forEach { b -> BrandRow(b, national = t?.national == true) { context.openUrl(it.url) } }
+                        list.forEach { b -> BrandRow(b, national = t?.national == true, wiki = b.main.isNetflix && t?.wikiPage != null) { context.openUrl(it.url) } }
                     }
                 }
 
@@ -269,9 +270,14 @@ fun DetailsScreen(
 
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Dados: JustWatch." + if (offers.any { it.isNetflix && it.audio.isNotEmpty() }) " Áudio da Netflix: Streaming Availability API by Movie of the Night." else "",
+                    "Dados: JustWatch." + if (t?.wikiPage == null && offers.any { it.isNetflix && it.audio.isNotEmpty() }) " Áudio da Netflix: Streaming Availability API by Movie of the Night." else "",
                     style = MaterialTheme.typography.labelSmall,
                 )
+                t?.wikiPage?.let { page ->
+                    TextButton(onClick = { context.openUrl(DubWikiRules.pageUrl(page)) }, contentPadding = PaddingValues(0.dp)) {
+                        Text("Dublagem na Netflix: Dublagem Wiki (CC BY-SA)", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
             }
         }
     }
@@ -279,7 +285,7 @@ fun DetailsScreen(
 
 /** Uma plataforma. Planos e canais dela ficam na mesma linha, cada um com seu link. */
 @Composable
-private fun BrandRow(b: Brand, national: Boolean, onOpen: (Offer) -> Unit) {
+private fun BrandRow(b: Brand, national: Boolean, wiki: Boolean, onOpen: (Offer) -> Unit) {
     val o = b.main
     Card(onClick = { onOpen(o) }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), enabled = o.url != null) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -288,12 +294,13 @@ private fun BrandRow(b: Brand, national: Boolean, onOpen: (Offer) -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(b.name, style = MaterialTheme.typography.titleSmall)
                 planLabel(o.name)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                val dub = if (national) "Nacional" else if ("pt" in b.audio) "Dublado" else if (b.audio.isNotEmpty()) "Sem dublagem" else if (b.main.isNetflix) "Áudio não informado" else null
+                val dub = if (national) "Nacional" else if (wiki) "Dublado, segundo a Dublagem Wiki" else if ("pt" in b.audio) "Dublado" else if (b.audio.isNotEmpty()) "Sem dublagem" else if (b.main.isNetflix) "Áudio não informado" else null
                 val sub = if ("pt" in b.subtitles) "legendado" else if (b.subtitles.isNotEmpty()) "sem legenda em português" else null
                 listOfNotNull(dub, sub).joinToString(" · ").takeIf { it.isNotBlank() }?.let {
                     Text(it.replaceFirstChar { c -> c.uppercase() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 }
-                if (b.audio.isNotEmpty()) Text("Áudio: " + langList(b.audio), style = MaterialTheme.typography.bodySmall)
+                // Da wiki ou da Netflix de outro país, só se sabe da dublagem.
+                if (b.audio.isNotEmpty() && !(b.main.isNetflix && !national && b.audio == listOf("pt"))) Text("Áudio: " + langList(b.audio), style = MaterialTheme.typography.bodySmall)
                 if (b.subtitles.isNotEmpty()) Text("Legendas: " + langList(b.subtitles), style = MaterialTheme.typography.bodySmall)
                 val others = b.offers.drop(1).filter { it.url != null }
                 if (others.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

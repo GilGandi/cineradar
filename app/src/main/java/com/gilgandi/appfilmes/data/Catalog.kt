@@ -54,8 +54,8 @@ class ReleasesRepository(private val context: Context) {
         lock.withLock { // o app, o widget e a notificação diária usam os mesmos arquivos
             val cached = readCache()
             val recent = System.currentTimeMillis() - File(dir, RELEASES).lastModified() < RECHECK_MS
-            // Sem os preços das assinaturas (cópia de uma versão antiga), o custo sairia incompleto.
-            if (!force && cached != null && cached.plans.isNotEmpty() && recent) return@withLock cached
+            // Sem os preços das assinaturas ou as dublagens (cópia de uma versão antiga), a lista sairia incompleta.
+            if (!force && cached != null && cached.plans.isNotEmpty() && File(dir, DUBS).exists() && recent) return@withLock cached
             val text = try {
                 download(RELEASES)
             } catch (e: java.io.IOException) {
@@ -68,6 +68,7 @@ class ReleasesRepository(private val context: Context) {
             val news = extra(NEWS, ::decodeNews) ?: cached?.news.orEmpty()
             val upcoming = extra(UPCOMING, ::decodeUpcoming) ?: cached?.upcoming.orEmpty()
             val plans = extra(PLANS, ::decodePlans) ?: cached?.plans.orEmpty()
+            extra(DUBS) { json.decodeFromString(DubsFile.serializer(), it) } // quem lê é o AudioRepository
             write(RELEASES, text)
             SavedRepository(context).refresh(releases.items, news)
             NewsWidget.refresh(context)
@@ -86,16 +87,17 @@ class ReleasesRepository(private val context: Context) {
             resp.body?.string().orEmpty()
         }
 
-    private companion object {
-        const val VERSION = ReleaseFetcher.CACHE_VERSION
-        const val BASE = "https://raw.githubusercontent.com/GilGandi/cineradar/dados/"
-        const val RELEASES = "lancamentos.json"
-        const val NEWS = "avisos.json"
-        const val UPCOMING = "embreve.json"
-        const val PLANS = "planos.json"
-        val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
-        const val RECHECK_MS = 60 * 60 * 1000L
-        val lock = Mutex()
+    companion object {
+        const val DUBS = "dublagens.json"
+        private const val VERSION = ReleaseFetcher.CACHE_VERSION
+        private const val BASE = "https://raw.githubusercontent.com/GilGandi/cineradar/dados/"
+        private const val RELEASES = "lancamentos.json"
+        private const val NEWS = "avisos.json"
+        private const val UPCOMING = "embreve.json"
+        private const val PLANS = "planos.json"
+        private val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
+        private const val RECHECK_MS = 60 * 60 * 1000L
+        private val lock = Mutex()
     }
 }
 
