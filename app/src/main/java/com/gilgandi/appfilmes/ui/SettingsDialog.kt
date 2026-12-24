@@ -53,6 +53,7 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
         return
     }
 
+    var details by remember { mutableStateOf(false) }
     if (editingKey) {
         AudioKeyDialog(state, vm, onDismiss = { editingKey = false })
         return
@@ -68,7 +69,9 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
                     "O JustWatch não informa o áudio da Netflix. A Dublagem Wiki confirma ${state.wikiCount} dublados. O app lê no site dela os lançamentos do dia. Com uma chave grátis da Streaming Availability, o app descobre muitos outros.",
                     style = MaterialTheme.typography.bodySmall,
                 ) else AudioUsage(state)
-                AudioSite(state)
+                state.audioError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                TextButton(onClick = { details = !details }, contentPadding = PaddingValues(0.dp)) { Text(if (details) "Esconder detalhes" else "Ver detalhes") }
+                if (details) AudioDetails(state)
                 OutlinedButton(onClick = { editingKey = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (state.audioKey.isEmpty()) "Colocar a chave" else "Trocar a chave")
                 }
@@ -130,7 +133,6 @@ private fun Quota.text(): String {
 @Composable
 private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp)) {
     val small = MaterialTheme.typography.bodySmall
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
     val q = state.audioQuota
     if (q == null) Text("A chave está guardada. O serviço ainda não informou o uso; ele aparece no site.", style = small)
     else {
@@ -141,6 +143,15 @@ private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp
             progress = { (used.toFloat() / limit).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         )
+    }
+}
+
+/** De onde veio cada resposta e o que faltou: só aparece quando a pessoa pede. */
+@Composable
+private fun AudioDetails(state: UiState) = Column(Modifier.padding(bottom = 8.dp)) {
+    val small = MaterialTheme.typography.bodySmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    state.audioQuota?.let { q ->
         val reset = q.resetAt?.let { " Renova em ${date(it, "dd/MM")}." }.orEmpty()
         Text("Informado pelo serviço em ${date(q.seenAt, "dd/MM 'às' HH:mm")}.$reset", style = small, color = color)
     }
@@ -148,17 +159,10 @@ private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp
     if (state.audioKnown + missing > 0) Text("Estreias da Netflix: ${state.audioKnown} com áudio" + (if (missing > 0) "; $missing sem resposta" else "") + ".", style = small)
     state.audioMissing.entries.sortedByDescending { it.value }.forEach { (why, n) -> Text("• $n: ${why.text()}", style = small, color = color) }
     if (state.wikiCount > 0) Text("A Dublagem Wiki confirma ${state.wikiCount} títulos dublados, contando populares e estreias futuras.", style = small)
-}
-
-/** O que não depende da chave: a página da Netflix e o andamento da busca. */
-@Composable
-private fun AudioSite(state: UiState) = Column(Modifier.padding(bottom = 4.dp)) {
-    val small = MaterialTheme.typography.bodySmall
     val (read, without) = state.siteCount
-    if (read + without > 0) Text("Site da Netflix: áudio lido em $read páginas" + (if (without > 0) "; não achado em $without" else "") + ".", style = small)
-    if (without > 0 && state.siteSeen.isNotEmpty()) Text("Última sem áudio: ${state.siteSeen}", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    state.audioError?.let { Text(it, style = small, color = MaterialTheme.colorScheme.error) }
+    if (read + without > 0) Text("Site da Netflix: áudio lido em $read ${if (read == 1) "página" else "páginas"}" + (if (without > 0) "; não achado em $without" else "") + ".", style = small)
+    if (without > 0 && state.siteSeen.isNotEmpty()) Text("Última sem áudio: ${state.siteSeen}", style = small, color = color)
+    if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = color)
 }
 
 /** Colar, trocar ou apagar a chave. Só é guardada depois que o serviço a aceita. */

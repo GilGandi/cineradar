@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.9.7**
+Versão atual: **1.9.8**
 
 ## O que faz
 
