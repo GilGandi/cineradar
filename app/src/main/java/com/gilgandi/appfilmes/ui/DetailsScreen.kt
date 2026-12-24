@@ -351,7 +351,7 @@ private fun Seasons(seasons: List<JustWatchApi.SeasonInfo>, item: SavedItem?, cu
     if (!all && seasons.size > 5) TextButton(onClick = { all = true }) { Text("Ver as ${seasons.size} temporadas") }
 }
 
-private fun compact(n: Int): String = when {
+fun compact(n: Int): String = when {
     n >= 1_000_000 -> String.format(PT_BR, "%.1f mi", n / 1_000_000.0)
     n >= 1_000 -> String.format(PT_BR, "%.0f mil", n / 1_000.0)
     else -> n.toString()
@@ -359,7 +359,7 @@ private fun compact(n: Int): String = when {
 
 /** Quadro de nota: texto numa linha só. */
 @Composable
-private fun ScoreBox(site: String, value: String, sub: String?, modifier: Modifier) {
+fun ScoreBox(site: String, value: String, sub: String?, modifier: Modifier) {
     Card(modifier.heightIn(min = 84.dp)) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),

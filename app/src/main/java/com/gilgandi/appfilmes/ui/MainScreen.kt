@@ -42,12 +42,54 @@ import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
-    val state by vm.state.collectAsStateWithLifecycle()
+fun AppScreen(vm: MainViewModel, games: GamesViewModel, onAllowNotifications: () -> Unit = {}) {
+    val inGames by games.active.collectAsStateWithLifecycle()
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    // Cada área volta como estava ao trocar.
+    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    holder.SaveableStateProvider(if (inGames) "jogos" else "filmes") {
+        if (inGames) GamesScreen(games, onMovies = { games.setActive(false) }, onSettings = { showSettings = true }, onAbout = { showAbout = true }, snackbar = snackbar)
+        else MainScreen(vm, onAllowNotifications, onGames = { games.setActive(true) }, onSettings = { showSettings = true }, onAbout = { showAbout = true }, snackbar = snackbar)
+    }
+    if (showSettings) {
+        val state by vm.state.collectAsStateWithLifecycle()
+        SettingsDialog(state, vm, onDismiss = { showSettings = false }, onAllow = onAllowNotifications, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
+    }
+    if (showAbout) AboutDialog(onDismiss = { showAbout = false }) { vm.clearCache(); showAbout = false }
+}
+
+@Composable
+private fun AboutDialog(onDismiss: () -> Unit, onReload: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text("PlayRadar ${BuildConfig.VERSION_NAME}") },
+    text = {
+        Text(
+            "Antes chamado CineRadar.\n\n" +
+                "Filmes e séries: dados do JustWatch (Brasil). Lançamentos, estreias futuras e avisos vêm do repositório do app no GitHub, " +
+                "atualizado várias vezes por dia, e continuam no aparelho sem internet. " +
+                "Populares, busca e detalhes consultam o JustWatch na hora.\n\n" +
+                "Jogos: dados da loja do Xbox no Brasil, lidos três vezes por dia no GitHub. App sem ligação com a Microsoft.",
+        )
+    },
+    confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+    dismissButton = { TextButton(onClick = onReload) { Text("Baixar tudo de novo") } },
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MainScreen(
+    vm: MainViewModel,
+    onAllowNotifications: () -> Unit,
+    onGames: () -> Unit,
+    onSettings: () -> Unit,
+    onAbout: () -> Unit,
+    snackbar: SnackbarHostState,
+) {
+    val state by vm.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     // Guardados aqui para a lista voltar no mesmo lugar depois de fechar os detalhes.
     val newListState = rememberLazyListState()
@@ -55,7 +97,6 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
     val popularListState = rememberLazyListState()
     val savedListState = rememberLazyListState()
     val searchGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-    val snackbar = remember { SnackbarHostState() }
     // Rolagem de cada página de detalhes, para voltar no mesmo ponto ao sair de um "parecido".
     val detailScroll = remember { mutableMapOf<String, androidx.compose.foundation.ScrollState>() }
 
@@ -115,33 +156,36 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        when (state.tab) {
-                            Tab.NEW -> "Lançamentos"
-                            Tab.SOON -> "Em breve"
-                            Tab.POPULAR -> "Populares no Brasil"
-                            Tab.SEARCH -> "Buscar"
-                            Tab.SAVED -> "Salvos"
-                        },
-                    )
-                },
-                actions = {
-                    if (state.tab == Tab.NEW || state.tab == Tab.SOON) {
-                        IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) {
-                            Icon(Icons.Filled.Refresh, "Atualizar agora")
+            Column {
+                TopAppBar(
+                    title = {
+                        Text(
+                            when (state.tab) {
+                                Tab.NEW -> "Lançamentos"
+                                Tab.SOON -> "Em breve"
+                                Tab.POPULAR -> "Populares no Brasil"
+                                Tab.SEARCH -> "Buscar"
+                                Tab.SAVED -> "Salvos"
+                            },
+                        )
+                    },
+                    actions = {
+                        if (state.tab == Tab.NEW || state.tab == Tab.SOON) {
+                            IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) {
+                                Icon(Icons.Filled.Refresh, "Atualizar agora")
+                            }
                         }
-                    }
-                    if (state.tab == Tab.POPULAR) {
-                        IconButton(onClick = { vm.loadChart(force = true) }, enabled = !state.chartLoading) {
-                            Icon(Icons.Filled.Refresh, "Atualizar agora")
+                        if (state.tab == Tab.POPULAR) {
+                            IconButton(onClick = { vm.loadChart(force = true) }, enabled = !state.chartLoading) {
+                                Icon(Icons.Filled.Refresh, "Atualizar agora")
+                            }
                         }
-                    }
-                    IconButton(onClick = { showSettings = true }) { Icon(Icons.Filled.Settings, "Configurações") }
-                    IconButton(onClick = { showAbout = true }) { Icon(Icons.Filled.Info, "Sobre") }
-                },
-            )
+                        IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Configurações") }
+                        IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, "Sobre") }
+                    },
+                )
+                AreaSwitch(games = false) { if (it) onGames() }
+            }
         },
         bottomBar = {
             NavigationBar {
@@ -149,31 +193,31 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
                     selected = state.tab == Tab.NEW,
                     onClick = { vm.selectTab(Tab.NEW) },
                     icon = { Icon(Icons.Filled.Star, null) },
-                    label = { Text("Estreias") },
+                    label = { NavLabel("Estreias") },
                 )
                 NavigationBarItem(
                     selected = state.tab == Tab.SOON,
                     onClick = { vm.selectTab(Tab.SOON) },
                     icon = { Icon(Icons.Filled.DateRange, null) },
-                    label = { Text("Em breve") },
+                    label = { NavLabel("Em breve") },
                 )
                 NavigationBarItem(
                     selected = state.tab == Tab.POPULAR,
                     onClick = { vm.selectTab(Tab.POPULAR) },
                     icon = { Icon(Icons.Filled.ThumbUp, null) },
-                    label = { Text("Populares") },
+                    label = { NavLabel("Populares") },
                 )
                 NavigationBarItem(
                     selected = state.tab == Tab.SEARCH,
                     onClick = { vm.selectTab(Tab.SEARCH) },
                     icon = { Icon(Icons.Filled.Search, null) },
-                    label = { Text("Buscar") },
+                    label = { NavLabel("Buscar") },
                 )
                 NavigationBarItem(
                     selected = state.tab == Tab.SAVED,
                     onClick = { vm.selectTab(Tab.SAVED) },
                     icon = { Icon(Icons.Filled.Favorite, null) },
-                    label = { Text("Salvos") },
+                    label = { NavLabel("Salvos") },
                 )
             }
         },
@@ -188,28 +232,14 @@ fun MainScreen(vm: MainViewModel, onAllowNotifications: () -> Unit = {}) {
             }
         }
     }
+}
 
-    if (showSettings) {
-        SettingsDialog(state, vm, onDismiss = { showSettings = false }, onAllow = onAllowNotifications, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
-    }
-
-    if (showAbout) {
-        AlertDialog(
-            onDismissRequest = { showAbout = false },
-            title = { Text("CineRadar ${BuildConfig.VERSION_NAME}") },
-            text = {
-                Text(
-                    "Dados do JustWatch (Brasil). Lançamentos, estreias futuras e avisos vêm do repositório do app no GitHub, " +
-                        "atualizado várias vezes por dia, e continuam no aparelho sem internet. " +
-                        "Populares, busca e detalhes consultam o JustWatch na hora.",
-                )
-            },
-            confirmButton = { TextButton(onClick = { showAbout = false }) { Text("OK") } },
-            dismissButton = {
-                TextButton(onClick = { vm.clearCache(); showAbout = false }) { Text("Baixar tudo de novo") }
-            },
-        )
-    }
+/** Nome de uma aba. Não cresce com a letra grande do Android: não caberia. */
+@Composable
+fun NavLabel(text: String) {
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val style = MaterialTheme.typography.labelMedium
+    Text(text, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Visible, style = if (scale > 1f) style.copy(fontSize = style.fontSize / scale, letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified) else style)
 }
 
 @Composable

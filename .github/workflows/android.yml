@@ -31,8 +31,8 @@ jobs:
       - name: Rename APK
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          cp app/build/outputs/apk/debug/app-debug.apk "cineradar-$VERSION.apk"
-          echo "APK=cineradar-$VERSION.apk" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/debug/app-debug.apk "playradar-$VERSION.apk"
+          echo "APK=playradar-$VERSION.apk" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4

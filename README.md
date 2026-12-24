@@ -1,10 +1,16 @@
-# CineRadar
+# PlayRadar
 
-App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
+App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil**, busca qualquer filme ou série e acompanha
+os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
+pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **1.10.1**
+Versão atual: **1.11.0**
 
 ## O que faz
+
+O botão no alto troca entre **Filmes e séries** e **Jogos**.
+
+### Filmes e séries
 
 - **Estreias:** filmes, séries novas e temporadas novas que chegaram a qualquer streaming no Brasil, ou para alugar ou
   comprar, hoje, nos últimos 7 dias ou nos últimos 30 dias (sempre contando hoje, não o mês do calendário). Só conta o que estreou nos últimos 12 meses.
@@ -29,6 +35,18 @@ Versão atual: **1.10.1**
 - **Notificação diária** (padrão: 19h): filmes e séries novos em português; e, para os salvos, chegada ao streaming, dublagem,
   temporada nova e preço menor. Cada tipo pode ser desligado em Configurações. Dias sem novidade não geram notificação.
 - **Widget** com as estreias do último dia.
+
+### Jogos
+
+- **Estreias:** lançamentos e o que entrou no Game Pass hoje, em 7 ou em 30 dias, e o que está para sair dele, com o último dia.
+- **Em breve:** jogos anunciados, com lembrete. Sem data de verdade na loja, aparece "Sem data".
+- **Promoções:** preço antigo e atual, desconto e último dia inteiro da promoção no horário do Brasil. Ordena por número de
+  avaliações, desconto, preço, fim ou nota; filtra por preço, gênero, idioma, nota e console.
+- **Buscar:** entre os jogos que o app acompanha, com um botão para procurar o resto na loja.
+- **Salvos:** quero jogar e já joguei. O preço de um salvo que saiu das listas é consultado na loja uma vez por dia.
+- **Idioma:** Dublado, Legendado ou Menus em português, só quando a loja ou a Dublagem Wiki informa. O resto aparece como
+  "Idioma não informado", e o filtro diz quantos ficaram de fora.
+- Edições do mesmo jogo ficam num cartão só.
 
 ## Fonte de dados
 
@@ -101,6 +119,21 @@ Se o GitHub atrasar, a lista fica como estava e o app avisa depois de 12 horas. 
 na hora, porque dependem do que a pessoa pediu.
 
 As regras ficam no módulo `core`, usado pelo app e pelo workflow. Para rodar à mão: `./gradlew :core:run --args="/caminho/da/pasta"`.
+
+## Atualização dos jogos
+
+O workflow `jogos.yml` roda três vezes por dia e salva no ramo `dados-jogos`:
+
+- `jogos.json`: a lista que o app lê;
+- `detalhes/0.json` a `detalhes/31.json`: descrição, imagens e recursos, baixados quando um jogo é aberto;
+- `jogos-memoria.json`: idioma, página da wiki e menor preço de cada jogo, para não consultar de novo.
+
+Os dados são da loja do Xbox no Brasil (`xbox.com/pt-BR`, `catalog.gamepass.com` e `displaycatalog.mp.microsoft.com`). **Não é uma
+API oficial**: pode mudar sem aviso. A loja só entrega 25 jogos por consulta, então as listas são pedidas em fatias; em Promoções
+entram os mais procurados de cada gênero e faixa de preço, não a loja toda. O idioma vem da página de cada jogo, até 400 por
+execução, e por isso leva algumas execuções para completar. Se uma parte falhar, vale a anterior e o app avisa.
+
+Para rodar à mão: `./gradlew :core:jogos --args="/caminho/da/pasta"`.
 
 ## Build e assinatura
 
