@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Até o Android 11: a mesma lista de backup_rules.xml. -->
+<full-backup-content>
+    <include domain="file" path="salvos.json" />
+    <include domain="file" path="audio-netflix.json" />
+    <include domain="sharedpref" path="preferencias.xml" />
+    <include domain="sharedpref" path="notificacoes.xml" />
+</full-backup-content>

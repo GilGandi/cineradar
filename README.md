@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.9.7**
+Versão atual: **1.9.8**
 
 ## O que faz
 
@@ -25,6 +25,7 @@ Versão atual: **1.9.7**
   lançamento, número de temporadas, nota e ordenação. "Ocultar infantis" só vale ao explorar: quem digita um nome vê tudo.
 - **Detalhes:** onde assistir com áudio, legendas, planos e preços; notas, sinopse, elenco, trailer, parecidos e compartilhar.
 - **Salvos:** para ver e assistidos, acompanhamento de séries por episódio, sorteio "O que ver hoje?" e sugestões "Para você".
+- **Backup:** salvos, assistidos, áudio descoberto, chave e ajustes entram no backup do Google do Android, se ele estiver ligado.
 - **Notificação diária** (padrão: 19h): filmes e séries novos em português; e, para os salvos, chegada ao streaming, dublagem,
   temporada nova e preço menor. Cada tipo pode ser desligado em Configurações. Dias sem novidade não geram notificação.
 - **Widget** com as estreias do último dia.
