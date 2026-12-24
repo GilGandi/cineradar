@@ -9,43 +9,81 @@ object NetflixPageRules {
     fun url(netflixId: String) = "https://www.netflix.com/br/title/$netflixId"
 
     /**
-     * Devolve, em JSON, os textos que vêm depois de cada título "Áudio" e "Legendas" da página: [[áudio...], [legendas...]].
-     * Procura pelo texto, não pelos nomes internos da página, que mudam.
+     * Devolve, em JSON, os textos que vêm depois de cada título "Áudio" e "Legendas" da página: [[áudio...], [legendas...], [resumo]].
+     * Procura pelo texto, não pelos nomes internos da página, que mudam. Lê a página aberta e também o HTML como a Netflix o
+     * enviou, porque a versão de celular pode esconder "Mais detalhes" depois de carregar. O resumo diz o que a página mostrava.
      */
     val SCRIPT = """
         (function () {
-          function after(name) {
-            var out = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node, nodes = [];
+          function texts(doc) {
+            var walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT), node, out = [];
             while ((node = walker.nextNode())) {
               var tag = node.parentElement ? node.parentElement.tagName : '';
               if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') continue;
-              var text = node.textContent.trim();
-              if (text) nodes.push(text);
+              var text = node.textContent.normalize('NFC').trim();
+              if (text) out.push(text);
             }
+            return out;
+          }
+          function after(nodes, name) {
+            var out = [];
             nodes.forEach(function (text, i) {
-              if (text.replace(/:$/, '').toLowerCase() === name) out.push(nodes.slice(i + 1, i + 80).join('\n'));
+              if (text.toLowerCase().indexOf(name) !== 0) return;
+              var next = nodes.slice(i + 1, i + 80).join('\n');
+              out.push(text.slice(name.length).replace(/^\s*:/, '') + '\n' + next);
+              out.push(next);
             });
             return out;
           }
-          return JSON.stringify([after('áudio'), after('legendas')]);
+          if (!document.body) return '';
+          if (!window.cineradar && document.readyState === 'complete') {
+            window.cineradar = { nodes: [], state: 'lendo' };
+            fetch(location.href, { cache: 'force-cache' }).then(function (r) {
+              window.cineradar.state = 'HTTP ' + r.status;
+              return r.text();
+            }).then(function (html) {
+              window.cineradar.nodes = texts(new DOMParser().parseFromString(html, 'text/html'));
+            }).catch(function (e) { window.cineradar.state = String(e); });
+          }
+          var sent = window.cineradar || { nodes: [], state: 'carregando' }, open = texts(document);
+          var heads = Array.prototype.map.call(document.querySelectorAll('h1,h2,h3'), function (h) { return h.textContent.trim(); });
+          var seen = location.pathname + ' | ' + document.title + ' | ' + open.length + ' e ' + sent.nodes.length + ' textos (' + sent.state + ') | ' +
+            (heads.length ? heads : open).slice(0, 15).join('; ');
+          return JSON.stringify([
+            after(open, 'áudio').concat(after(sent.nodes, 'áudio')),
+            after(open, 'legendas').concat(after(sent.nodes, 'legendas')),
+            [seen.slice(0, 500)]
+          ]);
         })()
     """.trimIndent()
 
+    private fun decode(result: String) = runCatching { Json.decodeFromString<List<List<String>>>(result) }.getOrNull()?.takeIf { it.size == 3 }
+
+    /** O que a página mostrava, para explicar por que não se achou o áudio. */
+    fun seen(result: String): String? = decode(result)?.last()?.firstOrNull()
+
     /** Lê o que [SCRIPT] devolveu. Nulo = a página não tem a lista de áudio (por exemplo, antes da estreia). */
     fun parse(result: String): Languages? {
-        val (audio, subtitles) = runCatching { Json.decodeFromString<List<List<String>>>(result) }.getOrNull()?.takeIf { it.size == 2 } ?: return null
+        val (audio, subtitles) = decode(result) ?: return null
         val spoken = audio.map(::languages).firstOrNull { it.isNotEmpty() } ?: return null
         return Languages(spoken, subtitles.map(::languages).firstOrNull { it.isNotEmpty() }.orEmpty())
     }
 
-    /** Idiomas do começo de [text]; o primeiro texto que não é idioma encerra a lista (é o título seguinte). */
-    private fun languages(text: String): List<String> = text.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() && it.any(Char::isLetter) }
-        .map(::plain).filterNot { it in NOTES || NOTE.replace(it, "").isBlank() }
-        .map { it to NAMES[NOTE.replace(it, "").trim()] }
-        .takeWhile { (_, code) -> code != null }
+    /**
+     * Idiomas do começo de [text], até o título seguinte. O primeiro tem de ser um idioma, senão o texto é outra coisa.
+     * Um idioma que o app não conhece é pulado: a lista é alfabética, e parar nele esconderia o português.
+     */
+    private fun languages(text: String): List<String> {
+        val names = text.split(',', '\n').map { plain(it.trim()) }.takeWhile { it !in HEADINGS }
+            .filter { it.any(Char::isLetter) }.filterNot { it in NOTES || NOTE.replace(it, "").isBlank() }
+        if (names.isEmpty() || code(names.first()) == null) return emptyList()
         // Português de Portugal não é dublagem brasileira.
-        .filterNot { (p, _) -> "portugal" in p || "europeu" in p }
-        .mapNotNull { it.second }.distinct()
+        return names.filterNot { "portugal" in it || "europeu" in it }.mapNotNull(::code).distinct()
+    }
+
+    private fun code(name: String): String? = NAMES[NOTE.replace(name, "").trim()]
+
+    private val HEADINGS = setOf("audio", "legendas", "elenco", "generos", "assista offline", "talvez voce tambem goste")
 
     private fun plain(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
 
@@ -61,7 +99,7 @@ object NetflixPageRules {
             "coreano" to "ko", "chines" to "zh", "mandarim" to "zh", "cantones" to "zh", "polones" to "pl", "turco" to "tr", "holandes" to "nl",
             "hindi" to "hi", "arabe" to "ar", "tailandes" to "th", "indonesio" to "id", "tcheco" to "cs", "hungaro" to "hu", "romeno" to "ro",
             "ucraniano" to "uk", "russo" to "ru", "sueco" to "sv", "noruegues" to "no", "dinamarques" to "da", "finlandes" to "fi", "grego" to "el",
-            "hebraico" to "he", "vietnamita" to "vi", "malaio" to "ms", "filipino" to "tl", "tagalo" to "tl", "tamil" to "ta", "telugu" to "te",
+            "hebraico" to "he", "vietnamita" to "vi", "malaio" to "ms", "filipino" to "tl", "tagalo" to "tl", "tamil" to "ta", "telugu" to "te", "telugo" to "te",
             "bengali" to "bn", "marathi" to "mr", "malaiala" to "ml", "canarim" to "kn", "catalao" to "ca", "basco" to "eu", "galego" to "gl",
             "croata" to "hr", "islandes" to "is", "zulu" to "zu", "africaner" to "af",
         )

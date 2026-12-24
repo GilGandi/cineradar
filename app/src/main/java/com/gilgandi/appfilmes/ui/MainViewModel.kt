@@ -126,6 +126,7 @@ data class UiState(
     val audioQuota: Quota? = null, // o uso que o serviço informou por último
     val audioKnown: Int = 0, // estreias da Netflix com áudio conhecido
     val siteCount: Pair<Int, Int> = 0 to 0, // páginas da Netflix lidas: com e sem a lista de áudio
+    val siteSeen: String = "", // o que mostrava a última página sem áudio
     val wikiCount: Int = 0, // dublados da Netflix segundo a Dublagem Wiki
     val audioMissing: Map<Missing?, Int> = emptyMap(), // as outras, por motivo (nulo = ainda não consultadas)
     val audioLoading: Boolean = false,
@@ -281,6 +282,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             audioMissing = missing,
             wikiCount = audio.wikiCount,
             siteCount = audio.siteCount,
+            siteSeen = audio.siteSeen,
         )
     }
 

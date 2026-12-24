@@ -155,7 +155,8 @@ private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp
 private fun AudioSite(state: UiState) = Column(Modifier.padding(bottom = 4.dp)) {
     val small = MaterialTheme.typography.bodySmall
     val (read, without) = state.siteCount
-    if (read + without > 0) Text("Site da Netflix: áudio lido em $read páginas" + (if (without > 0) "; $without não o informam" else "") + ".", style = small)
+    if (read + without > 0) Text("Site da Netflix: áudio lido em $read páginas" + (if (without > 0) "; não achado em $without" else "") + ".", style = small)
+    if (without > 0 && state.siteSeen.isNotEmpty()) Text("Última sem áudio: ${state.siteSeen}", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant)
     state.audioError?.let { Text(it, style = small, color = MaterialTheme.colorScheme.error) }
 }

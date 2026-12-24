@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NetflixPageTest {
-    private fun page(audio: List<String>, subtitles: List<String> = emptyList()) = NetflixPageRules.parse(Json.encodeToString(listOf(audio, subtitles)))
+    private fun page(audio: List<String>, subtitles: List<String> = emptyList()) = NetflixPageRules.parse(Json.encodeToString(listOf(audio, subtitles, listOf("resumo"))))
 
     @Test fun `le a lista de audio e para no titulo seguinte`() {
         val l = page(
@@ -22,6 +22,14 @@ class NetflixPageTest {
 
     @Test fun `cada idioma pode vir num texto separado`() {
         assertEquals(listOf("ja", "pt"), page(listOf("Japonês\n[original]\n,\nPortuguês (Brasil)\nLegendas"))?.audio)
+    }
+
+    @Test fun `idioma desconhecido nao esconde o portugues`() {
+        assertEquals(
+            listOf("en", "es", "hi", "pt", "ta", "te"),
+            page(listOf("Inglês, Dialeto Novo, Espanhol (América Latina), Hindi - Audiodescrição, Hindi [original], Português, Tâmil, Telugo\nLegendas\nAlemão"))?.audio,
+        )
+        assertEquals(listOf("zh"), page(listOf("Mandarim (putonghua) [original]\nLegendas\nPortuguês"))?.audio)
     }
 
     @Test fun `portugues de Portugal nao conta`() {
