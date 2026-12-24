@@ -32,8 +32,8 @@ O botão no alto troca entre **Filmes e séries** e **Jogos**.
 - **Detalhes:** onde assistir com áudio, legendas, planos e preços; notas, sinopse, elenco, trailer, parecidos e compartilhar.
 - **Salvos:** para ver e assistidos, acompanhamento de séries por episódio, sorteio "O que ver hoje?" e sugestões "Para você".
 - **Backup:** salvos, assistidos, áudio descoberto, chave e ajustes entram no backup do Google do Android, se ele estiver ligado.
-- **Notificação diária** (padrão: 19h): filmes e séries novos em português; e, para os salvos, chegada ao streaming, dublagem,
-  temporada nova e preço menor. Cada tipo pode ser desligado em Configurações. Dias sem novidade não geram notificação.
+- **Notificação diária** (padrão: 19h): filmes e séries dublados que estrearam nos últimos 6 meses; jogos que entraram no Game
+  Pass; e, para os salvos, chegada ao streaming, dublagem, temporada nova e preço menor. Nacionais e legendados são opcionais. Cada tipo pode ser desligado em Configurações. Dias sem novidade não geram notificação.
 - **Widget** com as estreias do último dia.
 
 ### Jogos

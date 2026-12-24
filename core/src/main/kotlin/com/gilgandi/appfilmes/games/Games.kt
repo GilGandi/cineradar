@@ -132,6 +132,16 @@ object GameRules {
         return games.filter { it.passes.isNotEmpty() && it.passSince != null && it.passSince in from..today.toString() }
     }
 
+    /** Por quantos dias a entrada no Game Pass ainda pode ser avisada: a loja às vezes informa o dia com atraso. */
+    const val PASS_NOTICE_DAYS = 7
+
+    /** O que entrou no Game Pass e ainda não foi avisado, com as edições do mesmo jogo juntas e os mais avaliados primeiro. */
+    fun passToNotify(games: List<Game>, today: LocalDate, alreadyNotified: Set<String>): List<GameGroup> =
+        group(joinedPassSince(games, PASS_NOTICE_DAYS, today).filter { passKey(it) !in alreadyNotified }.sortedByDescending { it.votes })
+
+    /** Identifica o aviso da entrada. A data não faz parte: ela pode ser corrigida depois. */
+    fun passKey(g: Game): String = "gamepass:${g.id}"
+
     /** Ainda não saiu. A lista pode ser de ontem: o que tem data até hoje já não conta. */
     fun upcoming(games: List<Game>, today: LocalDate): List<Game> =
         games.filter { it.upcoming && (it.released == null || it.released > today.toString()) }

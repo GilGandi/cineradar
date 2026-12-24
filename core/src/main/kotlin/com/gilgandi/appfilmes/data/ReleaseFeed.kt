@@ -190,11 +190,21 @@ object ReleaseFeed {
     fun savedNews(events: List<NewsEvent>, savedIds: Set<String>, since: String, alreadyNotified: Set<String>): List<NewsEvent> =
         events.filter { it.id in savedIds && it.day >= since && it.key !in alreadyNotified }
 
+    /** Até quantos dias depois da estreia um título ainda é novo para a notificação. */
+    const val NEW_DAYS = 180L
+
+    /** Estreou há pouco quando chegou ou ganhou dublagem no dia [day]. Sem data de estreia, não dá para saber: não conta. */
+    private fun isNew(t: Title, day: String): Boolean =
+        t.releaseDate != null && t.releaseDate >= LocalDate.parse(day).minusDays(NEW_DAYS).toString()
+
     /**
-     * O que entra na notificação diária: filmes e séries novas, com áudio em português (dublado ou
-     * nacional) a menos que [anyAudio]. Os títulos salvos têm avisos próprios ([savedNews]). Episódios ficam de fora.
+     * O que entra na notificação diária: filmes e séries que estrearam há pouco, dublados. Os nacionais só entram com
+     * [national], e os sem dublagem, com [anyAudio]. Os títulos salvos têm avisos próprios ([savedNews]). Episódios ficam de fora.
      */
-    fun toNotify(items: List<Title>, savedIds: Set<String>, since: String, alreadyNotified: Set<String>, anyAudio: Boolean = false): List<Title> =
+    fun toNotify(
+        items: List<Title>, savedIds: Set<String>, since: String, alreadyNotified: Set<String>,
+        anyAudio: Boolean = false, national: Boolean = false,
+    ): List<Title> =
         items.filter { t ->
             val wanted = when (t.kind) {
                 Kind.MOVIE -> true
@@ -202,6 +212,8 @@ object ReleaseFeed {
                 Kind.SEASON -> t.addedAt != null && t.season == 1
                 Kind.SHOW -> false
             }
-            wanted && t.detailsId !in savedIds && (anyAudio || t.portugueseAudio) && t.jwId !in alreadyNotified && (t.dubbedAt ?: t.addedAt ?: "") >= since
+            val audio = if (t.national) national else anyAudio || t.dubbed
+            val day = t.dubbedAt ?: t.addedAt
+            wanted && audio && t.detailsId !in savedIds && t.jwId !in alreadyNotified && day != null && day >= since && isNew(t, day)
         }.distinctBy { it.detailsId }
 }
