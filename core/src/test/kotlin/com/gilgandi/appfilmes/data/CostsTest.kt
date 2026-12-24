@@ -82,8 +82,10 @@ class CostsTest {
         assertEquals(null, PlanPrices.SOURCES.getValue("nfx").price("$netflix Padrão: R$ 44,90"))
         val prime = "<li><b>Plano mensal</b>: R$ 19,90 por mês;</li><p>opção de pagar mais R$ 10 por mês.</p>"
         assertEquals(29.9, PlanPrices.SOURCES.getValue("prv").price(prime)!!, 0.001)
-        val globoplay = "<td>Premium</td><td>R$ 39,90</td><td>R$ 24,90 por mês</td><td>Premium + Premiere</td><td>R$ 78,90</td>"
+        val globoplay = "<td>Premium</td><td>R$ 39,90</td><td>R$ 24,90 por mês</td><td>Premium + Premiere</td><td>R$ 78,90</td><td>R$ 39,90 por mês</td> Anual <td>Premium</td><td>R$ 478,80</td><td>R$ 298,80</td><td>R$ 180</td>"
         assertEquals(39.9, PlanPrices.SOURCES.getValue("gop").price(globoplay)!!, 0.0)
+        val apple = "<p>A assinatura mensal custa apenas R$\u202f34,90 por mês após o período de teste.</p><p>R$ 12,90 por mês</p>"
+        assertEquals(34.9, PlanPrices.SOURCES.getValue("atp").price(apple)!!, 0.0)
     }
 
     @Test fun `pagina nao oficial so corrige para cima`() {

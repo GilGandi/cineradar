@@ -75,8 +75,8 @@ class PlanPrices(
         internal val SOURCES = mapOf(
             "nfx" to page("https://assistatudo.com.br/guias/planos-netflix/", false, "Padrão\\W{1,4}$REAIS"),
             "prv" to page("https://canaltech.com.br/entretenimento/quanto-custa-o-amazon-prime-video/", false, "Plano mensal\\W{1,4}$REAIS", "pagar mais $REAIS"),
-            "gop" to page("https://assistatudo.com.br/guias/preco-globoplay/", false, "Premium\\W{1,4}$REAIS"),
-            "atp" to page("https://www.apple.com/br/apple-tv/", true, "$REAIS por mês após o período de teste"),
+            "gop" to page("https://assistatudo.com.br/guias/preco-globoplay/", false, "Premium\\W{1,4}$REAIS(?= por mês| R\\$ [\\d,]+ por mês)"),
+            "atp" to page("https://www.apple.com/br/apple-tv/", true, "assinatura mensal custa apenas $REAIS"),
             "dnp" to store("1446075923", "Disney+ Padrão mensal"),
             "mxx" to store("1666653815", "Standard Mensal"),
             "pmp" to store("1340650234", "Padrão Mensal"),
@@ -106,7 +106,7 @@ class PlanPrices(
         }
 
         private fun visible(html: String) =
-            clean(html).replace(Regex("(?s)<(script|style)\\b.*?</\\1>|<!--.*?-->"), " ").replace(Regex("<[^>]*>"), " ").replace(Regex("\\s+"), " ")
+            clean(html).replace(Regex("(?s)<(script|style)\\b.*?</\\1>|<!--.*?-->"), " ").replace(Regex("<[^>]*>"), " ").replace(Regex("[\\s\\p{Z}\\p{Cf}]+"), " ")
 
         /** Para o registro do coletor: onde a página fala de preço, quando ela muda e o preço não é achado. */
         private fun excerpts(html: String) = Regex(".{0,30}R\\$.{0,30}").findAll(visible(html)).take(25).joinToString(" | ") { it.value }
