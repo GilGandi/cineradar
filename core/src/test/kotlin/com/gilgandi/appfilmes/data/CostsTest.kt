@@ -69,16 +69,37 @@ class CostsTest {
         assertEquals(1, c.freeWithAds)
     }
 
-    @Test fun `preco da App Store so corrige para cima`() {
+    @Test fun `le o preco da App Store`() {
         val html = """<li><span>Antes Standard Mensal</span> <span>R$ 44,90</span></li><li><span>Standard Mensal</span><span>R$&nbsp;55,90</span></li>"""
         assertEquals(55.9, PlanPrices.storePrice(html, "Standard Mensal")!!, 0.0)
         assertEquals(55.9, PlanPrices.storePrice("""[["Standard Mensal","R$ 55,90"],["Outro","R$ 1,00"]]""", "Standard Mensal")!!, 0.0)
         assertEquals(null, PlanPrices.storePrice(html, "Platinum Mensal"))
-        val plan = Plan("mxx", "HBO Max", 51.9, checkedAt = "2026-12-24")
+    }
+
+    @Test fun `le o preco no texto das paginas`() {
+        val netflix = """<script>Padrão R$ 1,00</script><td>Padrão com anúncios</td><td>R$ 25,90</td><td>Padrão</td><td>R$&nbsp;51,90</td><p>o <b>Padrão</b>, <b>R$ 51,90</b></p>"""
+        assertEquals(51.9, PlanPrices.SOURCES.getValue("nfx").price(netflix)!!, 0.0)
+        assertEquals(null, PlanPrices.SOURCES.getValue("nfx").price("$netflix Padrão: R$ 44,90"))
+        val prime = "<li><b>Plano mensal</b>: R$ 19,90 por mês;</li><p>opção de pagar mais R$ 10 por mês.</p>"
+        assertEquals(29.9, PlanPrices.SOURCES.getValue("prv").price(prime)!!, 0.001)
+        val globoplay = "<td>Premium</td><td>R$ 39,90</td><td>R$ 24,90 por mês</td><td>Premium + Premiere</td><td>R$ 78,90</td>"
+        assertEquals(39.9, PlanPrices.SOURCES.getValue("gop").price(globoplay)!!, 0.0)
+    }
+
+    @Test fun `pagina nao oficial so corrige para cima`() {
+        val plan = Plan("nfx", "Netflix", 51.9, checkedAt = "2026-12-24")
         val today = java.time.LocalDate.parse("2027-01-23")
-        assertEquals(55.9, PlanPrices.merge(plan, 55.9, today).price, 0.0)
-        assertEquals(plan, PlanPrices.merge(plan, 44.9, today))
-        assertEquals(plan, PlanPrices.merge(plan, 419.9, today))
+        assertEquals(plan.copy(price = 55.9, checkedAt = "2027-01-23"), PlanPrices.merge(plan, 55.9, false, today))
+        assertEquals(plan, PlanPrices.merge(plan, 44.9, false, today))
+        assertEquals(44.9, PlanPrices.merge(plan, 44.9, true, today).price, 0.0)
+        assertEquals(plan, PlanPrices.merge(plan, 419.9, true, today))
+    }
+
+    @Test fun `parte dos ultimos precos lidos`() {
+        val checked = CheckedPrices("2026-12-24", listOf(Plan("nfx", "Netflix", 51.9)))
+        val old = PlansFile(10, 0, listOf(Plan("nfx", "Netflix", 55.9, checkedAt = "2027-01-23"), Plan("lok", "Looke", 16.9)), "2026-12-24")
+        assertEquals(listOf(55.9), PlanPrices.known(old, checked).plans.map { it.price })
+        assertEquals(checked, PlanPrices.known(old, checked.copy(checkedAt = "2027-02-01")).copy(checkedAt = "2026-12-24"))
     }
 
     @Test fun `consulta uma vez por mes ou quando a conferencia muda`() {

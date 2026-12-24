@@ -89,9 +89,11 @@ O JustWatch recusa quem faz pedidos demais (HTTP 429): o coletor espera e insist
 
 O JustWatch demora meses para atualizar os preços das grandes plataformas e não diz quais planos têm anúncios. Por isso:
 
-- as principais ficam em `core/src/main/resources/precos.json`, conferidas à mão. Ao mudar um preço, mude também `checkedAt`: o coletor
-  publica na execução seguinte;
-- Disney+, HBO Max e Paramount+ também são consultadas na página pública da App Store do Brasil. Se ela mostrar um preço maior, vale o dela;
+- as principais são lidas uma vez por mês, ou pelo botão do app: Disney+, HBO Max, Paramount+ e Crunchyroll na App Store do Brasil,
+  Apple TV no site da Apple, Netflix e Globoplay no Assista Tudo, Prime Video no Canaltech. Os endereços ficam em `PlanPrices.kt`;
+- Assista Tudo e Canaltech podem atrasar, então só corrigem o preço para cima. Se uma página não responder, vale o último preço
+  conhecido, e a tela avisa;
+- `core/src/main/resources/precos.json` é o ponto de partida. Para corrigir um preço à mão, mude também `checkedAt`;
 - o resto vem do JustWatch, e aparece com * na tela.
 
 **O app só lê esses arquivos**: nunca monta a lista direto do JustWatch. Guarda uma cópia para abrir rápido e sem internet.

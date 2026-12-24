@@ -15,6 +15,7 @@ import com.gilgandi.appfilmes.data.Costs
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
+import java.util.Locale
 
 /** Quanto custa ter tudo o que a aba Estreias mostra com os filtros escolhidos. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,11 +90,13 @@ fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Perio
 private fun Prices(state: UiState, onRefresh: () -> Unit) = Column {
     state.prices?.let { p ->
         val day = SimpleDateFormat("dd/MM/yyyy", PT_BR).format(Date(p.loadedAt))
-        Note("Preços das assinaturas consultados em $day. O app consulta de novo uma vez por mês." +
-            (formatIsoDate(p.checkedAt)?.let { " Os das principais plataformas foram conferidos à mão em $it." } ?: ""))
+        Note("Preços das assinaturas consultados em $day. O app consulta de novo uma vez por mês.")
+        // As páginas que não responderam ou estavam atrasadas nesta consulta.
+        val loaded = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(p.loadedAt))
+        val old = p.plans.filter { it.checkedAt != null && it.checkedAt!! < loaded }
+        if (old.isNotEmpty()) Note("Sem confirmação nessa consulta, com o último preço conhecido: " + old.joinToString { "${it.name} (${formatIsoDate(it.checkedAt)})" } + ".")
     }
     state.pricesError?.let { Text("Não consegui atualizar: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-    Note("Atualizar agora consulta Disney+, HBO Max, Paramount+ e as marcadas com *. As outras, como a Netflix, só mudam na conferência à mão.")
     TextButton(onClick = onRefresh, enabled = !state.pricesLoading) { Text(if (state.pricesLoading) "Consultando os preços…" else "Atualizar preços agora") }
 }
 

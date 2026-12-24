@@ -52,11 +52,11 @@ fun main(args: Array<String>) = runBlocking {
     val jw = JustWatchApi(patience = 2 * 60_000) // depois disso, publica o que veio e continua na próxima execução
     // Primeiro, porque são poucos pedidos. Se falharem, ficam as estreias publicadas antes.
     val upcoming = runCatching { jw.upcoming(today.toString()) }
-    // Uma vez por mês, ou quando a conferência à mão (precos.json) mudar.
+    // Uma vez por mês, ou quando precos.json mudar.
     val checked = json.decodeFromString(CheckedPrices.serializer(), CheckedPrices::class.java.getResource("/precos.json")!!.readText())
     val oldPlans = runCatching { json.decodeFromString(PlansFile.serializer(), plansFile.readText()) }.getOrNull()?.takeIf { it.version == version }
     val plans = if (!PlanPrices.isDue(oldPlans, checked, System.currentTimeMillis())) null
-    else runCatching { PlanPrices(jw).fetch(checked, version, today, log = ::println, warn = { println("::warning::Preço não conferido na App Store. $it") }) }
+    else runCatching { PlanPrices(jw).fetch(PlanPrices.known(oldPlans, checked), version, today, log = ::println, warn = { println("::warning::Preço não consultado. $it") }) }
     val (updated, events) = ReleaseFetcher(jw).update(previous, today, arrivals, news)
     // Dublagem na Netflix. Se a wiki ou os populares falharem, vale o que já se sabia.
     val oldDubs = runCatching { json.decodeFromString(DubsFile.serializer(), dubsFile.readText()) }.getOrDefault(DubsFile())

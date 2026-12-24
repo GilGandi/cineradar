@@ -9,10 +9,10 @@ data class Plan(
     val name: String,
     val price: Double,
     val tier: String? = null, // nome do plano, ex.: "Padrão"
-    val checkedAt: String? = null, // dia em que o preço foi conferido; nulo = veio do JustWatch, que pode estar atrasado
+    val checkedAt: String? = null, // último dia em que o preço foi confirmado; nulo = veio do JustWatch, que pode estar atrasado
 )
 
-/** [loadedAt] = última consulta; [checkedAt] = última conferência à mão das principais plataformas. */
+/** [loadedAt] = última consulta; [checkedAt] = data de precos.json, o ponto de partida. */
 @Serializable
 data class PlansFile(val version: Int, val loadedAt: Long, val plans: List<Plan>, val checkedAt: String = "")
 
