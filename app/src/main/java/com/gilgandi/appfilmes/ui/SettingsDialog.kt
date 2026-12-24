@@ -113,7 +113,7 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
 private fun date(ms: Long, pattern: String) = SimpleDateFormat(pattern, PT_BR).format(Date(ms))
 
 private fun Missing?.text() = when (this) {
-    null -> "ainda não consultados, ou falta a temporada"
+    null -> "chegaram há pouco ou falta a temporada nova"
     Missing.UNKNOWN -> "o serviço não conhece o título"
     Missing.NOT_ON_NETFLIX -> "conhece, mas não o lista na Netflix do Brasil"
     Missing.NO_LANGUAGES -> "está na lista, mas sem os idiomas"
