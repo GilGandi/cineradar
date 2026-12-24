@@ -2,7 +2,7 @@
 
 App Android que mostra os **lançamentos de cada plataforma de streaming no Brasil** e busca qualquer filme ou série.
 
-Versão atual: **1.8.0**
+Versão atual: **1.8.1**
 
 ## O que faz
 
@@ -44,7 +44,7 @@ com a chave que a pessoa cola em Configurações (do site deles ou da RapidAPI).
 - **A chave** fica nos dados do app, no aparelho: nunca vai para o repositório nem para o GitHub Actions, e as atualizações a preservam.
 - **O uso** mostrado é o que o serviço manda nos cabeçalhos `x-ratelimit-*` de cada resposta. O app não faz conta própria.
 - **As consultas** saem do aparelho, uma por filme ou série, e a resposta fica guardada. Dublagem achada não é consultada de novo; sem
-  ela, o app confere a cada semana (estreias) ou mês. Só entram estreias, temporadas de "Em breve", o ranking aberto e os títulos
+  ela, o app confere a cada semana (estreias; 2 dias se o serviço ainda não a listou) ou mês. Só entram estreias, temporadas de "Em breve", o ranking aberto e os títulos
   que a pessoa abre. A busca usa o que já se sabe.
 - **Reserva:** com 100 requisições ou menos, só os títulos abertos são consultados.
 

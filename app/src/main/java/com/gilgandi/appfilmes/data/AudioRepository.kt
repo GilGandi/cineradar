@@ -22,6 +22,7 @@ class AudioRepository(context: Context) {
 
     /** O último uso que o serviço informou. */
     val quota: Quota? get() = runCatching { json.decodeFromString(Quota.serializer(), prefs.get(QUOTA, "")) }.getOrNull()
+        ?.takeIf { (it.limit ?: AudioRules.PLAN_MIN) >= AudioRules.PLAN_MIN } // a 1.8.0 podia guardar um limite de velocidade
 
     private fun api(key: String) = StreamingApi(key, onQuota = { prefs.put(QUOTA, json.encodeToString(Quota.serializer(), it)) })
 
@@ -42,6 +43,9 @@ class AudioRepository(context: Context) {
         }
         prefs.put(KEY, clean)
     }
+
+    /** Quantos títulos já têm o áudio guardado e quantos o serviço respondeu sem ele. */
+    val known: Pair<Int, Int> get() = entries().values.partition { it.all.audio.isNotEmpty() || it.seasons.isNotEmpty() }.let { (a, b) -> a.size to b.size }
 
     fun apply(t: Title): Title = AudioRules.apply(t, entries()[t.detailsId])
     fun apply(u: Upcoming): Upcoming = AudioRules.apply(u, entries()[u.title.detailsId])

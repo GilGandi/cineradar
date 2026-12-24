@@ -91,6 +91,8 @@ class NetflixAudioTest {
         assertEquals(37L, q.used)
         assertEquals(now + day, q.resetAt)
         assertEquals(5L, AudioRules.quota(mapOf("x-ratelimit-remaining" to "5"), now)?.remaining)
+        // Limite de velocidade não é o plano: antes, "19 restantes" parava tudo.
+        assertNull(AudioRules.quota(mapOf("x-ratelimit-limit" to "20", "x-ratelimit-remaining" to "19", "x-ratelimit-reset" to "1"), now))
         assertNull(AudioRules.quota(mapOf("content-type" to "application/json"), now))
     }
 
@@ -98,13 +100,14 @@ class NetflixAudioTest {
 
     private val asked = mutableListOf<Request>()
 
-    private fun api(key: String, code: Int, body: String, onQuota: (Quota) -> Unit = {}) = StreamingApi(
+    private fun api(key: String, code: Int, body: String, left: String = "900", onQuota: (Quota) -> Unit = {}) = StreamingApi(
         key, onQuota,
         OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
             asked += chain.request()
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("x")
-                .header("x-ratelimit-api-request-remaining", "9").body(body.toResponseBody()).build()
+                .header("x-ratelimit-api-request-remaining", left).body(body.toResponseBody()).build()
         }).build(),
+        retryPauses = listOf(1),
     )
 
     @Test fun `cada chave vai so para o site dela`() = runBlocking {
@@ -127,8 +130,11 @@ class NetflixAudioTest {
     @Test fun `erros do servico`() = runBlocking {
         var quota: Quota? = null
         assertTrue(api("abc", 404, "{}") { quota = it }.audio(movie()).all.audio.isEmpty())
-        assertEquals(9L, quota?.remaining)
+        assertEquals(900L, quota?.remaining)
         assertTrue(runCatching { api("abc", 401, "{}").check() }.exceptionOrNull() is InvalidKeyException)
-        assertTrue(runCatching { api("abc", 429, "{}").check() }.exceptionOrNull() is QuotaException)
+        assertTrue(runCatching { api("abc", 429, "{}", left = "0").check() }.exceptionOrNull() is QuotaException)
+        asked.clear()
+        assertTrue(runCatching { api("abc", 429, "{}").check() }.exceptionOrNull() is TooFastException)
+        assertEquals(2, asked.size) // insistiu antes de desistir
     }
 }
