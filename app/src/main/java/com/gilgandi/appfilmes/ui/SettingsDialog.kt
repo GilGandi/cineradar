@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.gilgandi.appfilmes.data.Missing
 import com.gilgandi.appfilmes.data.Quota
 import com.gilgandi.appfilmes.data.StreamingApi
 import com.gilgandi.appfilmes.notify.DailyNotification
@@ -111,6 +112,12 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
 
 private fun date(ms: Long, pattern: String) = SimpleDateFormat(pattern, PT_BR).format(Date(ms))
 
+private fun Missing.text() = when (this) {
+    Missing.UNKNOWN -> "o serviço não conhece o título"
+    Missing.NOT_ON_NETFLIX -> "conhece, mas não o lista na Netflix do Brasil"
+    Missing.NO_LANGUAGES -> "está na lista, mas sem os idiomas"
+}
+
 /** "37 de 1.000 requisições usadas": só números que o próprio serviço mandou. */
 private fun Quota.text(): String {
     val f = NumberFormat.getIntegerInstance(PT_BR)
@@ -138,6 +145,9 @@ private fun AudioUsage(state: UiState) = Column(Modifier.padding(vertical = 4.dp
     val (found, missing) = state.audioKnown
     if (found + missing > 0) Text("Áudio encontrado em $found títulos" + (if (missing > 0) "; $missing sem resposta" else "") + ".", style = small)
     else if (!state.audioLoading && state.audioError == null) Text("Nenhum título consultado ainda.", style = small)
+    state.audioMissing.entries.sortedByDescending { it.value }.forEach { (why, n) ->
+        Text("• $n: ${why.text()}", style = small, color = color)
+    }
     if (state.audioLoading) Text("Buscando o áudio que falta…", style = small, color = color)
     state.audioError?.let { Text(it, style = small, color = MaterialTheme.colorScheme.error) }
 }

@@ -46,8 +46,8 @@ com a chave que a pessoa cola em Configurações (do site deles ou da RapidAPI).
 - **As consultas** saem do aparelho, uma por filme ou série, e a resposta fica guardada. Dublagem achada não é consultada de novo; sem
   ela, o app confere a cada semana (estreias; 2 dias se falta só a temporada) ou mês. Só entram estreias, temporadas de "Em breve", o ranking aberto e os títulos
   que a pessoa abre. A busca usa o que já se sabe.
-- **Sem resposta pelo código do IMDb**, o app procura uma vez pelo nome e, a cada 2 dias, na lista de novidades da Netflix do serviço
-  (25 por requisição, até 20 páginas). Só vale o que aponta para a mesma página da Netflix.
+- **Sem resposta pelo código do IMDb**, o app procura uma vez pelo nome e, todo dia, na lista de novidades da Netflix do serviço
+  (25 por requisição, até 20 páginas; depois da primeira vez, só os últimos dias). Abrir o título também consulta de novo. Só vale o que aponta para a mesma página da Netflix.
 - **Reserva:** com 100 requisições ou menos, só os títulos abertos são consultados.
 
 O JustWatch marca toda a Claro tv+ como assinatura, até o que é aluguel. Filme que outra loja aluga ou vende conta como aluguel

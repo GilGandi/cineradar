@@ -3,6 +3,7 @@ package com.gilgandi.appfilmes.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.gilgandi.appfilmes.data.Missing
 import com.gilgandi.appfilmes.data.ApiException
 import com.gilgandi.appfilmes.data.AudioRepository
 import com.gilgandi.appfilmes.data.Chart
@@ -124,6 +125,7 @@ data class UiState(
     val audioKey: String = "",
     val audioQuota: Quota? = null, // o uso que o serviço informou por último
     val audioKnown: Pair<Int, Int> = 0 to 0, // títulos com áudio guardado e sem resposta
+    val audioMissing: Map<Missing, Int> = emptyMap(), // os sem resposta, por motivo
     val audioLoading: Boolean = false,
     val audioError: String? = null,
 ) {
@@ -273,6 +275,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             audioKey = audio.key,
             audioQuota = audio.quota,
             audioKnown = audio.known,
+            audioMissing = audio.missing,
         )
     }
 
