@@ -124,8 +124,9 @@ data class UiState(
     // Áudio da Netflix (Streaming Availability)
     val audioKey: String = "",
     val audioQuota: Quota? = null, // o uso que o serviço informou por último
-    val audioKnown: Pair<Int, Int> = 0 to 0, // títulos com áudio guardado e sem resposta
-    val audioMissing: Map<Missing, Int> = emptyMap(), // os sem resposta, por motivo
+    val audioKnown: Int = 0, // estreias da Netflix com áudio conhecido
+    val wikiCount: Int = 0, // dublados da Netflix segundo a Dublagem Wiki
+    val audioMissing: Map<Missing?, Int> = emptyMap(), // as outras, por motivo (nulo = ainda não consultadas)
     val audioLoading: Boolean = false,
     val audioError: String? = null,
 ) {
@@ -263,6 +264,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             details = details?.let { it.copy(title = audio.apply(it.title)) },
             similar = similar.known(),
         )
+        val (known, missing) = audio.summary(all)
         return copy(
             all = all.known(),
             upcoming = upcoming.map(audio::apply),
@@ -274,8 +276,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             forYou = forYou?.known(),
             audioKey = audio.key,
             audioQuota = audio.quota,
-            audioKnown = audio.known,
-            audioMissing = audio.missing,
+            audioKnown = known,
+            audioMissing = missing,
+            wikiCount = audio.wikiCount,
         )
     }
 
@@ -290,7 +293,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val s = _state.value
                 val titles = s.all.sortedByDescending { it.newsAt ?: "" } + s.chart?.entries.orEmpty().map { it.title }
                 done = titles.map { it.jwId }.toSet()
-                failure = audio.update(titles, s.upcoming, news = true) { _state.update { it.withAudio() } }
+                failure = audio.update(titles, s.upcoming) { _state.update { it.withAudio() } }
             } while (failure == null && _state.value.chart?.entries.orEmpty().any { it.title.jwId !in done })
             _state.update { it.withAudio().copy(audioLoading = false, audioError = failure?.message) }
         }

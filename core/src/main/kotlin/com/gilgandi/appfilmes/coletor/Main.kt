@@ -1,6 +1,8 @@
 package com.gilgandi.appfilmes.coletor
 
 import com.gilgandi.appfilmes.data.DailyCache
+import com.gilgandi.appfilmes.data.DubWiki
+import com.gilgandi.appfilmes.data.DubsFile
 import com.gilgandi.appfilmes.data.JustWatchApi
 import com.gilgandi.appfilmes.data.NewsFile
 import com.gilgandi.appfilmes.data.PlansFile
@@ -21,6 +23,7 @@ import java.time.ZoneId
  * - avisos.json: chegadas, dublagens e preços de títulos de qualquer ano, para os salvos;
  * - embreve.json: estreias com dia marcado;
  * - planos.json: preço mensal de cada plataforma, para o custo dos lançamentos;
+ * - dublagens.json: títulos da Netflix que a Dublagem Wiki confirma como dublados;
  * - chegadas.json: a primeira data de chegada de cada título, guardada por mais de um ano.
  */
 fun main(args: Array<String>) = runBlocking {
@@ -31,6 +34,7 @@ fun main(args: Array<String>) = runBlocking {
     val newsFile = File(dir, "avisos.json")
     val upcomingFile = File(dir, "embreve.json")
     val plansFile = File(dir, "planos.json")
+    val dubsFile = File(dir, "dublagens.json")
     val version = ReleaseFetcher.CACHE_VERSION
     val pretty = Json { prettyPrint = true }
     val arrivalsType = MapSerializer(String.serializer(), String.serializer())
@@ -48,12 +52,27 @@ fun main(args: Array<String>) = runBlocking {
     val upcoming = runCatching { jw.upcoming(today.toString()) }
     val plans = runCatching { jw.plans().ifEmpty { error("nenhum preço veio") } }
     val (updated, events) = ReleaseFetcher(jw).update(previous, today, arrivals, news)
+    // Dublagem na Netflix. Se a wiki ou os populares falharem, vale o que já se sabia.
+    val oldDubs = runCatching { json.decodeFromString(DubsFile.serializer(), dubsFile.readText()) }.getOrDefault(DubsFile())
+    val charts = if (oldDubs.chartsAt == today.toString()) null else runCatching {
+        listOf("MOVIE", "SHOW").flatMap { type -> listOf("DAILY", "WEEKLY", "MONTHLY").flatMap { span -> jw.chart(type, span).entries.map { it.title } } }
+    }.onFailure { println("::warning::Populares não conferidos na Dublagem Wiki: ${it.message}") }.getOrNull()
+    // Antes da estreia o título ainda não tem oferta: vale a plataforma anunciada.
+    val soon = upcoming.getOrDefault(emptyList()).map { it.title.copy(offers = it.where) }
+    // É um complemento: nada aqui pode impedir a lista de sair.
+    val dubs = runCatching { DubWiki().update(oldDubs, updated.items + soon + charts.orEmpty(), today) {
+        println("::warning::Dublagens da Netflix não atualizadas: ${it.message}")
+    } }.getOrElse { println("::warning::Dublagens da Netflix não atualizadas: $it"); oldDubs }
+        .let { if (charts != null) it.copy(chartsAt = today.toString()) else it }
+    dubsFile.writeText(pretty.encodeToString(DubsFile.serializer(), dubs))
+    println("${dubs.pages.size} de ${dubs.checked.size} títulos da Netflix confirmados pela Dublagem Wiki.")
+
     val known = ReleaseFeed.rememberArrivals(arrivals, updated.items, today)
     listFile.writeText(json.encodeToString(DailyCache.serializer(), updated))
     arrivalsFile.writeText(pretty.encodeToString(arrivalsType, known))
     newsFile.writeText(json.encodeToString(NewsFile.serializer(), NewsFile(version, updated.loadedAt, events)))
     upcoming
-        .onSuccess { upcomingFile.writeText(json.encodeToString(UpcomingFile.serializer(), UpcomingFile(version, updated.loadedAt, it))) }
+        .onSuccess { upcomingFile.writeText(json.encodeToString(UpcomingFile.serializer(), UpcomingFile(version, updated.loadedAt, it.map { u -> u.copy(dubbed = u.dubbed || u.where.any { o -> o.isNetflix } && u.title.detailsId in dubs.pages) }))) }
         .onFailure { println("::warning::Estreias futuras não atualizadas: ${it.message}") }
     plans
         .onSuccess { plansFile.writeText(json.encodeToString(PlansFile.serializer(), PlansFile(version, updated.loadedAt, it))) }

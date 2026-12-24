@@ -61,6 +61,7 @@ data class Title(
     val runtime: Int? = null, // minutos
     val episodes: Int? = null, // temporada: total de episódios previstos
     val dubbedAt: String? = null, // chegou sem dublagem e ganhou depois: dia em que o app percebeu
+    val wikiPage: String? = null, // página da Dublagem Wiki de onde veio o áudio da Netflix
 ) {
     private val streaming: List<Offer> get() = offers.filter { it.isStreaming }
 
@@ -78,6 +79,8 @@ data class Title(
 
     /** Produção brasileira: o áudio original já é em português. */
     val national: Boolean get() = "BR" in productionCountries
+
+    val onNetflix: Boolean get() = offers.any { it.isNetflix }
 
     /** Dublado em português em alguma plataforma (cada streaming informa o áudio de um jeito). */
     val dubbed: Boolean get() = !national && offers.any { "pt" in it.audio }

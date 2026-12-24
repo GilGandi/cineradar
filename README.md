@@ -38,16 +38,24 @@ Não precisa de chave. Uso pessoal.
 
 ### Áudio da Netflix
 
-O JustWatch não informa o áudio da Netflix. Ele vem da [Streaming Availability](https://www.movieofthenight.com/about/api),
-com a chave que a pessoa cola em Configurações (do site deles ou da RapidAPI). Sem chave, o app funciona como antes.
+O JustWatch não informa o áudio da Netflix. Ele vem de duas fontes:
+
+**[Dublagem Wiki](https://dublagem.fandom.com)** (CC BY-SA), escrita por fãs. O coletor procura nela os lançamentos, as estreias futuras
+e os populares da Netflix, uma vez por dia cada título, e publica `dublagens.json`. Só vale a página com dublagem brasileira em que o tipo,
+o ano e o título original ou o país batem. Não achar não prova nada. Não precisa de chave.
+
+**[Streaming Availability](https://www.movieofthenight.com/about/api)**, com a chave que a pessoa cola em Configurações (do site deles ou
+da RapidAPI). Se ela souber o áudio, vale o dela.
 
 - **A chave** fica nos dados do app, no aparelho: nunca vai para o repositório nem para o GitHub Actions, e as atualizações a preservam.
 - **O uso** mostrado é o que o serviço manda nos cabeçalhos de cada resposta (`x-quota-*` no site deles, `x-ratelimit-*` na RapidAPI). O app não faz conta própria.
-- **As consultas** saem do aparelho, uma por filme ou série, e a resposta fica guardada. Dublagem achada não é consultada de novo; sem
-  ela, o app confere a cada semana (estreias; 2 dias se falta só a temporada) ou mês. Só entram estreias, temporadas de "Em breve", o ranking aberto e os títulos
-  que a pessoa abre. A busca usa o que já se sabe.
-- **Sem resposta pelo código do IMDb**, o app procura uma vez pelo nome e, todo dia, na lista de novidades da Netflix do serviço
-  (25 por requisição, até 20 páginas; depois da primeira vez, só os últimos dias). Abrir o título também consulta de novo. Só vale o que aponta para a mesma página da Netflix.
+- **Para gastar pouco:** o que a wiki confirma não é consultado. Uma vez por dia o app lê a lista de novidades da Netflix, com 25 títulos
+  por requisição, e guarda o áudio de todos. Só o que faltar é consultado um por um: série com mais de uma temporada (a lista não as
+  separa), ranking, "Em breve" e títulos abertos.
+- **Repetição:** dublagem achada não é consultada de novo. Sem ela, o app confere a cada duas semanas (estreias; 3 dias se falta só a
+  temporada) ou mês. Abrir um título sem resposta consulta de novo depois de um dia.
+- **Sem os idiomas no Brasil,** vale a dublagem brasileira que a Netflix tem em outro país. Todos os países custam uma requisição.
+- **Sem o código do IMDb,** o app procura pelo nome e só aceita o que aponta para a mesma página da Netflix.
 - **Reserva:** com 100 requisições ou menos, só os títulos abertos são consultados.
 
 O JustWatch marca toda a Claro tv+ como assinatura, até o que é aluguel. Filme que outra loja aluga ou vende conta como aluguel
@@ -62,6 +70,7 @@ O workflow `lancamentos.yml` roda a cada 2 horas e salva no ramo `dados`:
   as que são de títulos salvos;
 - `embreve.json`: estreias com dia marcado;
 - `planos.json`: o plano mensal mais barato de cada plataforma, para o custo;
+- `dublagens.json`: títulos da Netflix que a Dublagem Wiki confirma como dublados;
 - `chegadas.json`: a primeira data de chegada de cada título, guardada por 400 dias. Se o JustWatch mudar a data depois,
   vale a que já estava guardada.
 
