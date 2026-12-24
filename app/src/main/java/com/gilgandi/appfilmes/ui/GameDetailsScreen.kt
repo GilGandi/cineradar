@@ -145,7 +145,7 @@ fun GameDetailsScreen(open: OpenGame, state: GamesState, vm: GamesViewModel, onR
                         g.portuguese == Portuguese.SUBTITLES -> "Legendas em português do Brasil. A loja não lista áudio em português."
                         g.portuguese == Portuguese.MENUS -> "Só menus em português do Brasil. A loja não lista áudio nem legendas."
                         g.portuguese == Portuguese.NONE -> "A loja não lista português do Brasil."
-                        else -> "A loja não informou, ou o app ainda não leu a página deste jogo."
+                        else -> if (open.loading) "Consultando a loja…" else if (d?.read == true) "A loja não informou." else "Não foi possível consultar a loja agora."
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )

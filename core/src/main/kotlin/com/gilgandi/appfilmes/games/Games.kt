@@ -89,9 +89,11 @@ data class GamesFile(
     val games: List<Game>,
     val problems: List<String> = emptyList(), // partes que não puderam ser atualizadas
     val fullAt: String? = null, // última vez que os 30 dias de lançamentos foram pedidos
+    val rules: Int = 0, // muda quando o coletor passa a guardar outros jogos, para não esperar o dia seguinte
 ) {
     companion object {
         const val VERSION = 1
+        const val RULES = 1
     }
 }
 

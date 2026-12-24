@@ -5,6 +5,7 @@ import com.gilgandi.appfilmes.games.Game
 import com.gilgandi.appfilmes.games.GameDetails
 import com.gilgandi.appfilmes.games.GameRules
 import com.gilgandi.appfilmes.games.GamesFile
+import com.gilgandi.appfilmes.games.StoreGame
 import com.gilgandi.appfilmes.games.XboxStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -27,7 +28,8 @@ data class SavedGame(val game: Game, val savedAt: Long, val played: Boolean = fa
 
 /**
  * Jogos de Xbox: só vêm do ramo "dados-jogos" do repositório, atualizado pelo GitHub Actions (jogos.yml).
- * A única consulta à loja feita aqui é o preço dos salvos que saíram da lista, uma vez por dia, todos juntos.
+ * A loja só é consultada na hora para a busca por nome, para abrir um jogo que não está na lista ou que o coletor ainda
+ * não leu, e para o preço dos salvos que saíram da lista, uma vez por dia, todos juntos.
  */
 class GamesRepository(private val context: Context) {
     private val dir = File(context.filesDir, "jogos").apply { mkdirs() }
@@ -67,6 +69,12 @@ class GamesRepository(private val context: Context) {
         json.decodeFromString(detailsType, text)[id]
     }
 
+    /** Busca por nome na loja inteira. */
+    suspend fun search(text: String): List<Game> = store.search(text).map { it.game }
+
+    /** A página do jogo na loja: idioma, recursos e planos de agora. */
+    suspend fun page(id: String): StoreGame = store.page(id)
+
     // ---------------- Salvos ----------------
 
     private val savedFile = File(context.filesDir, "salvos-jogos.json")
@@ -86,7 +94,7 @@ class GamesRepository(private val context: Context) {
         val missing = updateSaved { all -> all.map { s -> byId[s.game.id]?.let { s.copy(game = it, checkedAt = today) } ?: s } }
             .filter { it.game.id !in byId && it.checkedAt != today }.map { it.game.id }
         if (missing.isEmpty()) return
-        val fresh = runCatching { XboxStore().catalog(missing) }.getOrNull()?.associateBy { it.game.id } ?: return
+        val fresh = runCatching { store.catalog(missing) }.getOrNull()?.associateBy { it.game.id } ?: return
         updateSaved { all ->
             all.map { s ->
                 if (s.game.id !in missing) return@map s
@@ -123,6 +131,7 @@ class GamesRepository(private val context: Context) {
         const val PREPARING = "A lista de jogos ainda está sendo preparada. Tente em alguns minutos."
         const val RECHECK_MS = 60 * 60 * 1000L
         val client: OkHttpClient = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
+        val store = XboxStore()
         val json = Json { ignoreUnknownKeys = true }
         val savedType = ListSerializer(SavedGame.serializer())
         val detailsType = MapSerializer(String.serializer(), GameDetails.serializer())

@@ -295,6 +295,8 @@ private fun SearchGames(state: GamesState, vm: GamesViewModel, list: LazyListSta
     val focus = LocalFocusManager.current
     val context = LocalContext.current
     val shown = computed(state.games, f) { state.found() }
+    val store = state.store
+    val more = computed(state.games, f, store) { state.foundInStore() }
     val genres = remember(state.games) { state.genres }
     Column(Modifier.fillMaxSize()) {
         TextField(
@@ -315,20 +317,44 @@ private fun SearchGames(state: GamesState, vm: GamesViewModel, list: LazyListSta
             item(key = "topo") { Filters(f, genres, listOf(GameSort.VOTES, GameSort.RATING, GameSort.NEWEST, GameSort.DISCOUNT, GameSort.CHEAP), passes = true, vm::updateSearch) }
             item(key = "estado") {
                 Status(state) {
-                    if (shown.groups.isNotEmpty()) Note(count(shown.groups.size) + if (f.query.isBlank() && !f.active) " acompanhados: novos, em breve, em promoção e do Game Pass." else ".")
+                    if (shown.groups.isNotEmpty()) Note(count(shown.groups.size) + if (f.query.isBlank() && !f.active) " acompanhados: novos, em breve, em promoção, do Game Pass e os mais procurados. Digite um nome para buscar na loja inteira." else " na lista do app.")
                     Unknown(shown.unknownLanguage)
                 }
             }
-            if (shown.groups.isEmpty()) item(key = "vazio") {
-                Empty(state, "Nenhum jogo acompanhado pelo app com essa busca.", clear = if (f.active) { { vm.updateSearch { GameFilters(query = it.query, sort = it.sort) } } } else null)
+            if (shown.groups.isEmpty() && (store == null || state.games.isEmpty())) item(key = "vazio") {
+                Empty(state, "Nenhum jogo com essa busca.", clear = if (f.active) { { vm.updateSearch { GameFilters(query = it.query, sort = it.sort) } } } else null)
             }
             games(shown.groups, state, vm)
-            // O app não tem a loja inteira.
-            if (f.query.isNotBlank()) item(key = "loja") {
-                OutlinedButton(
-                    onClick = { context.openUrl("https://www.xbox.com/pt-BR/search?q=" + android.net.Uri.encode(f.query.trim())) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                ) { Text("Procurar \"${f.query.trim()}\" na loja do Xbox") }
+            // O resto da loja, consultado na hora.
+            if (store != null) {
+                item(key = "loja") {
+                    Column(Modifier.padding(horizontal = 16.dp)) {
+                        Text("Na loja do Xbox", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                        when {
+                            store.loading -> Note("Procurando…")
+                            store.reading -> Note("Consultando o idioma dos jogos…")
+                            store.error != null -> {
+                                Note(store.error, error = true)
+                                TextButton(onClick = vm::retryStore, contentPadding = PaddingValues(0.dp)) { Text("Tentar de novo") }
+                            }
+                            more != null && more.unknownLanguage > 0 -> {
+                                Unknown(more.unknownLanguage)
+                                TextButton(onClick = { vm.updateSearch { it.copy(language = GameLanguage.ANY) } }, contentPadding = PaddingValues(0.dp)) { Text("Mostrar esses jogos") }
+                            }
+                            more?.groups?.isEmpty() == true -> Note("Nenhum outro jogo encontrado" + if (f.active) " com esses filtros." else ".")
+                            else -> Note("Abra um jogo para ver o idioma dele.")
+                        }
+                    }
+                }
+                if (!store.loading) items(more?.groups.orEmpty(), key = { "loja-" + it.main.id }) { g ->
+                    GameCard(g, asked = g.main.id in store.read, action = { SaveHeart(g.main.title, state.isSaved(g.main.id)) { vm.toggleSave(g.main) } }) { vm.open(g.main) }
+                }
+                item(key = "site") {
+                    TextButton(
+                        onClick = { context.openUrl("https://www.xbox.com/pt-BR/search/results/games?q=" + android.net.Uri.encode(store.query)) },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    ) { Text("Ver a busca no site do Xbox") }
+                }
             }
         }
     }
@@ -482,15 +508,15 @@ private fun Bell(g: Game, on: Boolean, onToggle: () -> Unit) = IconButton(onClic
 
 // ---------------- Cartão ----------------
 
-/** Rótulos do jogo: Game Pass e idioma. Sem informação, diz que não sabe. */
-fun Game.gameTags(): List<Tag> = listOfNotNull(
+/** Rótulos do jogo: Game Pass e idioma. Sem informação, diz que não sabe; se ainda não [asked] à loja, não diz nada. */
+fun Game.gameTags(asked: Boolean = true): List<Tag> = listOfNotNull(
     when {
         leaving -> Tag(leavesOn?.let { "Game Pass até ${formatIsoDate(it)?.take(5)}" } ?: "Sai do Game Pass", TagColors.leaving)
         passes.isNotEmpty() -> Tag("Game Pass ${passes.first().label}", TagColors.pass)
         passSoon -> Tag("Vai para o Game Pass", TagColors.pass)
         else -> null
     },
-    languageTag(),
+    languageTag().takeIf { asked || !languageUnknown },
 )
 
 fun Game.languageTag(): Tag? = when {
@@ -502,12 +528,12 @@ fun Game.languageTag(): Tag? = when {
 }
 
 @Composable
-private fun GameCard(g: GameGroup, action: (@Composable () -> Unit)?, onClick: () -> Unit) {
+private fun GameCard(g: GameGroup, asked: Boolean = true, action: (@Composable () -> Unit)?, onClick: () -> Unit) {
     val m = g.main
     MovieRow(
         posterUrl = m.posterAt(240),
         title = m.title,
-        tags = m.gameTags(),
+        tags = m.gameTags(asked),
         lines = listOfNotNull(
             m.rating?.takeIf { m.votes > 0 }?.let { "★ ${formatScore(it)} · ${compact(m.votes)} " + if (m.votes == 1) "avaliação" else "avaliações" },
             if (m.portuguese == Portuguese.NONE && !m.dubbed) "Sem português" else null,
