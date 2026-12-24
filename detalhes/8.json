@@ -34,7 +34,15 @@
    "https://store-images.s-microsoft.com/image/apps.11462.13805261594576123.f80053f9-2b9d-486e-bc48-64ad66f78801.5f7fe33a-4f69-4073-8820-30b90195afb1",
    "https://store-images.s-microsoft.com/image/apps.49114.13805261594576123.f80053f9-2b9d-486e-bc48-64ad66f78801.bd0e3e46-1261-4b59-89b8-ffc7e3ee3252",
    "https://store-images.s-microsoft.com/image/apps.48244.13805261594576123.f80053f9-2b9d-486e-bc48-64ad66f78801.d73f27cf-2120-485f-8d12-c15060bd724a"
-  ]
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-4)",
+   "Multijogadores locais do Xbox (2-4)",
+   "Um jogador",
+   "Xbox Play Anywhere"
+  ],
+  "size": 465580032,
+  "read": true
  },
  "9MW6PDKN8CCV": {
   "description": "Todo amanhecer, o Sino Dourado acordava o sol... até os goblins o roubarem. A Vovó Berta teve uma ideia: \"Se o forte não pode ir, ele vai sobre rodas!\" Agora cabe ao Pip defender essa fortaleza rolante e trazer o sino de volta.\n\nWagon Keep é um jogo roguelite de ação e defesa em que o seu castelo nunca para de andar. Empilhe andares na sua carroça, monte bestas, caldeirões de óleo, cristais arcanos e um aríete, e segure a estrada enquanto hordas de goblins chegam de todos os lados. Mire a besta do Pip você mesmo ou ative o AUTO e veja o caos acontecer. Use cartas de fúria no momento certo para virar a batalha.\n\nMONTE SUA TRIPULAÇÃO\nAbra pacotes de heróis, cace cartas douradas e evolua seus favoritos. Cada herói recrutado ocupa um andar da torre e luta ao seu lado: 20 heróis em 9 classes (Arqueiro, Mago, Clérigo, Bardo, Engenheiro, Bombardeiro, Cavaleiro, Caçador e Invocador). Misture classes e monte a tripulação perfeita.\n\nSAQUE, CHOQUE E FORJE\nAbra baús lendários e escolha seu saque após cada luta. Choque ovos raros de dragão e ganhe 5 mascotes elementais (Fogo, Gelo, Raio, Pedra e Luz) que lutam e crescem com você. Forje equipamentos por classe: aprimore, lapide o Poder da Alma, encaixe pedras e transfira melhorias.\n\nCHEFES GIGANTES E SUPREMOS\n10 chefes estão entre você e o sino, do Troll da Ponte ao Senhor da Tempestade. Derrote-os, pegue o tesouro e vá mais longe a cada partida. Domine árvores de habilidade com 3 ramos por classe, cada um terminando no seu próprio SUPREMO: chuva de meteoros, chuva de flechas, megabombas e até o tempo parado.",
@@ -55,7 +63,45 @@
  },
  "9MX2ZKG8RVFZ": {
   "description": "Ao mudar para o Japão, a vida do tímido Damien vira de cabeça para baixo e ele se vê diante da necessidade de lidar com a solidão e o deslocamento. Para isso, ele usa o poder de sua imaginação fértil, e cria o super-herói \"Captain Velvet Meteor\".\r\n\r\nNo mundo imaginário de Damien, este é o começo de uma aventura que irá viver ao lado dos seus heróis prediletos da Shōnen Jump+, onde lutará contra as adversidades para se ajustar à nova vida e recuperar a paz em seu coração!\r\n\r\nExperimente a dualidade dessa nova vida ao vencer dificuldades completamente novas em um país estrangeiro. Experimente um ambiente de exploração, aventurando-se na casa de sua avó e lidando com os familiares. Além disso, mergulhe na Dimensão Jump+, em um ambiente de quebra-cabeças e furtividade, onde você pode combinar os poderes dos seus heróis preferidos da Jump+ para derrotar inimigos assustadores e também fazer uso de estratégia para optar entre habilidades que causam mais dano, estados anormais ou controle de área, a fim de controlar a movimentação no campo de batalha.\r\n\r\nTransforme-se no \"Captain Velvet Meteor\" e ajude Damien a vencer os medos e as inseguranças em um jogo de aventura tática adequado para todas as idades!",
-  "publisher": "SHUEISHA GAMES Inc."
+  "publisher": "SHUEISHA GAMES Inc.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.31130.13827532089790516.83ce92fe-fdd5-4a30-acc7-b8383cf035e1.64ebcf03-c0c2-4273-8598-1efd2a50d75d",
+   "https://store-images.s-microsoft.com/image/apps.58239.13827532089790516.83ce92fe-fdd5-4a30-acc7-b8383cf035e1.e6244990-165c-434c-bb7d-8936bff04300",
+   "https://store-images.s-microsoft.com/image/apps.27391.13827532089790516.83ce92fe-fdd5-4a30-acc7-b8383cf035e1.3ec9f78b-d740-4202-9cd5-2e183512349a",
+   "https://store-images.s-microsoft.com/image/apps.52271.13827532089790516.83ce92fe-fdd5-4a30-acc7-b8383cf035e1.9fd00efb-84c7-4bf0-80cb-8136aa5516e6",
+   "https://store-images.s-microsoft.com/image/apps.11383.13827532089790516.83ce92fe-fdd5-4a30-acc7-b8383cf035e1.717b5de0-85eb-48cb-adcf-e033470d7e16",
+   "https://store-images.s-microsoft.com/image/apps.27500.13827532089790516.83ce92fe-fdd5-4a30-acc7-b8383cf035e1.b5778a6c-14a5-4c47-ae9e-8c9af27fcb06"
+  ],
+  "features": [
+   "Um jogador",
+   "Xbox Play Anywhere"
+  ],
+  "size": 2245656576,
+  "read": true
+ },
+ "9N09QGV9N5DN": {
+  "description": "Combinar cartas é pura diversão neste jogo de memória musical!\n\nCrie músicas enquanto joga, reúna fãs, revele cartas, ganhe movimentos extras e faça sua banda brilhar.\n\nToda vez que você forma um par, um músico sobe ao palco e a trilha sonora evolui — transformando a jogabilidade em música.\n\nGerencie uma banda crescente de adoráveis gatos músicos ao longo de 15 níveis com dificuldade progressiva, passando de pequenos palcos para grandes apresentações em uma aconchegante turnê felina.\n\nEncadeie combinações consecutivas para criar combos poderosos, levando suas habilidades ao limite enquanto tenta completar cada nível com todas as 3 estrelas de performance.\n\nCada partida apresenta um baralho aleatório e, ao final de cada nível, você desbloqueia uma nova carta, liberando novas cartas de músicos e também novas formas de jogar.",
+  "publisher": "Lucky Raccoon Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.17139.13924533537407527.fd051178-ba31-4775-97c5-a06adfd08bdf.7f422495-b5e9-450c-81d2-41f47405f7a5",
+   "https://store-images.s-microsoft.com/image/apps.14950.13924533537407527.fd051178-ba31-4775-97c5-a06adfd08bdf.ab216a32-ba77-40ad-8400-ecb7b7423691",
+   "https://store-images.s-microsoft.com/image/apps.56300.13924533537407527.fd051178-ba31-4775-97c5-a06adfd08bdf.fd34ad96-909a-41f1-8115-2c72e34421f1",
+   "https://store-images.s-microsoft.com/image/apps.26033.13924533537407527.fd051178-ba31-4775-97c5-a06adfd08bdf.194c3049-b93d-4239-9144-ce054892468c",
+   "https://store-images.s-microsoft.com/image/apps.9359.13924533537407527.fd051178-ba31-4775-97c5-a06adfd08bdf.7ad6203e-a497-4e80-b281-4c9b0a9dbfe0",
+   "https://store-images.s-microsoft.com/image/apps.35648.13924533537407527.fd051178-ba31-4775-97c5-a06adfd08bdf.71c5b2ae-c285-4972-ad2d-72e8d334863a"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "60fps+",
+   "120fps",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 1288863744,
+  "read": true
  },
  "9N194KCXGF6V": {
   "description": "Achilles: Survivor Full Gold Edition traz a experiência completa de Achilles: Survivor: jogo base, todos os DLCs de gameplay, Supporter Pack e todos os extras disponíveis.\n\nEnfrente hordas infinitas, construa estruturas mortais, experimente diferentes Sobreviventes e transforme hordas de inimigos cada vez mais absurdas em XP. Além de todos os DLCs com Sobreviventes jogáveis, você também recebe o Supporter Pack inspirado em Midas e a trilha sonora oficial.\n\nSe você quer tudo o que Achilles: Survivor tem a oferecer, é isso. Um jogo. Todos os DLCs. Full Gold.\n\nAchilles: Survivor\nroguelite | survivor-like | bullet heaven | mecânica de construção única\nMilhares de inimigos. Um Sobrevivente. Lute como um semideus, construa defesas mortais e fique mais forte depois de cada run neste bullet heaven frenético ambientado na Grécia mitológica.\n+\nE todo o resto? Também está incluído.\n-Todos os DLCs de personagens disponíveis atualmente, adicionando heróis e feras lendárias como Sobreviventes jogáveis, cada um com seu próprio estilo de jogo.\n-O Supporter Pack inspirado em Midas, com skins douradas exclusivas para seus Sobreviventes, para quem quer apoiar nosso estúdio e ficar devidamente fabuloso enquanto faz isso.\n\nNão se esqueça de baixar os DLCs gratuitos separadamente para garantir a experiência completa do bundle!",
@@ -109,11 +155,32 @@
    "https://store-images.s-microsoft.com/image/apps.17114.14034134777008506.7f93c2af-ec4e-4905-a864-90af002fd3aa.a3b114dc-bac3-4878-81d1-dee8772c62e4",
    "https://store-images.s-microsoft.com/image/apps.52271.14034134777008506.7f93c2af-ec4e-4905-a864-90af002fd3aa.808ef288-df52-4c8d-9143-d04e30166ed9",
    "https://store-images.s-microsoft.com/image/apps.6117.14034134777008506.7f93c2af-ec4e-4905-a864-90af002fd3aa.99dbccd8-888d-4600-82ef-a7c69399adba"
-  ]
+  ],
+  "features": [
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 787472384,
+  "read": true
  },
  "9N60TJKK69CC": {
   "description": "Warhammer 40,000: Mechanicus Anthology reúne tanto o Mechanicus original e o Mechanicus II num pacote abençoado por Omnissiah.\n\nAssume o comando do Adeptus Mechanicus em dois cenários de guerra, cada um com exigências táticas distintas. No primeiro jogo, explora túmulos xenos, corre contra o despertar dos Necrons e toma decisões que moldam a tua campanha. Na sequela, enfrenta novamente a ameaça Necron — ou lidera-a pela primeira vez, vivendo ambos os lados de um conflito planetário épico, ao longo de duas campanhas totalmente realizadas.",
-  "publisher": "Kasedo Games"
+  "publisher": "Kasedo Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.32802.14027984179224414.0b86c5d5-4a5a-4247-95a6-c22faf279d16.5e6e606c-3a7f-40cc-aea2-e6f4fc833aed",
+   "https://store-images.s-microsoft.com/image/apps.13349.14027984179224414.0b86c5d5-4a5a-4247-95a6-c22faf279d16.88337fdf-5409-4350-b5b7-06a30e625aba",
+   "https://store-images.s-microsoft.com/image/apps.36180.14027984179224414.0b86c5d5-4a5a-4247-95a6-c22faf279d16.10fa358a-0147-4d4c-ad57-e4065506c290",
+   "https://store-images.s-microsoft.com/image/apps.40371.14027984179224414.0b86c5d5-4a5a-4247-95a6-c22faf279d16.f83c0391-604f-4cae-8aaf-0b77dd63653e",
+   "https://store-images.s-microsoft.com/image/apps.43307.14027984179224414.0b86c5d5-4a5a-4247-95a6-c22faf279d16.fa9a6bd8-9414-4512-a90b-5ab97123e62f",
+   "https://store-images.s-microsoft.com/image/apps.64905.14027984179224414.0b86c5d5-4a5a-4247-95a6-c22faf279d16.47f61ed8-19fa-4331-bda7-98252fb1c3a9"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 12350898176,
+  "read": true
  },
  "9N6GZJZV4XVH": {
   "description": "Adquirir o pacote tornará parte de seu conteúdo desbloqueável no menu de personalização. Você pode desbloquear seu conteúdo associado com pontos de requisição obtidos nos modos JxJ e JxA. Para mais detalhes, consulte a descrição de cada pacote.\n\nWarhammer 40,000: Space Marine 2 2-Year Anniversary Edition inclui o jogo base, o Passe de Temporada 1 e o Passe de Temporada 2\n\nSEU OFÍCIO É A MORTE\n\nEncarne a habilidade e a brutalidade sobre-humanas de um Space Marine, a elite dos guerreiros do Imperador. Reprima os horrores da galáxia em batalhas épicas em planetas distantes com suas habilidades letais e armas devastadoras. Descubra segredos sombrios para rechaçar a noite eterna e prove sua lealdade suprema à humanidade. \n\nEsmague os enxames Tirânidos. Defenda a humanidade.\n\nO Passe de Temporada 1 e o Passe de Temporada 2 oferecem mais de 200 cosméticos únicos para celebrar os capítulos mais icônicos de Space Marines.\n\nPASSE DE TEMPORADA 1\n\nReceba novos cosméticos de armaduras, armas e campeões de seus capítulos favoritos de Space Marines e poupe em conteúdo adicional para Warhammer 40,000: Space Marine 2 com o Passe de Temporada 1. Mais detalhes na página do produto do PASSE DE TEMPORADA 1 na loja.\n\nO Passe de Temporada 1 inclui:\n - Ultramarines Cosmetic Pack\n- Dark Angels Chapter Pack\n- Salamanders Champion Pack\n- Raven Guard Cosmetic Pack\n- Imperial Fists Champion Pack\n- Space Wolves Chapter Pack\n- Blood Angels Cosmetic Pack\n- White Scars Chapter Pack\n \nPASSE DE TEMPORADA 2\n\nReceba novos cosméticos de armaduras, armas e campeões de seus capítulos favoritos de Space Marines e poupe em conteúdo adicional para Warhammer 40,000: Space Marine 2 com o Passe de Temporada 2. Mais detalhes na página do produto do PASSE DE TEMPORADA 2 na loja.\n \nO Passe de Temporada 2 inclui:\n- Black Templars Champion Pack\n- Imperial Fists Cosmetic Pack\n- Blood Angels Champion Pack\n- Salamanders Cosmetic Pack\n- Raven Guard Champion Pack\n- Carcharodons Cosmetic Pack\n- Iron Hands Chapter Pack\n- Salamanders Champion Pack 2\n- Raptors Cosmetic Pack",
@@ -141,7 +208,20 @@
  },
  "9N7B36TT5HG9": {
   "description": "The Game of the Year Edition includes Pathfinder: Wrath of the Righteous with all six premium expansions and four free DLCs available after the game's original release. Enjoy the complete experience throughout over 150 hours of gameplay! Lead the Fifth Crusade to free the lands of demon hordes. Diversify your playthrough by choosing from 10 mythic paths, 25 classes, and 160 archetypes. Build friendships and romantic relationships with 12 companions, but remember that your decisions affect how they feel about you. \nWhat will you gain along the way? Mythic powers and incredible might? Friends and lovers? Or will you side with evil, turning everyone in your path into enemies… or into just another dish on your menu? It's all up to you!\n\nRevel in the peak of your power and learn more about the mysterious Aeons as you explore the Axis with the Inevitable Excess DLC!\n\nSee history through the eyes of the ordinary citizens of Kenabres as you help them survive in the burning city overrun by demons in the Through the Ashes DLC.\n\nExperiment with builds and practice your combat skills in roguelike mode as you travel the islands in The Treasure of the Midnight Isles DLC.\n\nMeet your new companion, Ulbrig Olesk. Empowered with the ability to transform into a mighty griffin, he can be a steadfast fighter in your party, a trusted friend — and maybe even something more. Embark on a journey to places dear to his heart, fight unique enemies, and uncover the secrets of your loyal companion's past in The Last Sarkorians DLC!\n\nYour characters from the Through the Ashes expansion have been through a lot and are ready to face far more dangerous adversaries — let them influence history with The Lord of Nothing DLC.\n\nReturn to the rebuilt Kenabres to celebrate your glorious victory, enjoy time with your friends and loved ones, and uncover the city’s last sinister secret in the A Dance of Masks DLC!",
-  "publisher": "META Publishing"
+  "publisher": "META Publishing",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.24772.14072597006213974.614cbeb1-dc5b-4744-8e3f-4ee78cf4a77a.797d12d9-2407-479f-8562-2a69c0bd5790",
+   "https://store-images.s-microsoft.com/image/apps.36538.14072597006213974.614cbeb1-dc5b-4744-8e3f-4ee78cf4a77a.8d32f8af-27fe-42d3-a224-189fb11c1bcb",
+   "https://store-images.s-microsoft.com/image/apps.1303.14072597006213974.614cbeb1-dc5b-4744-8e3f-4ee78cf4a77a.af0f57a1-bb80-44f6-afe5-35298c62f20c",
+   "https://store-images.s-microsoft.com/image/apps.55209.14072597006213974.614cbeb1-dc5b-4744-8e3f-4ee78cf4a77a.e8e80a7d-2aa6-4a90-aeba-32da3a8d4af6",
+   "https://store-images.s-microsoft.com/image/apps.61680.14072597006213974.614cbeb1-dc5b-4744-8e3f-4ee78cf4a77a.2758ab99-238f-4c53-b236-24b0c3482079",
+   "https://store-images.s-microsoft.com/image/apps.32736.14072597006213974.614cbeb1-dc5b-4744-8e3f-4ee78cf4a77a.91bccd85-89f6-4097-88b1-462f356ee393"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 28453953536,
+  "read": true
  },
  "9N99D6T8ZG7G": {
   "description": "Bunker Tidy Up é um jogo relaxante sobre a organização de um bunker. Organiza 17 437 provisões nas prateleiras, categoriza os recursos e relaxa!\n\nBunker Tidy Up é um jogo meditativo sobre a organização de espaços, sem pressa nem pressão. Sem temporizadores, sem pânico — apenas tu, as prateleiras e milhares de objetos que precisam de encontrar o seu lugar.\n\n\nCaracterísticas:\n* Jogabilidade tranquila, sem temporizadores nem stress — joga ao teu ritmo\n* Dezenas de categorias de provisões: alimentos, medicamentos, ferramentas, livros\n* Mais de 100 objetos únicos para organizar, cada um com a sua própria lógica de colocação\n* Gráficos acolhedores e detalhados, acompanhados por um ambiente sonoro agradável\n* Mecânicas simples e acessíveis a jogadores de todos os níveis — perfeito tanto para iniciantes como para fãs do género",
@@ -163,13 +243,54 @@
   "size": 1888813056,
   "read": true
  },
- "9N9FTNNVHBMW": {
-  "description": "Jabberwock Island—once a bustling tourist hotspot, now an uninhabited island that remains strangely well-kept.\n\nYou and your classmates from Hope’s Peak Academy visit this island for a school trip, but the pleasant getaway is short-lived. Monokuma’s scheme forces everyone into yet another deadly game. As the curtain rises on a new cycle of mutual killing, the only path to escape lies in uncovering the island’s secrets.\n\nBut remember: what awaits at the end of the truth is not always hope...\n\n<Game Overview>\n\nInvestigate murders by gathering testimonies and evidence, then identify the \"Blackened\" during the Class Trial. Debate with your classmates in high-speed detective action as you shoot through contradictions using Truth Bullets. Trials feature voice acting by a celebrated cast.\n\nEach case is divided into three primary parts:\n\n■ Daily Life\n\nExplore Jabberwock Island freely and interact with the Ultimate Students. When a murder occurs and a body is discovered, the game transitions into the Investigation phase.\n\n■ Investigation\n\nExamine crime scenes, interview other students, and collect the evidence needed to crack the case. The clues you find become Truth Bullets used to refute contradictory statements. Once all evidence is gathered, the Class Trial begins.\n\n■ Class Trial\n\nUse the evidence you’ve collected to expose the \"Blackened\". Students debate the case from various angles, and their statements flow across the screen in real time. Fire the appropriate Truth Bullets to break through contradictions and advance the debate. Unravel the case’s truth in nonstop, high-speed deduction and argumentation!\n\n<A brand-new scenario fans have been waiting for!>\n\nThis title features a completely new scenario based on Danganronpa 2: Goodbye Despair. The setting and cast return, but a single incident sends the story spiraling into a fresh chain of victims, culprits, and tricks. The new scenario offers volume on par with the original, delivering a full and gripping experience.\n\n<The powered-up original scenario is also included!>\n\nAlso included is the original Danganronpa 2: Goodbye Despair scenario, newly enhanced for modern platforms with updated visuals and refined presentation. Relive the shocking story with beautiful graphics and quality-of-life improvements.\n\n※Images are from a version still in development.",
-  "publisher": "Spike Chunsoft Co., Ltd."
+ "9N9PCRT8S7MR": {
+  "description": "Bem-vindo à experiência definitiva da simulação de pôquer mais envolvente já feita, incluindo:\n\n- Poker Club\n- Poker Club: Golden Bundle\n- Poker Club: Welcome Bundle  \n\nBoas-vindas ao Poker Club: Gold Edition, o simulador de pôquer mais imersivo de todos os tempos. Assuma o papel de um jogador de pôquer profissional no simulador de pôquer mais imersivo de todos os tempos, com gráficos Ultra HD 4K e efeitos ray tracing de tirar o fôlego. Participe de uma comunidade de jogadores online em sua escalada até o topo e acompanhe seu avanço em mais de 10 modos de torneio do Texas Hold’em. Você pode ser um jogador profissional experiente ou novato nas mesas de pôquer, aperfeiçoe seu estilo de jogo para ter uma chance de ganhar os maiores prêmios.\n\nMais maneiras de se jogar\nMelhor suas técnicas com mais de 10 modos de torneio Texas Hold’em, incluindo freezeouts, shootouts, super-turbos, bounties e mais. Jogue online com a comunidade ou crie jogos personalizados e jogue usando suas próprias regras.\n\nGanhe ao lado de amigos\nEntre em um Clube e forme equipes com amigos e jogadores do mundo inteiro para receber recompensas, desbloquear objetivos compartilhados e fazer seu Clube subir de nível. \n\nTorne-se um profissional do PCC Poker Tour:\nAvance de partidas em porões escuros a grandes eventos luxuosos subindo de posição no PCC Poker Tour. Personalize seu profissional e jogue até chegar ao topo.\n\nConectado\nFaça suas apostas em torneios online diários e participe de eventos programados exclusivos para desbloquear os itens mais bacanas.\n\nMais próximo do real, impossível\nDo humilde porão da Ralph’s Pizzeria à impressionante Infinity Arena - faça suas apostas em belíssimos cenários, exibidos em Ultra HD 4K, com suporte total à tecnologia RTX.",
+  "publisher": "Ripstone",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.65361.13528917082232234.ebdfd35e-02f4-4ab1-ab5f-cafb21d84c9d.afeb3495-b871-42e3-b6ab-9544c23051c1",
+   "https://store-images.s-microsoft.com/image/apps.46638.13528917082232234.ebdfd35e-02f4-4ab1-ab5f-cafb21d84c9d.7072773b-1b97-4ff6-ae05-399ee847af71",
+   "https://store-images.s-microsoft.com/image/apps.3755.13528917082232234.ebdfd35e-02f4-4ab1-ab5f-cafb21d84c9d.c8de4811-ee11-407e-8ceb-eb3913fab789",
+   "https://store-images.s-microsoft.com/image/apps.50668.13528917082232234.ebdfd35e-02f4-4ab1-ab5f-cafb21d84c9d.5e4ffdfd-73f6-4ac1-9906-2fec77a86c80"
+  ],
+  "features": [
+   "Multijogador online (2-6)",
+   "Multijogadores entre plataformas do Xbox",
+   "HDR10",
+   "Um jogador",
+   "Ray Tracing",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 10763206656,
+  "read": true
  },
  "9N9PCZWHVP2L": {
   "description": "Seu ofício é a morte.\n \nEncarne a habilidade e a brutalidade sobre-humanas de um Space Marine, a elite dos guerreiros do Imperador. Reprima os horrores da galáxia em batalhas épicas em planetas distantes com suas habilidades letais e suas armas devastadoras. Descubra segredos sombrios para rechaçar a noite eterna e prove sua lealdade suprema à humanidade. \n \nEsmague os enxames Tirânidos. Defenda a humanidade.\n\n●\tExtermine os incansáveis enxames Tirânidos no papel do lendário Space Marine Titus em uma nova e espetacular campanha. Jogue sozinho ou com seus amigos no modo cooperativo para até 3 jogadores.\n●\tVivencie a ação intensa, brutal e frenética em terceira pessoa com centenas de inimigos na tela. Dos criadores do megahit de tiro cooperativo World War Z.\n●\tDefenda o Imperium como um Space Marine em missões JxA de brutalidade sem fim que você vai querer jogar várias vezes. Até 3 jogadores podem participar, escolhendo entre 7 classes para desbloquear novas habilidades e itens cosméticos.\n●\tTrave uma guerra eterna contra seus inimigos em atrozes batalhas JxJ 6x6 para cobrir sua facção de glórias!",
-  "publisher": "Focus Entertainment"
+  "publisher": "Focus Entertainment",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.52002.13528912654162373.4462be71-1216-476e-a67d-863eda3745d6.13e80262-8778-45b9-a448-491fd9800374",
+   "https://store-images.s-microsoft.com/image/apps.13605.13528912654162373.4462be71-1216-476e-a67d-863eda3745d6.9ccba4de-2494-4eba-a103-64642a24ba33",
+   "https://store-images.s-microsoft.com/image/apps.12635.13528912654162373.4462be71-1216-476e-a67d-863eda3745d6.bf657f30-852f-4f5c-8aaa-1342ecb813ce",
+   "https://store-images.s-microsoft.com/image/apps.13483.13528912654162373.752dd58c-93b6-40eb-ba0f-2d5ce3229dff.50ec10d9-a5b2-4ae9-97cb-7ad7fbb5db83",
+   "https://store-images.s-microsoft.com/image/apps.27432.13528912654162373.752dd58c-93b6-40eb-ba0f-2d5ce3229dff.ff00c8e1-0dce-47c2-8228-a9df24eeca10",
+   "https://store-images.s-microsoft.com/image/apps.54388.13528912654162373.752dd58c-93b6-40eb-ba0f-2d5ce3229dff.478e8f9a-f070-451d-a8bc-0659c1badc63"
+  ],
+  "features": [
+   "Cooperação online (2-3)",
+   "Multijogador online (2-12)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "Um jogador",
+   "Taxa de Atualização Variável",
+   "Cooperação entre plataformas do Xbox",
+   "Ray Tracing",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Xbox Play Anywhere"
+  ],
+  "size": 101063462912,
+  "read": true
  },
  "9NBLGGH4PBBM": {
   "description": "Suporte ao Xbox Play Anywhere: jogue tanto no Xbox One quanto no PC com Windows 10 sem custo adicional.\r\n\r\nComeça a nova saga de uma das franquias de videogame mais aclamadas da história. Depois de escapar por pouco de um ataque ao seu vilarejo, JD Fenix e seus amigos Kait e Del, devem resgatar seus entes queridos e descobrir a origem de um novo e monstruoso inimigo. \r\n\r\nNunca lute sozinho: jogue a Campanha com seus amigos no modo cooperativo para dois jogadores com tela dividida ou pelo Xbox Live. O segundo jogador pode escolher Kait ou Del para jogar. Horda 3.0: alie-se a outros 4 jogadores e enfrente ondas consecutivas de inimigos cada vez mais difíceis. Escolha sua classe de combate, aumente o nível de suas habilidades e instale fortificações em qualquer lugar do mapa. Modos Multijogador Versus explosivos: enfrente outros jogadores online em modos de jogo clássicos e inéditos com a fluidez de 60 quadros por segundo e em servidores dedicados. Um novo sistema de classificação por ranking visível possibilita organizar partidas de forma mais justa para jogadores casuais, competitivos e até profissionais.\r\n\r\n*É necessário o uso de banda larga para fazer o download e 70 a 80 GB de espaço em disco. A oferta não é válida para o Japão ou para a China. Para maiores de 18 anos. São necessários um Xbox One, internet de banda larga (aplicam-se tarifas do provedor de acesso) e uma assinatura do Xbox Live. Não disponível em todos os mercados. Consulte as informações mais recentes em www.GearsofWar.com.",
@@ -200,23 +321,148 @@
  },
  "9NGVWNMLBWJC": {
   "description": "Feather é uma simulação relaxante de pássaros, perfeita para relaxar. Seja sozinho ou com outros jogadores online, o Feather fará você se tornar um pássaro e explorar locais impressionantes enquanto voa pelos céus! Sem inimigos, sem combate, sem ameaças - apenas um voo pacífico sozinho ou com outros pássaros. Sim, o multiplayer passivo em Feather permite que você participe de um grupo e goste de voar com outras pessoas ou apenas relaxe sozinho! Explore um vasto mundo aberto, encontrando novas músicas em todos os cantos e recantos…. Mergulhe em uma bela ilha que responde à sua presença com um zumbido, tom e ritmo além da compreensão humana.",
-  "publisher": "Samurai Punk"
+  "publisher": "Samurai Punk",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.24377.13642378417843360.4ebc1e40-0a12-48e1-9e41-9de39ffb5781.d130d0ad-2750-4da8-bb28-0f2c87d1db55",
+   "https://store-images.s-microsoft.com/image/apps.48219.13642378417843360.4ebc1e40-0a12-48e1-9e41-9de39ffb5781.73b0a8c5-3b14-4d2e-9369-da600b059947",
+   "https://store-images.s-microsoft.com/image/apps.65375.13642378417843360.4ebc1e40-0a12-48e1-9e41-9de39ffb5781.fa8c2b53-b36b-4d51-825f-88e396502e0c",
+   "https://store-images.s-microsoft.com/image/apps.56083.13642378417843360.4ebc1e40-0a12-48e1-9e41-9de39ffb5781.c78cdded-6e59-4c08-8705-97e2dc1273c1",
+   "https://store-images.s-microsoft.com/image/apps.1503.13642378417843360.4ebc1e40-0a12-48e1-9e41-9de39ffb5781.35b1ca5b-60a8-47bf-892c-a2d530416888",
+   "https://store-images.s-microsoft.com/image/apps.28306.13642378417843360.4ebc1e40-0a12-48e1-9e41-9de39ffb5781.98a06bfb-91be-4eff-a642-2f2f34dc6963"
+  ],
+  "features": [
+   "Cooperação online (2-8)",
+   "Multijogador online (2-8)",
+   "Um jogador",
+   "Cooperação entre plataformas do Xbox"
+  ],
+  "size": 1428639744,
+  "read": true
  },
  "9NH5HHR5W9WX": {
   "description": "Faz 25 anos desde que os intrépidos invertebrados se arremessaram contra nossas telas. Para comemorar, trouxemos o queridíssimo jogo de volta com o Worms™ Armageddon Anniversary Edition.\n\nReviva o ano de 1999 com esta versão fiel de Worms™ Armageddon. Aproveite toda a diversão e loucura hilariante que você conhece e ama. \n\nNovos recursos de Exibição para aproveitar o hardware moderno. Conta com um documentário interativo sobre o Worms Armageddon, junto a uma linha do tempo digna de museu, traçando a história da série. Também inclui uma versão totalmente jogável do jogo para o console portátil retrô mais popular do mundo.\n\nUse mais de 55 armas e ferramentas estranhas e maravilhosas do jogo clássico, incluindo Terremoto, Gelo e Ataque de Carneiros Franceses.\n\nJogue o Mata-mata de um jogador e uma empolgante campanha com mais de 40 missões\n\nMais de 30 bancos de sons cômicos e personalizados (incluindo sotaque britânico, worm cibernético e muito mais).\n\nRecursos amados do modo multijogador: Dar desvantagem ou ajudar (adicionando ou subtraindo energia de uma equipe), Grupo aliado (se unir a outros jogadores para derrotar um adversário), “Doença de Worms”, Home Runs e muito, muito mais.",
-  "publisher": "Team17"
+  "publisher": "Team17",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.17692.13636463522383909.a897fc1f-4926-40f6-8e6e-9753ba93c003.33b121ee-da05-4b12-a8c3-70d565d2a17e",
+   "https://store-images.s-microsoft.com/image/apps.44190.13636463522383909.a897fc1f-4926-40f6-8e6e-9753ba93c003.eb7290de-3c95-48be-97b3-2993d6d246d2",
+   "https://store-images.s-microsoft.com/image/apps.28334.13636463522383909.a897fc1f-4926-40f6-8e6e-9753ba93c003.bdf5c311-f3c6-4889-a88d-7149c4d87d40",
+   "https://store-images.s-microsoft.com/image/apps.56406.13636463522383909.a897fc1f-4926-40f6-8e6e-9753ba93c003.d78da875-0374-41e7-ae2a-025225615bc7",
+   "https://store-images.s-microsoft.com/image/apps.37813.13636463522383909.a897fc1f-4926-40f6-8e6e-9753ba93c003.a66f1a7a-ec4a-4dfb-be1a-d793e95ced6c",
+   "https://store-images.s-microsoft.com/image/apps.9543.13636463522383909.a897fc1f-4926-40f6-8e6e-9753ba93c003.10f00fc4-a9e5-4068-9515-f89360b13209"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-6)",
+   "Multijogador online (2-6)",
+   "4K Ultra HD",
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 2980634624,
+  "read": true
+ },
+ "9NHW3GKZR7X4": {
+  "description": "Em Ynglet, você pula, avança, desliza, quica e flutua por um céu abstrato e efervescente. Mergulhe na trilha sonora reativa e dinâmica, enquanto cores lindas transformam cada momento num espetáculo visual.",
+  "publisher": "Akupara Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.39400.13618204806725383.4746977a-1932-430a-a10d-2c12385d7a0c.df89d8a9-31d6-42a9-b218-8a2442971cb7",
+   "https://store-images.s-microsoft.com/image/apps.58559.13618204806725383.4746977a-1932-430a-a10d-2c12385d7a0c.268d2cfb-6925-4692-afcb-ff7a7922be27",
+   "https://store-images.s-microsoft.com/image/apps.41441.13618204806725383.4746977a-1932-430a-a10d-2c12385d7a0c.4c7f1524-4298-4670-9575-f2d92e3db228",
+   "https://store-images.s-microsoft.com/image/apps.35841.13618204806725383.4746977a-1932-430a-a10d-2c12385d7a0c.1f51c007-d421-4812-af8f-9d857f30e6f2",
+   "https://store-images.s-microsoft.com/image/apps.60142.13618204806725383.4746977a-1932-430a-a10d-2c12385d7a0c.58153c08-d514-41f9-93e3-cf3a23f0dbc7",
+   "https://store-images.s-microsoft.com/image/apps.57798.13618204806725383.4746977a-1932-430a-a10d-2c12385d7a0c.6fb78fc4-55b0-4117-9626-dc8e6ebfe133"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "60fps+",
+   "120fps",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 1429475328,
+  "read": true
  },
  "9NJMJT63FF1Z": {
   "description": "Moving Out 2 é a continuação biruta do famoso simulador de mudança com física maluca. Você pode trabalhar como especialista em mudanças sozinho ou com até três amigos. Coloque seu uniforme da empresa e ajude os moradores de Packmore, e de outros lugares, a embalar e enviar tudo!\r\n\r\nO pacote ReFormidável 4 adiciona quatro novos mestres de mudança à equipe da empresa, permitindo que você bote os músculos para trabalhar com a ajuda de Chum, Bastian, Hootacris e Cera Topps em toda a nova Packmore e além.\r\n\r\nLOCAL MULTIDIMENSIONAL E MULTIJOGADOR ON-LINE\r\nAmigos que fazem mudanças juntos têm mais malemolência! Se você quiser jogar no modo cooperativo local ou multiplataforma on-line com multijogadores, é só embalar e etiquetar!\r\n\r\nNOVA AVENTURA\r\nNão estamos mais em Packmore... Através de portais interdimensionais, você vai explorar novos mundos repletos de desafios absurdamente hilários e ação caótica de dar risadas.\r\n\r\nNOVOS PERSONAGENS E RETORNO DOS FAVORITOS\r\nMoving Out 2 traz um novo elenco de personagens adoráveis, porque a empresa contratou novos recrutas de mudança! Mas não se preocupe, Rye Yu e Sidney ainda estão na folha de pagamento...\r\n\r\nÉ PARA TODOS\r\nModo Assistência? Confirmado! Diversas opções de acessibilidade? Confirmado! Vários personagens com inúmeros trajes especiais e visuais para os fashionistas? Confirmado! Confirmado! Confirmado!",
-  "publisher": "Team17"
+  "publisher": "Team17",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.36167.13673744173051088.d5171bca-b038-4bd8-92cb-0d8f4887d968.0a86cca7-fcd5-453e-bcac-3a59297ba4b2",
+   "https://store-images.s-microsoft.com/image/apps.22991.13673744173051088.d5171bca-b038-4bd8-92cb-0d8f4887d968.b8b82053-708f-458e-b31c-12f414abfcc9",
+   "https://store-images.s-microsoft.com/image/apps.8243.13673744173051088.d5171bca-b038-4bd8-92cb-0d8f4887d968.c751e01a-0b85-405f-9d56-59df57c5ca2c",
+   "https://store-images.s-microsoft.com/image/apps.56869.13673744173051088.d5171bca-b038-4bd8-92cb-0d8f4887d968.8bfceab0-01a3-43a3-a9c3-003b6c5c6710",
+   "https://store-images.s-microsoft.com/image/apps.65114.13673744173051088.d5171bca-b038-4bd8-92cb-0d8f4887d968.41479782-be29-4b48-8d8d-6bf99a8f214c",
+   "https://store-images.s-microsoft.com/image/apps.16223.13673744173051088.d5171bca-b038-4bd8-92cb-0d8f4887d968.a1b477e4-08cd-4c54-be6b-49109e586737"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-4)",
+   "Cooperação online (2-4)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "Um jogador",
+   "Cooperação entre plataformas do Xbox",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 1936220160,
+  "read": true
+ },
+ "9NJN8CQQ1RS6": {
+  "description": "Dance of Cards é um RPG de jogo tático em que você tenta sobreviver a sete dias de um cruzeiro mortal jogando pôquer.\n\nSem opção de fuga, eles são forçados a aceitar as regras e colocar suas vidas em jogo por uma esperança fugaz de salvação.\n\nDurante os sete dias, os jogadores se enfrentarão na mesa de pôquer para decidir qual vida será tirada em seguida. Trapaceie, blefe e crie confiança com os outros para sobreviver até o final do cruzeiro - e não se esqueça de que tudo depende da sorte.",
+  "publisher": "Pineapple Works",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.14284.13677499082500077.6ac959c7-000b-4516-bc16-cce7e51ad7de.6bab33e4-a6e7-43d9-8d33-1f7ee6a0e6c3",
+   "https://store-images.s-microsoft.com/image/apps.11561.13677499082500077.6ac959c7-000b-4516-bc16-cce7e51ad7de.b0d78222-e295-4af1-b01b-5ec8713813c3",
+   "https://store-images.s-microsoft.com/image/apps.1228.13677499082500077.6ac959c7-000b-4516-bc16-cce7e51ad7de.f33f8520-4f51-4a98-8302-9695abb37148",
+   "https://store-images.s-microsoft.com/image/apps.51878.13677499082500077.6ac959c7-000b-4516-bc16-cce7e51ad7de.a09a6ff6-2154-469e-a20d-b3376522dd55",
+   "https://store-images.s-microsoft.com/image/apps.58318.13677499082500077.6ac959c7-000b-4516-bc16-cce7e51ad7de.51d97cec-2d86-4a86-9a70-fa706136a3d7",
+   "https://store-images.s-microsoft.com/image/apps.12391.13677499082500077.6ac959c7-000b-4516-bc16-cce7e51ad7de.071f1a27-b56c-4522-ab66-6ccb4e1b3639"
+  ],
+  "features": [
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 650346496,
+  "read": true
  },
  "9NJNTGS7TX2F": {
   "description": "A Terra não é sua para conquistar. É de Viltrum. A Edição Omni é o pacote definitivo de Invincible VS para você entrar na luta hoje mesmo. \n\nEla inclui tudo o que vem na Edição Deluxe, além de um enorme arsenal de visuais favoritos dos fãs, oferecendo um valor viltrumita incomparável.\n\nO passe de personagens do ano 1 inclui quatro lutadores:\n- Imortal\n- Universa\n- Angstrom Levy\n- Agente Aranha (chega no 4º trimestre de 2026, junto com a temporada 3)\n\nA Edição Omni também inclui um vasto arsenal de DLCs premium e visuais favoritos dos fãs, cada um com quatro variantes de cor exclusivas: \n- Imortal — Abraham, o honesto\n- Universa — Prisioneira da ADG\n- Angstrom — Multidões\n- Conjunto Dimensões Duplas (Invencível — Moinvencívelcano, Eve Atômica — Eve nº 646)\n- Rex-Plosão — Toalha\n- Conjunto Disfarce e Formal demais (Anissa — Anissa pra Negócio, Lucan — Formal demais, Thula — Lazer atlético)\n- Conjunto Tal pai, tal filho (Invencível — Homem-Adesivo, Omni-Man — Omni-Pai)\n\nEquipe seu elenco com os cosméticos deluxe, que incluem:\n- Cosmético premium \"Traje zero\" de Invencível e quatro variantes de cor.\n\nCosméticos do cartão pessoal: destaque-se nas partidas online com fundo do cartão pessoal, título, insígnia e moldura de cartão de perfil exclusivos. Mostre aos seus oponentes que você é fã de verdade antes mesmo do primeiro golpe!\n\n- Conquista — Fuga da prisão: \"O garoto deixou ele vivo? Idiota!\" Sinta o poder bruto e desenfreado do guerreiro mais implacável de Viltrum com o visual \"Fuga da prisão\" de Conquista. Este visual inclui quatro variantes de cor.\n\n- Allen, o Alien — T.I.R.A.: o Allen não é só o unopiano gente boa favorito da galera. Ele também é um dos membros mais condecorados da Coalizão dos Planetas. Agora você pode entrar no clima com o visual T.I.R.A. de Allen, o Alien. Este visual inclui quatro variantes de cor.",
-  "publisher": "Skybound Games"
+  "publisher": "Skybound Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.21096.13598862067956543.ef22ab05-79c6-490e-bb87-6a8eb6336d6b.824ad1ac-eb60-489c-89a0-55218040b9fa",
+   "https://store-images.s-microsoft.com/image/apps.17143.13598862067956543.ef22ab05-79c6-490e-bb87-6a8eb6336d6b.50f8b608-9bf1-41a0-b79f-db7a42551ca5",
+   "https://store-images.s-microsoft.com/image/apps.30271.13598862067956543.0291504c-4366-490b-a2ff-937f823430be.4b0297fd-aec8-403f-ae29-54dffc5aa242",
+   "https://store-images.s-microsoft.com/image/apps.31895.13598862067956543.0291504c-4366-490b-a2ff-937f823430be.401b37a6-309c-46ef-a5a2-55144b5a3e48",
+   "https://store-images.s-microsoft.com/image/apps.4850.13598862067956543.0291504c-4366-490b-a2ff-937f823430be.7105532f-0317-4573-b143-45e6e0133958",
+   "https://store-images.s-microsoft.com/image/apps.42948.13598862067956543.0291504c-4366-490b-a2ff-937f823430be.4414cb31-ce00-4950-aa0e-a544184c0e81"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (2-2)",
+   "Multijogadores entre plataformas do Xbox",
+   "Um jogador"
+  ],
+  "size": 12570234880,
+  "read": true
  },
  "9NKJ7M3G1858": {
   "description": "Conglomerate 451: Overloaded chegou!\r\nEnfrenta um mundo cibernético num RPG na primeira pessoa, dungeon crawler, com movimento em grelha e elementos roguelike.\r\n\r\nÉs o Diretor Executivo de uma Agência Especial, instruída pelo Senado da cidade de Conglomerate para repor a ordem no setor 451, onde as empresas corruptas estabeleceram os seus territórios. Graças ao último decreto constitucional, podes criar clones humanos. Constrói a tua equipa, manipula ADN, treina os teus agentes, equipa-os com armas de última geração, escolhe os implantes cibernéticos a instalar e envia o teu esquadrão para o terreno com um só objetivo: erradicar o crime e repor a ordem a qualquer custo.\r\n\r\n Conteúdo exclusivo - Desbloqueia o poder dos novos implantes cibernéticos!\r\n Gere os teus recursos - Utiliza o departamento de P&D pessoal para pesquisar tecnologia avançada, desbloquear novas funcionalidades, poderes e opções para a tua progressão.\r\n Mais do que simples alterações no corpo - Além dos aumentos de eficácia com armas e armaduras, podes melhorar o teu corpo com implantes cibernéticos intermutáveis que mudam completamente as habilidades e a utilidade do teu agente.\r\n Sistema de Dor e Trauma - Até as feridas mais pequenas podem ter um impacto duradouro. Ao sofrer dano em combate, os agentes correm o risco de gerar Traumas que os perseguem de missão para missão.\r\n Modo de História ou Infinito - A escolha é tua. O Modo de História apresenta um mundo cheio de eventos, uma guerra contra as Empresas corruptas e a sua propaganda. No Modo Infinito, o jogo criará conteúdos intermináveis.\r\n Vantagens e Mutações - Os teus agentes podem adquirir habilidades especiais (Vantagens) e\r\nMutações.\r\n Melhorias e Distúrbios - Compra melhorias para fortalecer temporariamente os teus agentes, com o risco de desenvolverem Distúrbios Mentais.\r\n Níveis cibernéticos procedurais - Vive o dungeon crawling que adoras, juntamente com tecnologia do futuro enquanto enfrentas níveis e missões geradas de modo procedural.\r\n Se morreres no jogo... - Cada missão poderá ser a tua última devido à característica\r\nde morte permanente do agente. Pensa bem nas tuas jogadas, porque se um agente morrer em batalha, ele morre para sempre.\r\n Hackeia o mundo - Entra no ciberespaço a meio de uma missão e ultrapassa a concorrência, executando hacks para obter informação crucial e ganhar vantagens.\r\n Colecionáveis e Conquistas - Encontra os itens colecionáveis que se encontram nos níveis e entrega-os ao Collector para descobrir a verdade.",
-  "publisher": "34bigthings"
+  "publisher": "34bigthings",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.23491.13656057998939793.c4561ec9-d7ce-44d4-8d46-24b90e61c066.2e3fb4dc-a6b0-4c64-8896-a0478c4016d2",
+   "https://store-images.s-microsoft.com/image/apps.57279.13656057998939793.c4561ec9-d7ce-44d4-8d46-24b90e61c066.28d4c726-d367-400c-a652-bf5fd85dae76",
+   "https://store-images.s-microsoft.com/image/apps.53415.13656057998939793.c4561ec9-d7ce-44d4-8d46-24b90e61c066.44539bbd-08d8-4d9f-89a6-54f0796e06f6",
+   "https://store-images.s-microsoft.com/image/apps.11506.13656057998939793.c4561ec9-d7ce-44d4-8d46-24b90e61c066.55ebd8ae-89e5-46f9-ba85-b7f6f550215c",
+   "https://store-images.s-microsoft.com/image/apps.29831.13656057998939793.c4561ec9-d7ce-44d4-8d46-24b90e61c066.4f890b21-8433-48ab-ac85-487544877791",
+   "https://store-images.s-microsoft.com/image/apps.34690.13656057998939793.c4561ec9-d7ce-44d4-8d46-24b90e61c066.4feb894d-36a5-4133-8282-710e8f0bcdb8"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 7739490304,
+  "read": true
  },
  "9NL9QN69HCL7": {
   "description": "Sinta o impacto do FieldSENSE™ com a tecnologia BOOM Tech no Xbox Series X|S. Viva o novo sistema dinâmico de tackles baseado na física que possibilita colisões realistas e novas animações de jogo nos dois lados do campo. Com um Hit Stick reformulado, indicador de impacto perfeito, um novo sistema de equilíbrio do jogador com a bola, ações de mergulho, investidas de cabeça baixa e afastar com braços com base na física, acertar o tempo nunca foi tão importante, pois cada interação reflete os movimentos reais e os resultados físicos. (BOOM Tech, FieldSENSE™ e os recursos aqui descritos estão disponíveis somente para Xbox Series X|S.)\n\nIMERSÃO NA FRANQUIA\nUm modo turbinado de franquia oferece uma experiência renovada do Draft da NFL com Roger Goodell, informações de times e rookies, novos ambientes, histórias personalizadas, mais maneiras de personalizar sua temporada e time da NFL, uma nova experiência de comemoração do Super Bowl, além de uma central da franquia com ferramentas simplificadas de criação de liga e mais dados disponíveis para que você leve sua franquia à vitória. (Atualizações da franquia estão disponíveis somente para Xbox Series X|S)\n\nATUALIZAÇÕES DINÂMICAS NO ULTIMATE TEAM E SUPERSTAR\nNovas recompensas, lançamentos de recursos, programas temáticos e a capacidade de personalizar o seu estilo e habilidades no Superstar trazem experiências renovadas no Ultimate Team™ e modos de jogo dinâmicos. (Superstar e determinados conteúdos aqui descritos estão disponíveis somente para Xbox Series X|S)\n\nEXPANSÃO DO PLAYBOOK\nFaça a sua estratégia evoluir com um novo conjunto de jogadas em destaque, direto de alguns dos playbooks mais criativos do esporte. (Playbooks atualizados disponíveis somente para Xbox Series X|S)\n\nTEAM BUILDER\nCrie a sua própria franquia da NFL com o Team Builder, uma ferramenta de personalização na Web que possibilita projetar um time que combina perfeitamente com o seu estilo. (Conteúdo pode ser usado dentro do jogo somente para Xbox Series X|S)\n\nJOGUE COMO PROFISSIONAL\nRealize seu sonho de ser uma estrela da NFL no modo de franquia, no Ultimate Team™ e muito mais.\n\nO conteúdo de Team Builder pode ser usado no modo Franchise no Xbox Series X|S. É necessário ter uma conexão com a Internet e uma Conta EA. Pode ser necessário ter uma conta da plataforma aplicável. Pode haver restrições de idade.\n\nBOOM Tech, FieldSENSE™, modo Superstar e alguns recursos atualizados descritos aqui só estão disponíveis para Xbox Series X|S.\n\nEste título inclui compras opcionais dentro do jogo de moeda virtual que pode ser usada para adquirir itens virtuais do jogo, incluindo uma seleção aleatória de itens virtuais do jogo.\n\nExistem condições e restrições. Para saber mais, acesse ea.com/pt-br/legal. Madden Points indisponíveis na Bélgica.",
@@ -228,11 +474,51 @@
    "https://store-images.s-microsoft.com/image/apps.50947.13921791456696433.b0c84439-da59-4c57-a8f2-a20b6bc831f3.46aec726-7a50-4bec-a220-083afd49dccf",
    "https://store-images.s-microsoft.com/image/apps.33050.13921791456696433.b0c84439-da59-4c57-a8f2-a20b6bc831f3.22d643ac-94b2-45cc-bcda-5f92655df4bc",
    "https://store-images.s-microsoft.com/image/apps.32761.13921791456696433.b0c84439-da59-4c57-a8f2-a20b6bc831f3.44733626-acee-4106-8129-3a1b8c2fa456"
-  ]
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Cooperação online (2-3)",
+   "Multijogadores locais do Xbox (2-4)",
+   "Multijogador online (2-6)",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "60fps+",
+   "Entrega inteligente"
+  ],
+  "size": 45284446208,
+  "read": true
  },
  "9NLFW0TMBNVQ": {
   "description": "Tired of the city grind? Escape to Starsand Island and embrace the simple joys of country life! Live alongside capybaras, cats, and dogs, reel in a big catch, and explore the enchanting Moonlit Forest. Leave the hustle behind and experience the charm of this seaside paradise.\nDeluxe Edition Bundle Includes:\n• Standsand Island\n• Traditional Chinese New Year Furniture Set\n• Neo-Chinese Outfit\n• Classical Furniture Set\n• Elegant Formal Outfit\n• Pumpkin Carriage",
-  "publisher": "Seed Sparkle Lab"
+  "publisher": "Seed Sparkle Lab",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.44304.13712686940515029.68747a9b-5982-4c88-942b-bd3383653d14.3c855409-6f7c-4472-85cd-6466ada33939",
+   "https://store-images.s-microsoft.com/image/apps.38256.13712686940515029.68747a9b-5982-4c88-942b-bd3383653d14.9af3abb0-4bc0-4c8e-bdfa-164facbad352",
+   "https://store-images.s-microsoft.com/image/apps.22538.13712686940515029.68747a9b-5982-4c88-942b-bd3383653d14.4fb6187c-3261-4c0e-a5b7-78826a797e7f",
+   "https://store-images.s-microsoft.com/image/apps.12078.13712686940515029.68747a9b-5982-4c88-942b-bd3383653d14.db21e35e-7c36-41f4-8d45-0d0d71f1ae85",
+   "https://store-images.s-microsoft.com/image/apps.48126.13712686940515029.68747a9b-5982-4c88-942b-bd3383653d14.2a6fc9e0-f828-49cf-9ee7-6eda28d5a3d5",
+   "https://store-images.s-microsoft.com/image/apps.50783.13712686940515029.68747a9b-5982-4c88-942b-bd3383653d14.7e2ca3e4-ae77-4b99-a32c-32708bc4dbd4"
+  ]
+ },
+ "9NM22ZMCK0BM": {
+  "description": "Tacticool Champs combina as melhores características do jogo de tiro e arcada, onde até quatro jogadores lutam entre si numa arena fechada. Jogos rápidos, grande variedade de armas e formas ilimitadas de eliminar os adversários estão à sua espera! \r\n \r\nEscolha o seu herói entre dez personagens disponíveis, lute num dos dez ambientes únicos, escolha entre sessenta cenas pré-definidas ou crie a sua própria com um criador de cenas em jogo!\r\n\r\nCompeta com amigos em couch multiplayer, melhore as suas capacidades jogando contra personagens controladas pelo computador e quando estiver pronto, mostre aos jogadores de todo o mundo quem é o verdadeiro campeão durante as batalhas online.",
+  "publisher": "Awesome Industries sp. z o.o. ",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.24369.13696589466706336.605f7920-5cb1-4d20-bd0e-3eaa2cbecaaf.21745bd1-4ef5-477c-a220-16755802ba33",
+   "https://store-images.s-microsoft.com/image/apps.63725.13696589466706336.605f7920-5cb1-4d20-bd0e-3eaa2cbecaaf.7e020142-53d5-47fd-bbc3-26bf074ff9e1",
+   "https://store-images.s-microsoft.com/image/apps.20117.13696589466706336.605f7920-5cb1-4d20-bd0e-3eaa2cbecaaf.521749a1-daa8-4f5f-8e20-6a5208d1c363",
+   "https://store-images.s-microsoft.com/image/apps.43528.13696589466706336.605f7920-5cb1-4d20-bd0e-3eaa2cbecaaf.44986d71-327e-4107-b512-ec59231c3cc5",
+   "https://store-images.s-microsoft.com/image/apps.3028.13696589466706336.605f7920-5cb1-4d20-bd0e-3eaa2cbecaaf.2c1fe85a-e206-41cb-a41e-29a28c0111db",
+   "https://store-images.s-microsoft.com/image/apps.13628.13696589466706336.605f7920-5cb1-4d20-bd0e-3eaa2cbecaaf.f9e9aa28-4c1c-444b-8e45-d775869b9d46"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-4)",
+   "Multijogador online (2-4)",
+   "Um jogador"
+  ],
+  "size": 2017316864,
+  "read": true
  },
  "9NMJXZHK3GV3": {
   "description": "Fases on-rails no estilo roguelite com habilidades desbloqueáveis e melhorias de atributos.\nPaisagens e cenários detalhados, dinâmicos e cativantes. Chefes gigantescos e frotas de naves inimigas no espaço, no ar e no mar.\nArmas novinhas em folha, que vão muito além dos projéteis teleguiados convencionais. Prepare-se para empunhar um colossal raio de energia, rajadas de múltiplos mísseis e um poderoso ataque nuclear!\nSupere os desafios dos seus companheiros de esquadrão e desbloqueie conversas e melhorias para o devastador power-up Overdrive.\nAdvanced Mode e desafios Boss Rush para jogadores experientes.\nUma nova campanha com jogabilidade Full Range Combat e um epílogo para a história da campanha principal.\n\n\nPrepare-se para a Atualização 2.0, com uma campanha de história totalmente nova e missões Full Range Combat. Viva a ação e a jogabilidade de FUR Squadron Phoenix como nunca antes e termine essa luta. Esta atualização se soma à campanha roguelite principal e aos recursos incluídos nas atualizações anteriores, como a Advanced Run (exclusiva para pilotos experientes) e os Boss Challenges.\n\n\n\"Tambores de guerra ressoam no Sistema Bist. Alarmada com a crescente atividade dos perigosos Marauders, a Federação Chimera decidiu reforçar as tropas de sua frota espacial. Um recruta corajoso e determinado é enviado ao rebelde FUR Squadron para um treinamento especial com a tecnologia de realidade virtual do esquadrão. Será que vai conseguir aprimorar suas habilidades antes que seja tarde demais?\"",
@@ -257,7 +543,23 @@
  },
  "9NMPDQ2NRX34": {
   "description": "Perdido, sozinho e separado da sua família, um gato de rua precisa desvendar um mistério ancestral para fugir de uma cidade esquecida.\r\n\r\nStray é um jogo de aventura felina em terceira pessoa que se passa nos detalhados becos iluminados por neon de uma cibercidade decadente e nos sombrios ambientes de seu submundo. Vague os arredores superiores e inferiores, defenda-se contra ameaças inesperadas e resolva os mistérios desse lugar hostil habitado por nada além de droides tranquilos e criaturas perigosas. \r\n\r\nVeja o mundo pelos olhos de um gato de rua e interaja com o ambiente de formas lúdicas. Seja furtivo, ágil, bobo e, às vezes, o mais irritante possível com os estranhos habitantes desse mundo exótico.\r\n\r\nPelo caminho, o gato faz amizade com um pequeno drone voador, conhecido apenas como B-12. Com a ajuda de seu novo companheiro, a dupla vai tentar encontrar uma saída.\r\n\r\nStray foi desenvolvido pela BlueTwelve Studio, uma pequena equipe do sul da França composta basicamente por gatos e alguns humanos.",
-  "publisher": "Annapurna Interactive"
+  "publisher": "Annapurna Interactive",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.56612.13754210357812593.c3c8aa7a-e063-438f-8dc1-02c5d4abfd95.8531dd3c-378e-4187-893b-8d3c773402e2",
+   "https://store-images.s-microsoft.com/image/apps.14205.13754210357812593.c3c8aa7a-e063-438f-8dc1-02c5d4abfd95.ee39dc1c-befa-4d9a-8e25-bef09613a47f",
+   "https://store-images.s-microsoft.com/image/apps.52881.13754210357812593.c3c8aa7a-e063-438f-8dc1-02c5d4abfd95.a0fa36cf-3c3c-4293-8906-cd96424e1fe9",
+   "https://store-images.s-microsoft.com/image/apps.13953.13754210357812593.c3c8aa7a-e063-438f-8dc1-02c5d4abfd95.25a4e881-7171-4f64-89e5-a6f161c19006",
+   "https://store-images.s-microsoft.com/image/apps.25344.13754210357812593.c3c8aa7a-e063-438f-8dc1-02c5d4abfd95.e254af7a-d2d2-4b98-83ae-03d5aa4a55f0"
+  ],
+  "features": [
+   "Um jogador",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 8344608768,
+  "read": true
  },
  "9NN6VGRKWLKW": {
   "description": "ESTE É UM JOGO DE ATIRAR, NÃO DE DESVIAR\nEste é um jogo de atirar em enxames de inimigos antes que eles alcancem a sua nave mãe. Não é um bullet hell em que é preciso desviar de uma chuva de balas e aprender padrões. Mas não fique complacente, pois os inimigos também vão atirar em você. Um disparo certeiro pode desestabilizar seu ritmo e abrir caminho para aquele maldito míssil.\n\nJORNADAS ROGUELIKE\nO dano à nave mãe é permanente, e se ela for destruída você terá que recomeçar do zero. Você pode optar por reparos, mas para isso terá que abrir mão de dinheiro extra ou equipamentos novinhos. As partidas são geradas de modo procedural, e portanto sempre oferecem uma nova experiência. Da seleção das fases e bônus até as combinações de inimigos, tudo dificilmente se repetirá.\n\nO MÁXIMO DE CONTROLE E LIBERDADE TÁTICA\nAssuma o controle de todo um arsenal de armas e dispositivos. Você será como um canivete suíço voador, selecionando a ferramenta ideal para cada tarefa no momento certo. Sempre existem várias soluções possíveis para qualquer situação. Cabe a você decidir como gastar seus recursos limitados em cada fase.\n\nMASSACRE\nMande chumbo nos seus inimigos para que eles explodam em estilhaços letais, podendo destruir ainda mais inimigos. Ganhe pontos em grande estilo com eliminações em cadeia.\n\nRECRUTE UM COPILOTO\nLute com um amigo no modo cooperativo local para dois jogadores!\n\nUMA CALAMIDADE DE FICÇÃO CIENTÍFICA\nA Ferramenta Revolucionária Inteligente de Descobertas e Avanços se rebelou. Após assumir o controle de uma enorme instalação com plena capacidade de fabricação, ela construiu foguetes para si e decolou para o espaço. Agora, ela vem atacando povoados humanos próximos com enxames de drones para roubar recursos, supostamente para descobrir avanços científicos numa velocidade sem precedentes. Acabe com essa ameaça antes que toda a civilização humana vire ruína!",
@@ -286,17 +588,47 @@
   "description": "Dos criadores da premiada franquia Age of Empires, Age of Mythology: Retold vai além da história para uma era mítica onde deuses, monstros e humanos colidem. Combinando os melhores elementos do amado Age of Mythology com design e visuais de estratégia em tempo real modernos, Retold é uma experiência épica e inovadora para jogadores antigos e novos. Proteja seu domínio, comande monstros lendários e invoque o poder dos deuses para esmagar seus inimigos. \n\n \n\nVocê se tornará Mítico? \n\n \n\nInvoque os Deuses \nEscolha seus deuses dos panteões grego, nórdico, egípcio e atlante. Devaste seus inimigos invocando poderosas tempestades de raios, terremotos devastadores e até mesmo o famoso dragão Nidhogg. Ou invoque chuvas nutritivas e Dríades protetoras para ajudar seu povo a crescer e prosperar. \n\n \n\nLiberte os Monstros \nLiberte Centauros, Trolls, Múmias e muito mais. De crocodilos adornados com joias que controlam o poder do sol aos poderosos Ciclopes de um olho só, você comandará diversas unidades inspiradas nas maiores mitologias do mundo. \n\n \n\nAventura sem Limites, Solo ou com Amigos \nExperimente a Era da Mitologia: Recontada como nunca antes. No jogo principal, enfrente amigos ou desafie a IA avançada em inúmeros mapas gerados aleatoriamente para batalhas estratégicas sem fim. \n \nPara uma reviravolta inovadora, entre na Arena dos Deuses — um modo totalmente novo em que você assume o papel de um herói lendário, enfrentando 35 escaramuças mitológicas repletas de desafios divinos. Jogue sozinho ou junte forças no modo cooperativo*, batalhando em provações épicas, da Tundra congelada às alturas do Monte Olimpo. Encare reviravoltas que podem mudar o mundo e desbloqueie bênçãos divinas enquanto luta sozinho ou com amigos. \n \nDesenvolvido para controle \nRTS no console? Tá na mão. Controles simplificados facilitam construir, batalhar e conquistar — tudo sem teclado. \n\n \n\n \n\n*Requer assinatura Age of Mythology: Retold ou Xbox Game Pass (somente Ultimate e PC) \n\n**O multijogador online no console requer Game Pass Ultimate ou Core, vendidos separadamente.",
   "publisher": "Xbox Game Studios",
   "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.52499.13792255792507479.6e0d5607-5584-4b5d-817d-1c4d3c312f1a.1bb21dd3-8463-45a3-aaff-c68d87dc621f",
    "https://store-images.s-microsoft.com/image/apps.21605.13792255792507479.6e0d5607-5584-4b5d-817d-1c4d3c312f1a.8b7b814d-fe85-4d02-9d06-e98f8046b283",
    "https://store-images.s-microsoft.com/image/apps.38864.13792255792507479.6e0d5607-5584-4b5d-817d-1c4d3c312f1a.b7fd6428-1dc7-4181-82ca-ae88f7708ea5",
    "https://store-images.s-microsoft.com/image/apps.56189.13792255792507479.6e0d5607-5584-4b5d-817d-1c4d3c312f1a.ded0e869-9beb-4207-b7da-8536836f1903",
    "https://store-images.s-microsoft.com/image/apps.38496.13792255792507479.6e0d5607-5584-4b5d-817d-1c4d3c312f1a.5edccbc5-667e-40b8-86da-b0bf35b25627",
+   "https://store-images.s-microsoft.com/image/apps.52499.13792255792507479.6e0d5607-5584-4b5d-817d-1c4d3c312f1a.1bb21dd3-8463-45a3-aaff-c68d87dc621f",
    "https://store-images.s-microsoft.com/image/apps.34898.13792255792507479.6e0d5607-5584-4b5d-817d-1c4d3c312f1a.0ab8fc82-a9be-4a04-b524-de70039fc4ae"
-  ]
+  ],
+  "features": [
+   "Multijogador online (2-12)",
+   "Xbox Play Anywhere"
+  ],
+  "size": 38363209728,
+  "read": true
  },
  "9NQB2BFDD88X": {
   "description": "O EA SPORTS™ UFC™ 6 é movido por atletas. Os sistemas de golpes e movimentos evoluídos dão vida às estrelas do UFC no Octógono, enquanto os novos modos de jogo introduzem uma narrativa imersiva que faz com que cada luta pareça pessoal. Isso começa com a Captura sem Marcadores, que oferece fidelidade sem precedentes de atletas com ação autêntica e golpes característicos, além dos novos corpos de atletas construídos com Sapien Technology, para trazer fidelidade na aparência, movimento e luta de superastros e superestrelas do UFC. O Contato em Tempo Real traz o impacto para o Octógono com física ragdoll feita com o motor gráfico Frostbite™ e reações de dano que machucam pra valer. Quando você realmente começar a distribuir dano, entre no estado Foco, que envolve as habilidades de destaque de atleta de forma punitiva. Por fim, novos modos de jogo, como Hall das Lendas e O Legado, permitem que você vivencie as histórias de grandes nomes do UFC ou construa seu próprio caminho, desde os bastidores até alcançar os holofotes. Prepare-se e encare a sua luta.\n\nEste título inclui compras opcionais dentro do jogo de moeda virtual que pode ser usada para adquirir itens virtuais do jogo.\n\n*Existem termos e condições. https://aka.ms/EA2026\n**É necessário ter todas as atualizações do jogo, uma conexão com a Internet e uma Conta EA para resgatar e usar Pontos UFC.\n\n*Existem condições e restrições. Consulte https://www.ea.com/games/ufc/ufc-6/game-disclaimers para ver mais detalhes.",
-  "publisher": "Electronic Arts"
+  "publisher": "Electronic Arts",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.36917.13777372456800779.102ae57c-723f-4ddb-a383-1ea3289b2a88.75ff65a5-021c-4b69-8ac6-a9ffef15467a",
+   "https://store-images.s-microsoft.com/image/apps.29722.13777372456800779.102ae57c-723f-4ddb-a383-1ea3289b2a88.ee9294c2-e0cd-4b49-8686-8e0b3cbe0316",
+   "https://store-images.s-microsoft.com/image/apps.14385.13777372456800779.102ae57c-723f-4ddb-a383-1ea3289b2a88.c81a1d15-37de-45df-83e5-2520a3bacaab",
+   "https://store-images.s-microsoft.com/image/apps.51100.13777372456800779.102ae57c-723f-4ddb-a383-1ea3289b2a88.d0c1f9c2-a147-41a4-be71-ec0cd9599c5e",
+   "https://store-images.s-microsoft.com/image/apps.10027.13777372456800779.102ae57c-723f-4ddb-a383-1ea3289b2a88.f93d3e09-185e-4d35-9ba7-8aea0d7a3182"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (2-2)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "60fps+",
+   "Dolby Atmos",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 77672763392,
+  "read": true
+ },
+ "9NRLSFM01XTP": {
+  "description": "Esta edição do MLB The Show 26 inclui:\n• 5 The Show Packs\n\nDeixa a tua marca. Torna-te uma lenda. Own The Show™.\n\nImpulsiona e controla como vais deixar a tua marca no maior e mais imersivo MLB® The Show™ até agora. \nDescobre novas mecânicas para o Road To The Show, experiências mais aprofundadas em Franchise e ação realista em campo.\n\nRoad To The Show\nNOVIDADE – Road to Cooperstown e Carreira Amateur Years Expandida\nA tua viagem rumo à grandiosidade começa aqui. Que caminho vais escolher?\nConquista um lugar no cobiçado MLB Draft Combine® ou chama a atenção de uma das 11 novas universidades ao avançares nos capítulos da tua carreira.\nDisputa a Men’s NCAA® College World Series® oficialmente licenciada na tua viagem desde jovem talento universitário promissor até te tornares um dos grandes nomes da MLB® imortalizados no National Baseball Hall of Fame ou, quem sabe, até conquistares um lugar na primeira seleção.\n\nDiamond Dynasty¹\nAtualizações imperdíveis\nMonta a tua equipa de fantasia perfeita com a nova categoria de raridade Red Diamond e cartas do World Baseball Classic com jogadores de elite que mudam os rumos das partidas.\nJoga campanhas reprojetadas das minitemporadas e sobe o nível dos teus craques com um sistema de experiência dos jogadores melhorado. Personaliza as suas habilidades com Modificadores Paralelos e chega ao Paralelo V mais rápido com desafios especiais.\n\nFranchise \nNOVIDADE – Experiência front office renovada\nJoga partidas decisivas emocionantes e momentos importantes da tua carreira de general manager da Franchise com temporadas simplificadas e com o Início de Partida Personalizado. Acompanha rumores e assina grandes contratos na aprofundadíssima Central de Negociações, que conta com um novo Sistema de Lógica de Negociação, proporcionando complexidade, imersão e tomadas de decisões de grande importância. Alinhamentos mais inteligentes e uma regressão de jogadores melhorada representam agora as decisões reais e as circunstâncias que moldam o futuro da tua organização.\n\nHistória¹\nThe Negro Leagues Temporada 4\nO premiado modo de jogo está de volta com novas lendas, uniformes e estádios para celebrar as histórias de alguns dos jogadores mais importantes do desporto que, apesar disso, também são muito esquecidos.\n\nAtualizações de jogabilidade – mais controlo do que nunca\nBear Down Pitching: ganha uma remessa limitada de focos de elite e usa-os para ter controlo total sobre os teus arremessos nos momentos mais críticos.\n\nBig Zone Hitting: acumula home runs com mais controlo sobre o teu posicionamento para rebatidas e aumenta as tuas hipóteses de acertar em cheio na bola.\n\n¹Requer ligação à internet.",
+  "publisher": "MLB"
  },
  "9NVRJS95FLM9": {
   "description": "Jogue com as chances em Lost in Random™, uma aventura de ação gótica inspirada em contos de fadas onde o destino de cada pessoa é determinado pelo resultado dos dados.\r\n\r\nO reino de Random é dividido em seis regiões sombrias, governadas por uma rainha má, onde a vida é ditada por um dado preto amaldiçoado. Nessa história, produzida pelo estúdio sueco premiado, Zoink, e escrita por Ryan North, autor de Adventure Time, vencedor do Eisner, e The Unbeatable Squirrel Girl, da Marvel Comics, você se juntará a Even, uma menina desprovida numa maré de azar em uma missão sombria para salvar sua amada irmã. Com seu companheiro Dicey, um dado vivo pequeno e estranho, Even deverá aprender a aceitar o caos de Random, revelando uma história antiga com uma mensagem moderna.\r\n\r\nAnde pelos paralelepípedos nas ruas misteriosas de Random, conheça habitantes imprevisíveis e enfrente missões desafiadoras. Entre em batalhas temíveis em uma mistura única de combate tático, coleta de cartas e jogabilidade explosiva com dados. É hora de se adaptar ou morrer enquanto você luta dentro de arenas de jogos de tabuleiro gigantes que mudam a cada arremesso dos dados! Aprenda a manipular as probabilidades ao seu favor e mergulhe em um paraíso sombrio onde só quem tem mais coragem sobrevive.\r\n\r\nDESVENDE UM CONTO DE FADAS DISTORCIDO – Escrito por Ryan North, autor de Adventure Time, vencedor do Eisner, e The Unbeatable Squirrel Girl, da Marvel Comics. Entre em um país de maravilhas lindo e assombrado onde você deve se aventurar nos seis reinos corrompidos de Random, cada um com seu próprio conjunto de regras enlouquecedoras. Ajude habitantes imprevisíveis, salve sua irmã e desvende uma história distorcida com uma mensagem bem moderna.\r\n\r\nLANCE OS DADOS EM BATALHAS TÁTICAS ÉPICAS – Enfrente o desconhecido em uma mistura única de combate tático e coleta de cartas, adapte sua estratégia de batalha rapidamente nas arenas do tabuleiro em constante transformação.\r\n\r\nDESAFIE SEU DESTINO CONTRA TODAS AS PROBABILIDADES – Desafie um destino amaldiçoado e utilize o poder da aleatoriedade. Junte-se a seu amigo Dicey para testar sua sorte, onde o rumo da batalha pode ser alterado com um único arremesso dos dados.\r\n\r\nJogue com as chances. Vença o jogo.\r\n\r\nEXISTEM CONDIÇÕES E RESTRIÇÕES. PARA SABER MAIS, ACESSE www.ea.com/pt-br/legal.",
@@ -308,19 +640,129 @@
    "https://store-images.s-microsoft.com/image/apps.65294.14393276044279732.41dd1f17-b490-46da-821f-ee63792ed90a.5c2e21c5-3ca6-4d02-a554-da78c6c58dee",
    "https://store-images.s-microsoft.com/image/apps.44748.14393276044279732.41dd1f17-b490-46da-821f-ee63792ed90a.a2510d3c-6153-42fd-ae6c-fca1b19c5b54",
    "https://store-images.s-microsoft.com/image/apps.27645.14393276044279732.41dd1f17-b490-46da-821f-ee63792ed90a.84c9b6f0-f744-4a50-ba69-38bebaa524fe"
-  ]
+  ],
+  "features": [
+   "Um jogador",
+   "Entrega inteligente"
+  ],
+  "size": 9590087680,
+  "read": true
+ },
+ "9NW38M1W0PT0": {
+  "description": "SOBRE ESTA EDIÇÃO\n\nPasse o dia tocando o terror em Goat Simulator 3 e termine levando sua maratona de travessuras ao paaarque de diversões Dizzyworld, uma fase novinha com mais eventos, cabras e equipamentos.\n\nSinta a força da gravidade nas muitas atrações do parque, transforme visitantes em balões e troque Fichas Tontas por prêmios.\n\nEsta edição inclui:\nGoat Simulator 3: jogo-base\nGoat Simulator 3: Ticket to Dizzyworld",
+  "publisher": "Coffee Stain North",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.35700.14452829220319093.3c74100f-97b0-448a-a18e-6ac6fa82087f.00e184c8-a2e1-48d7-b4bd-639802dbf624",
+   "https://store-images.s-microsoft.com/image/apps.9694.14452829220319093.3c74100f-97b0-448a-a18e-6ac6fa82087f.46f0882f-c6ca-4c5e-b640-5cf7be39afd6",
+   "https://store-images.s-microsoft.com/image/apps.45234.14452829220319093.3c74100f-97b0-448a-a18e-6ac6fa82087f.a2ba33a7-d828-451e-8764-f0c6d5a1ff7b",
+   "https://store-images.s-microsoft.com/image/apps.44830.14452829220319093.3c74100f-97b0-448a-a18e-6ac6fa82087f.4a7f865b-0cd9-463b-9d2a-30e3960d33e0",
+   "https://store-images.s-microsoft.com/image/apps.5421.14452829220319093.3c74100f-97b0-448a-a18e-6ac6fa82087f.b87182df-fe32-4994-8e71-d5a25be3e9b1",
+   "https://store-images.s-microsoft.com/image/apps.28061.14452829220319093.3c74100f-97b0-448a-a18e-6ac6fa82087f.132f8b5b-b803-468c-bd55-b2ffa09b44ac"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-4)",
+   "Cooperação online (2-4)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 10362949632,
+  "read": true
  },
  "9NWPW7F19FS5": {
   "description": "Esta história é sua: deixe sua marca no mundo do automobilismo no F1® 25, o jogo oficial do 2025 FIA Formula One World Championship™\n\n● Minha Equipe 2.0: crie suas próprias histórias na F1® assumindo o controle como presidente de uma equipe da Formula 1®. Os novos sistemas de jogo permitem que você se especialize em suas áreas preferidas de gestão da equipe e assuma o volante no posto de uma pessoa da sua dupla de pilotos de F1® nos fins de semana de corrida\n\n● Ponto de Frenagem 3: o legado da Konnersport está em jogo. Será que você consegue superar os contratempos dentro e fora da pista e entrar na briga pelo Campeonato Mundial da F1?\n\n● Legado da Konnersport: pela primeira vez, amplie sua experiência com a Konnersport para os modos Carreira e Minha Equipe\n\n● Crie sua própria equipe: melhore os carros do Minha Equipe e do F1® World e crie pinturas que refletem a essência da Formula One™: customize os números dos veículos e mova, dimensione ou gire os logotipos\n\n● Circuitos mais precisos com LIDAR: experimente 5 pistas reconstruídas, incluindo a aclamada Suzuka, com modelos escaneados a laser dos circuitos reais\n\n● Novos eventos cooperativos online: novo modo multiplayer no F1® World em que você e sua turma unem forças contra pilotos da IA\n\n● E mais: novas cinemáticas, cenas de pódio atualizadas e pistas invertidas em circuitos selecionados\n\nEste jogo inclui compras opcionais de moeda virtual dentro do jogo, que pode ser usada para adquirir itens virtuais do jogo.\n\nExistem condições e restrições. Para saber mais, acesse ea.com/pt-br/legal/legal-disclosuresv.\nJogo F1® 25 - Um produto oficial do FIA FORMULA ONE WORLD CHAMPIONSHIP. © 2025 Electronic Arts Inc. EA SPORTS e Codemasters são marcas comerciais da Electronic Arts Inc.",
-  "publisher": "Electronic Arts"
+  "publisher": "Electronic Arts",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.31121.14440852722460694.2ec08005-f284-432e-a830-7e5913513491.32610ca7-e0c4-46be-87db-721ab6e51ee4",
+   "https://store-images.s-microsoft.com/image/apps.44217.14440852722460694.4e170b11-95ce-441c-9d94-b3e9666b9e0f.cb1211cf-7d73-4209-a00c-47b0bf063b0b",
+   "https://store-images.s-microsoft.com/image/apps.32204.14440852722460694.4e170b11-95ce-441c-9d94-b3e9666b9e0f.4dd1cd67-bdab-4905-a372-a9ec24b1f073",
+   "https://store-images.s-microsoft.com/image/apps.58233.14440852722460694.2f4b9cff-5340-4668-816e-45767b6d8bbc.7bd5b48f-ca01-4756-a9bb-34031c5e1c63",
+   "https://store-images.s-microsoft.com/image/apps.26312.14440852722460694.2f4b9cff-5340-4668-816e-45767b6d8bbc.3ff7c863-8c3d-412a-a67a-554c1d3c6f90",
+   "https://store-images.s-microsoft.com/image/apps.60358.14440852722460694.86776bc6-6acf-4534-b6f5-13035cf566b1.3d38e326-0725-4374-be7e-24fe63598b34"
+  ],
+  "features": [
+   "Cooperação online (2-2)",
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (2-22)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Cooperação entre plataformas do Xbox",
+   "Ray Tracing",
+   "60fps+",
+   "120fps",
+   "Dolby Atmos",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 96391925760,
+  "read": true
  },
  "9NXNST9MKMK1": {
   "description": "Agora disponível com multiplayer cooperativo!\r\n\r\nTESTE SUAS HABILIDADES DE SOBREVIVÊNCIA NESTA AVENTURA DE MUNDO ABERTO\r\nApós um misterioso acidente de avião, você fica preso na vasta extensão do Oceano Pacífico. Sozinho, ou com um amigo, sem meios para pedir ajuda, você deve fazer o que puder para sobreviver. \r\n\r\nCONSTRUIR. CRIAR. SOBREVIVER. FUGIR.\r\nExplore debaixo d'água e em terra enquanto procura suprimentos para criar as ferramentas, armas e abrigo que você precisa para se manter vivo. Fique atento: fome, sede e exposição conspiram contra você enquanto você enfrenta elementos traiçoeiros e criaturas perigosas do Pacífico. \r\nViva o suficiente, fique vivo!",
-  "publisher": "Beam Team Publishing"
+  "publisher": "Beam Team Publishing",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.13522.14492282578644852.546c71f7-448e-43a3-b3a1-e7700893dd03.fb0ac5aa-f662-4a28-bfa7-3c775d3fd322",
+   "https://store-images.s-microsoft.com/image/apps.1037.14492282578644852.546c71f7-448e-43a3-b3a1-e7700893dd03.e07c5c6e-81ce-43f5-a647-8451c406a97d",
+   "https://store-images.s-microsoft.com/image/apps.30611.14492282578644852.546c71f7-448e-43a3-b3a1-e7700893dd03.dcc1049e-4bba-48a1-8a6a-3b9a7c06fe98",
+   "https://store-images.s-microsoft.com/image/apps.574.14492282578644852.546c71f7-448e-43a3-b3a1-e7700893dd03.ee75d280-9aad-4e22-8c75-416855e6d064",
+   "https://store-images.s-microsoft.com/image/apps.19397.14492282578644852.546c71f7-448e-43a3-b3a1-e7700893dd03.2e654de1-b160-4a4a-9888-abd95740060c",
+   "https://store-images.s-microsoft.com/image/apps.9053.14492282578644852.546c71f7-448e-43a3-b3a1-e7700893dd03.658749b5-946d-4c0b-906c-f110c552afbe"
+  ],
+  "features": [
+   "Cooperação online (2-2)",
+   "Multijogador online (2-2)",
+   "Um jogador"
+  ],
+  "size": 1762021376,
+  "read": true
+ },
+ "9P24844C1687": {
+  "description": "Catty & Batty: The Spirit Guide é um jogo de puzzle cooperativo casual, inspirado em Lemmings e Tower Defense! Jogue como Catty ou Batty e construa um caminho para guiar os espíritos para casa. 🐈🦇\r\n\r\nFeatures:\r\n●\tCampanha com 30 níveis para 1 ou 2 jogadores (cooperativo local);\r\n●\tTroque de personagem em tempo real quando estiver jogando solo;\r\n●\tMais de 800 espíritos desenhados à mão;\r\n●\tMais de 150 animações;\r\n●\tMais de 100 novos efeitos sonoros;\r\n●\tTrilha sonora original;\r\n●\tSeis modos de cor (branco, sépia, cinza, escuro, negativo e gameboy);\r\n●\tCerca de duas horas de gameplay;\r\n\r\nPermissões para streaming 🎬\r\nVocê tem permissão para transmitir e criar vídeos deste jogo (Twitch, YouTube, etc.), mesmo que haja monetização. A trilha sonora do jogo é original e de livre uso em transmissões. Divirta-se!",
+  "publisher": "Sometimes You",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.24968.14499248110326224.f35c61a3-3515-4c3c-8141-b4c5ea9ec2cc.d7015be3-56b3-4dc4-80b8-1313a24e86b6",
+   "https://store-images.s-microsoft.com/image/apps.31879.14499248110326224.f35c61a3-3515-4c3c-8141-b4c5ea9ec2cc.e4eb97c3-75c8-4d34-a68f-a1e10f770172",
+   "https://store-images.s-microsoft.com/image/apps.30479.14499248110326224.f35c61a3-3515-4c3c-8141-b4c5ea9ec2cc.f826e6fa-9414-44a5-84f3-16f51b67ed4c",
+   "https://store-images.s-microsoft.com/image/apps.51927.14499248110326224.f35c61a3-3515-4c3c-8141-b4c5ea9ec2cc.db3dbbb3-0fa4-46b4-9d85-92fd0fb10ea6",
+   "https://store-images.s-microsoft.com/image/apps.20428.14499248110326224.f35c61a3-3515-4c3c-8141-b4c5ea9ec2cc.f6d82360-7768-4386-941f-3cdae8f21a13",
+   "https://store-images.s-microsoft.com/image/apps.36377.14499248110326224.f35c61a3-3515-4c3c-8141-b4c5ea9ec2cc.907f3975-613c-4875-b555-9c26101bd86a"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "4K Ultra HD",
+   "Um jogador",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 924979200,
+  "read": true
  },
  "9P2BK403NP3F": {
   "description": "Monster Meals é um jogo de culinária frenético onde você e um amigo controlam chefs monstros em um food truck, preparando pratos com criaturas exóticas para clientes monstruosos. Jogue sozinho, em coop local ou online, mas sirva rápido—ou você vira o prato principal!",
-  "publisher": "GoGo Games Interactive "
+  "publisher": "GoGo Games Interactive ",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.26867.14565381505723180.d6c0775e-7902-40f1-8e51-ce700f134ede.17b0f485-36d3-41f8-ad13-f35eb42003e1",
+   "https://store-images.s-microsoft.com/image/apps.43052.14565381505723180.d6c0775e-7902-40f1-8e51-ce700f134ede.165f2786-bc08-429d-8dac-5a992a1e091a",
+   "https://store-images.s-microsoft.com/image/apps.19491.14565381505723180.d6c0775e-7902-40f1-8e51-ce700f134ede.ebe1ebe1-aaf4-4946-9aca-3425524db1e3",
+   "https://store-images.s-microsoft.com/image/apps.46431.14565381505723180.d6c0775e-7902-40f1-8e51-ce700f134ede.d0498825-bb69-4582-8971-42065fb06342",
+   "https://store-images.s-microsoft.com/image/apps.8539.14565381505723180.d6c0775e-7902-40f1-8e51-ce700f134ede.865eb41b-fcd4-4068-a950-75920754986c",
+   "https://store-images.s-microsoft.com/image/apps.42987.14565381505723180.d6c0775e-7902-40f1-8e51-ce700f134ede.a447bedd-d89e-4581-8e14-35fee23743d9"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Um jogador",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 2932568064,
+  "read": true
  },
  "9P2MHZBNFCMH": {
   "description": "Highwater + The Cub bundled together!\n\nHighwater is a whimsical, 3D adventure game with an isometric turn-based puzzle-combat system set in a flooded, post-apocalyptic world. Navigate by boat, discover islands, find new allies to help battle foes, and experience a humorous tale about friendship in this melancholic and atmospheric escape.\n\nAmid the Great Climate Catastrophe, the flooded region of Hightower has become a kind of safe zone between the two dry regions: the nearly global ravaged land of the War Zone, and the fortified city of Alphaville, where the ultra-rich live behind giant walls.\n\nWith life on Earth becoming untenable for humans, and rumors of an escape to Mars floating around, Nikos begins a risky journey, picking up friends along the way. First to Hightower, then beyond to cross the impenetrable border of Alphaville, battling insurgents and stealing food along the way. Will Nikos and his friends manage to sneak onto the rocket in time?\n\nRich, Story-Driven Adventure\nEarth may be flooded, but it’s one heck of a view on the water. With a sense of humor, determination, and some great tunes, Nikos and friends will work together to explore the water-filled environment around them and embark on an adventure to evacuate to Mars and start a new life.\n\n3D Exploration & Discovery\nFloat along the vast waterways freely in your boat and explore the many different islands of a beautiful world where you’ll encounter danger, interact with fellow citizens, gather resources, and fight for a chance to escape to a new life.\n\nTurn-Based Combat With A Twist\nTake on your enemies in a classic turn-based combat system where careful tactics and puzzle solving will help you come out alive. Interact with the environment and items around you: knock down a tree, push a shopping cart into an enemy, or duck behind a turned over car to gain the advantage.\n\nOriginal Radio Tunes\nThe world may be ending, but there's still time to enjoy some good tunes. As you cruise along the water, Highwater Pirate Radio is the key source not only of unique and original music, but also for commentary on your ticket to survival.\n\nThe Cub\n\nInspired By the Classics, Made for the 21st Century\nChallenging platform parkour inspired by classic SEGA games of the 90s - The Jungle Book, Aladdin, Lion King – but with modern twists and ideas. Platform parkour through the remains of humanity. Outwit evolved wildlife and dangerous hybrid flora. Crack environmental puzzles that keep you guessing. And stay one step ahead of the wicked humans who pursuing you in a twisted apocalyptic safari hunt.\n\nThe Story of a Hunted Cub\nAfter the Great Ecological Catastrophe, the ultrarich flee to Mars and leave the rest to perish. But among them a small child who developed immunity to the hostile planet remains. Decades pass and those on Mars venture back to Earth to do recon. When they spot a small human child, The Cub, they immediately try to capture it. This sets off a journey of escape, exploration and discovery through the urban ruins of humanity coupled with frantic cat and mouse chases.\n\nThis World Tells Tales\nExplore the ruins of humanity after the Great Ecological Catastrophe wipes out most of the civilization and leaves our remains to be reclaimed by an evolved mother nature. The story and clues of how and why humanity fell are strewn throughout the world. Crumbling brutalist tower blocks and abandoned genetics labs. Depleted chemical mines and overgrown battlefields. Each level has a story to tell.\n\nThe Perfect Tunes to Keep You Company\nAccompanying you on the journey is Radio Nostalgia From Mars, a custom soundtrack that’ll crash land into your psyche. Sink into thought-provoking survivor stories from the few ultrarich living on Mars, while a smooth-voiced radio DJ keeps the show moving with a collection of chill apocalypse-wave tunes.\n\nIf Looks Could Bring Back Memories\nMeticulously drawn and stylized to look like the classic animated films of the late 90s - Atlantis, Tarzan, Road to El Dorado - while also taking a page from Samurai Jack’s creator Genndy Tartakovsky critically acclaimed series, Primal.",
@@ -341,7 +783,23 @@
  },
  "9P2XN4RV8BKB": {
   "description": "Transformada numa paisagem apocalíptica pela destruição da grande relíquia, Arsilthus, em tempos próspera, jaz agora em ruínas.  Mas, através do silêncio, começámos a ouvir respirações que ainda não se desvaneceram, sussurros fracos levados pelo vento: promessas, espera, medo e amor.  Estas vozes esquecidas são Relíquias: fragmentos imbuídos das emoções e desejos dos que viveram antes\n \nComo Último Guardião, está nas tuas mãos encontrares e usares estas poderosas Relíquias, para honrar as suas memórias e levar o mundo de volta à prosperidade. És a última esperança de Arsilthus.\n\nProgressão da personagem\nOs jogadores crescem colecionando memórias sob a forma de Relíquias (Runas). Cada Relíquia possui um de mais de 70 efeitos passivos que podem mudar o comportamento das habilidades, alterar o ritmo do combate e melhorar estilos de armas específicos. Equipando estrategicamente estas Relíquias, os jogadores definem o Guardião que se querem tornar.\n\nUm sistema de combate tão único como a tua personagem\nO sistema de combate sem igual oferece liberdade sob a forma de ataques e intensidade na sobrevivência. A resistência nunca se esgota quando atacas e está reservada para defesa e esquivares-te. As habilidades funcionam com tempos de recuperação, sem a necessidade de te preocupares com o consumo de recursos. Esta direção permite que cada jogador se adapte ao seu próprio estilo de jogo e ritmo, combinando facilmente o fluxo do combate.\n\nEquipamento e crescimento\nThe Relic reimagina a estrutura tradicional do saque de RPG garantindo que cada arma e parte de armadura existe apenas uma vez no mundo de jogo. Cada objeto é um artefacto único, tal como a espada final de um cavaleiro lendário que derrotou centenas ou um escudo que representa os votos antigos de uma família. Quando adquirem equipamento, os jogadores herdam a história única e poderosa que este equipamento viveu.\n \nAs armas foram concebidas dentro de vários temas emotivos para desenvolver este sistema de combate em fluxo. Com cinco tipos de arma para escolheres e doze árvores de habilidades exclusivas, os jogadores poderão misturar habilidades para formar classes próprias e totalmente exclusivas.\n\nMais de 70 bosses difíceis\nAs armas e as habilidades em combate serão postas à prova contra mais de 70 bosses. Cada boss tem a sua a própria histórias trágica.  Humanos normais transformados em monstros através da fome ou de maldições, preparados para massacrar os seus próprios familiares, muitas vezes tendo esquecido o seu próprio nome ou a sua vida anterior.   Enfrentar cada um deles com sucesso irá revelar a sua história única e, por fim, dar descanso a muitas almas perturbadas.",
-  "publisher": "Perp Games"
+  "publisher": "Perp Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.25381.14549209477438935.e4943007-58fd-43c3-a0fd-61e4ca8466f9.f1569843-d40c-482d-b807-265467e0a31a",
+   "https://store-images.s-microsoft.com/image/apps.24128.14549209477438935.e4943007-58fd-43c3-a0fd-61e4ca8466f9.947f6b95-b3ae-4c2c-8a0b-af9d722a6f26",
+   "https://store-images.s-microsoft.com/image/apps.47464.14549209477438935.e4943007-58fd-43c3-a0fd-61e4ca8466f9.8077e53d-769c-408e-93ec-7877f3893fac",
+   "https://store-images.s-microsoft.com/image/apps.61068.14549209477438935.e4943007-58fd-43c3-a0fd-61e4ca8466f9.1b4b3e04-5866-4557-bfa7-4d1a395f11a9",
+   "https://store-images.s-microsoft.com/image/apps.25645.14549209477438935.a9437944-aaaf-47ad-b86c-80250b65efe6.936dba64-48e1-4fce-a974-74f525f8dd4d",
+   "https://store-images.s-microsoft.com/image/apps.55394.14549209477438935.a9437944-aaaf-47ad-b86c-80250b65efe6.be8d24c7-1b98-46de-9f10-c52047652d6f"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S",
+   "Xbox Play Anywhere"
+  ],
+  "size": 18086838272,
+  "read": true
  },
  "9P3SJP23ZS3D": {
   "description": "Dois empregos comuns. Mas tem algo estranho nos dois. Em TOYCRAFTER, corte, pinte e monte bonecas inquietantes, ignorando o que você acha que viu ou ouviu. Em The Green Light, siga uma voz no rádio enquanto Fred procura um jeito de escapar de um emprego sem futuro.",
@@ -383,21 +841,111 @@
   "size": 2324819968,
   "read": true
  },
+ "9P5HLXMJP3RD": {
+  "description": "Teste a sua cultura geral e as suas capacidades de raciocínio em “Quem quer ser milionário?”, o videojogo oficial do programa!\nSinta o suspense do famoso programa de TV no videojogo oficial “Quem quer ser milionário?\nSuba a escada de prémios respondendo a 15 perguntas com um grau de dificuldade cada vez maior. É essa a sua resposta final? \n\nMILHARES DE PERGUNTAS\n\nMais de 6000 perguntas para testar a sua cultura geral distribuídas por mais de 15 tópicos diferentes: \n\n• Arte e literatura\n• Ciência\n• Geografia\n• História\n• Entretenimento\n• A Guerra das Estrelas\n• Harry Potter\n• Disney\n• Super-heróis\n• Manga\n• Séries de TV\n• Desporto\n• Futebol\n• Línguas\n• Estilo de vida\n• Gastronomia mundial\n\nMúsica, ajudas, telefonar a um amigo, 50/50, suspense... está lá tudo! Viva a atmosfera autêntica do programa! \n\nReino Unido, Estados Unidos da América, Espanha, Itália, Alemanha e França... cada um destes 6 países tem perguntas exclusivas que estão disponíveis nos idiomas nativos dos jogadores.\n\nSelecione os seus tópicos favoritos e pratique em sessões personalizadas para melhorar a sua cultura geral e aumentar as suas probabilidades de ganhar o jackpot! Desbloqueie conjuntos de perguntas acumulando “Neurónios” à medida que joga.\n\nPARA TODA A FAMÍLIA!\n\nO jogo inclui o modo “FÁCIL”, para que jogadores de todas as idades possam divertir-se.\nTambém há o modo “FAMÍLIA”, que personaliza as perguntas para cada um dos jogadores com base nas idades.\nNo modo “ALTERNAR” pode competir contra um máximo de 9 jogadores partilhando o comando. Se cometer um erro, é eliminado e o último a ficar é o campeão!\n\nO modo “LIVRE PARA TODOS” é uma corrida por pontos, com um máximo de 4 jogadores. Conseguir uma série de respostas corretas vale pontos extra e deixa-o mais perto da vitória!\n\nCOMPITA COM JOGADORES DE TODO O MUNDO NO MODO DE MULTIJOGADOR ONLINE\nNo modo “MULTIJOGADOR ONLINE”, pode jogar online com um máximo de 50 jogadores!\nNeste modo Battle Royale, os jogadores podem enfrentar até 49 adversários com eliminação direta: responda corretamente às perguntas, o mais rápido possível, para acabar em primeiro lugar e tornar-se o campeão!\n\n\nESSA É MESMO A SUA RESPOSTA FINAL?",
+  "publisher": "Microids"
+ },
  "9P6RKSP3MMCM": {
   "description": "A EXPERIÊNCIA DEFINITIVA\nFaça o upgrade para a Edição Deluxe de Crimson Moon para ter mais formas de matar, incluindo uma expansão de conteúdo futura e o exclusivo conjunto de armadura cerimonial.\n\nERGAM-SE, ENTIDADES VIOLENTAS, E SAÚDEM A LUA CARMESIM\nA cidade de Gildenarch caiu. Outrora uma joia sagrada, agora está tomada por demônios, mortos-vivos, vampiros e abominações do Abreabismo. A última esperança da humanidade é a Ordem da Lua Carmesim e a arma mais temida deles é você.\n\nEncarne um nefilim, um híbrido de humano e anjo forjado para defender o mundo do inferno. Domine poderes sobrenaturais, armas, combate corpo a corpo e transformações angelicais para superar missões brutais e sobreviver a confrontos contra chefes, os deuses caídos.\n\nVocê decide se vai encarar essa jornada sozinho ou com alguém no modo cooperativo, a profecia está em suas mãos.\n\nCARACTERÍSTICAS PRINCIPAIS:\n\n- Combate corpo a corpo sangrento - Enfrente horas de abominações em um combate implacável e visceral\n- Um jogador ou modo cooperativo - Encare essa jornada sozinho ou com alguém\n- Missões de alto risco e muitas recompensas - Toda partida bem-sucedida traz novas missões, modificadores e conquistas de habilidade\n- Melhoria sobrehumana - Evoluir os poderes nefilins concede habilidades temporárias para ataques devastadores\n- Busque um refúgio entre as partidas - A Igreja é a sua base para melhorias, interações com NPCs e planejamento na Mesa de Guerra\n- Defina a dificuldade - O ajuste de dificuldade dinâmico permite que toda missão se adapte à sua habilidade. As dificuldades maiores trazem recompensas maiores\n\nESTA EDIÇÃO INCLUI:\n- Jogo base\n- Conjunto de armadura cerimonial\n- Expansão de conteúdo futura\n\nA Edição Deluxe inclui o direito a uma expansão para download futura que está em desenvolvimento. O conteúdo, recursos e data de lançamento da expansão ainda não foram definidos e podem mudar. Mal podemos esperar para dar mais detalhes num futuro próximo!",
-  "publisher": "ProbablyMonsters"
+  "publisher": "ProbablyMonsters",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.9946.14618566525984070.b3387164-6ce8-4153-b1d1-dac38fb91e55.295bf2a3-2f85-4a60-849f-c3d9d3ec0409",
+   "https://store-images.s-microsoft.com/image/apps.24681.14618566525984070.b3387164-6ce8-4153-b1d1-dac38fb91e55.a633b591-db57-4e70-9465-7d3e218e88f9",
+   "https://store-images.s-microsoft.com/image/apps.43404.14618566525984070.b3387164-6ce8-4153-b1d1-dac38fb91e55.8b33690a-7fda-47d6-b669-205a971846af",
+   "https://store-images.s-microsoft.com/image/apps.10493.14618566525984070.b3387164-6ce8-4153-b1d1-dac38fb91e55.7e03c97e-6850-4668-aa1e-f982af8d7a8f",
+   "https://store-images.s-microsoft.com/image/apps.63944.14618566525984070.b3387164-6ce8-4153-b1d1-dac38fb91e55.43edd784-4658-4b0b-93ce-c4c925a90bee",
+   "https://store-images.s-microsoft.com/image/apps.48226.14618566525984070.b3387164-6ce8-4153-b1d1-dac38fb91e55.27ead952-31f1-4a41-9b2b-1ef98a88dfa7"
+  ],
+  "features": [
+   "Cooperação online (2-2)",
+   "Multijogadores entre plataformas do Xbox",
+   "Um jogador",
+   "Cooperação entre plataformas do Xbox"
+  ],
+  "size": 30296592384,
+  "read": true
  },
  "9P741F1ST265": {
   "description": "Comanda e controla a tua própria horda de zombies para derrotares os teus adversários e tornares-te o maior nas arenas. Recolhe humanos fracos e transforma-os nas tuas armas. Quanto maior for o teu exército de mortos-vivos, maiores serão as tuas hipóteses de dominação.",
-  "publisher": "NOSTRA GAMES LTD"
+  "publisher": "NOSTRA GAMES LTD",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.9109.14164454377729579.150544ce-76fc-47c6-9f49-429cf4a115cb.6d0cfb07-3c03-4dbc-b96c-5100a2ac4624",
+   "https://store-images.s-microsoft.com/image/apps.50311.14164454377729579.150544ce-76fc-47c6-9f49-429cf4a115cb.eff459a0-0a80-4f37-b2bf-810e289e38e9",
+   "https://store-images.s-microsoft.com/image/apps.26823.14164454377729579.150544ce-76fc-47c6-9f49-429cf4a115cb.c88c5ca5-65e0-4eb7-9fbb-b67e21f3c3d4",
+   "https://store-images.s-microsoft.com/image/apps.36509.14164454377729579.150544ce-76fc-47c6-9f49-429cf4a115cb.eddfd36b-331d-48b8-ac68-f996cd910ed2",
+   "https://store-images.s-microsoft.com/image/apps.22297.14164454377729579.150544ce-76fc-47c6-9f49-429cf4a115cb.8b037d13-c8d4-44ea-b9a0-9d86afeefa51",
+   "https://store-images.s-microsoft.com/image/apps.3581.14164454377729579.150544ce-76fc-47c6-9f49-429cf4a115cb.04d226e1-9b70-45ff-8a7f-188f22c4b49c"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "60fps+"
+  ],
+  "size": 546439168,
+  "read": true
+ },
+ "9P7H627TFFCJ": {
+  "description": "Luppy é um jogo de plataforma 2D repleto de personalidade, onde você enfrentará 32 níveis criativos e cheios de obstáculos. Em cada fase, seu objetivo é coletar moedas e desbloquear o troféu escondido para seguir adiante.\n\nMas não pense que será fácil! Enfrente inimigos curiosos, evite armadilhas perigosas e use suas habilidades especiais para superar os desafios — como voar com asas ou planar com um guarda-chuva.\n\nCom controles precisos, mecânicas inteligentes e muito carisma, Luppy vai testar sua habilidade, criatividade e persistência — sempre com bom humor.",
+  "publisher": "trezegames",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.41857.14604698465337905.9b3d5275-bd05-4861-8c7c-e20b1a7fb40a.bd508712-22ed-4c2a-91c5-37b1f5105907",
+   "https://store-images.s-microsoft.com/image/apps.24621.14604698465337905.9b3d5275-bd05-4861-8c7c-e20b1a7fb40a.4d40e51f-c261-4396-a1c2-b2df51fb0286",
+   "https://store-images.s-microsoft.com/image/apps.50676.14604698465337905.9b3d5275-bd05-4861-8c7c-e20b1a7fb40a.a0eff6c7-d915-481c-a54d-3b75b0a124b3",
+   "https://store-images.s-microsoft.com/image/apps.10629.14604698465337905.9b3d5275-bd05-4861-8c7c-e20b1a7fb40a.2ee0aa3c-1b40-4eb2-8691-f44077a9115c",
+   "https://store-images.s-microsoft.com/image/apps.23821.14604698465337905.9b3d5275-bd05-4861-8c7c-e20b1a7fb40a.463ecabc-0ee3-4443-a13d-21d50c5bded3",
+   "https://store-images.s-microsoft.com/image/apps.52085.14604698465337905.9b3d5275-bd05-4861-8c7c-e20b1a7fb40a.20040e9f-d7f0-4478-ac15-baa6cf9ce64e"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 547016704,
+  "read": true
  },
  "9P7K3S4RT762": {
   "description": "Teenage Mutant Ninja Turtles: The Cowabunga Collection reúne treze jogos clássicos das Tartarugas Ninja criados pela Konami em uma incrível coleção. Esta coleção fornece uma oportunidade única para experimentar estes jogos incrivelmente populares e influentes no XBOX e inclui um conjunto fantástico de novas funcionalidades de qualidade de vida:\r\n\r\nJogo On-line* adicionado para certos jogos e Jogo Cooperativo Local\r\nSalve quando quiser e retroceda\r\nOnze versões regionais japonesas\r\nMapeamento de botões\r\nArte e esboços de desenvolvimento exclusivos\r\nConteúdo histórico de mídia sobre as Tartarugas\r\n\r\nOs jogos são baseados nos personagens e temas das séries de desenho animado e de quadrinhos dos anos 80, As Tartarugas Ninja. O cenário do jogo costuma ser uma versão fictícia da cidade de Nova York, nos esgotos, dentro de bases futurísticas e até mesmo através do próprio tempo! Teenage Mutant Ninja Turtles: The Cowabunga Collection estará disponível no Xbox em 2022!\r\n\r\n \r\n•Teenage Mutant Ninja Turtles* (Arcade)\r\n•Teenage Mutant Ninja Turtles: Turtles in Time* (Arcade) \r\n•Teenage Mutant Ninja Turtles (N)\r\n•Teenage Mutant Ninja Turtles II: The Arcade Game (N)\r\n•Teenage Mutant Ninja Turtles III: The Manhattan Project (N)\r\n•Teenage Mutant Ninja Turtles: Tournament Fighters (N)\r\n•Teenage Mutant Ninja Turtles IV: Turtles in Time (SN)\r\n•Teenage Mutant Ninja Turtles: Tournament Fighters* (SN)\r\n•Teenage Mutant Ninja Turtles: The Hyperstone Heist* (SG)\r\n•Teenage Mutant Ninja Turtles: Tournament Fighters (SG)\r\n•Teenage Mutant Ninja Turtles: Fall of The Foot Clan (GB)\r\n•Teenage Mutant Ninja Turtles II: Back From The Sewers (GB)\r\n•Teenage Mutant Ninja Turtles III: Radical Rescue (GB)\r\n\r\n*Títulos on-line\r\nTMNT (Arcade)\r\nTMNT Turtles in Time (Arcade)\r\nTMNT The Hyperstone Heist \r\nTMNT Tournament Fighters\r\nTeenage Mutant Ninja Turtles IV: Turtles in Time (SN)\r\n\r\n©2022 Viacom Overseas Holdings C.V. Todos os direitos reservados. Teenage Mutant Ninja Turtles e todos os títulos, logotipos e personagens relacionados são marcas comerciais da Viacom Overseas Holdings C.V. Nickelodeon e todos os títulos, logotipos e personagens relacionados são marcas comerciais da Viacom International Inc. ©2022 Konami Digital Entertainment, Inc.",
-  "publisher": "Konami Digital Entertainment, Inc."
+  "publisher": "Konami Digital Entertainment, Inc.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.27063.14106251571378973.7698f188-cee9-4418-b424-3de1aea113fe.98a34c5f-668f-4264-8f01-741527999de7",
+   "https://store-images.s-microsoft.com/image/apps.3132.14106251571378973.7698f188-cee9-4418-b424-3de1aea113fe.3dbe21e7-3557-404c-8152-0cd74563e085",
+   "https://store-images.s-microsoft.com/image/apps.37955.14106251571378973.84c88840-8282-4a55-8b28-780bb06a90ff.620690a0-97d7-47bb-8bad-d8df2c6824e5",
+   "https://store-images.s-microsoft.com/image/apps.52187.14106251571378973.84c88840-8282-4a55-8b28-780bb06a90ff.e718d968-c829-46f9-bca8-6446f0a6b68a",
+   "https://store-images.s-microsoft.com/image/apps.20844.14106251571378973.7698f188-cee9-4418-b424-3de1aea113fe.a323dbb2-e0cf-45cb-8fc4-fba0716f5488",
+   "https://store-images.s-microsoft.com/image/apps.59578.14106251571378973.7698f188-cee9-4418-b424-3de1aea113fe.7f347d63-7f23-4338-b4e8-15bd1503a956"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-4)",
+   "Cooperação online (2-4)",
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (2-2)",
+   "4K Ultra HD",
+   "Um jogador",
+   "Entrega inteligente"
+  ],
+  "size": 9456889856,
+  "read": true
  },
  "9P8SWMKSD31Z": {
   "description": "Card-en-Ciel é um RPG roguelite de batalha de cartas com mais de 300 cartas e 50 músicas exclusivas!\n\nJogue como Neon, o \"Detetive da Cadeira Gamer\" famoso por solucionar crimes na internet, quando ele encontra um novo caso estranho ao mergulhar no mundo de um jogo em desenvolvimento.\n\n\n■ História\nNo mundo de Rust Tactics, um jogo de \"imersão completa\", personagens de outros videogames começaram a aparecer com vontades próprias.\nQuando um membro da equipe de desenvolvimento, Ancie, pede ajuda, Neon, o \"Detetive da Cadeira Gamer\", entra em ação para resolver o mistério no mundo digital.\nAventure-se pelos jogos transformados em masmorras, encontre heróis e heroínas, faça amigos e salve o mundo do jogo!\n\n\"Hora de um espetáculo prismático!\"\n\n\n■ Mergulhe em masmorras virtuais roguelite!\nCard-en-Ciel apresenta mais de 10 masmorras, cada uma apresentando um mundo de jogo diferente! Você conhecerá e colecionará personagens diferentes em cada uma enquanto vê a história se desenrolar.\n\nCada masmorra é uma experiência roguelite própria, então você começará com um baralho básico e coletará cartas para criar combos e sinergias exclusivas para aquela masmorra. As regras mudarão até mesmo se você escolher uma dificuldade maior, mantendo cada exploração na masmorra renovada!\n\n\n■ Cada carta é um personagem próprio!\nCard-en-Ciel inclui mais de 300 cartas com personagens de videogames do universo, cada um com a própria personalidade.\n\nCada carta é totalmente dublada, desde o momento em que você a ganha até o momento em que usa suas habilidades especiais em batalha. Elas até reagirão quando você estiver indo bem ou com problemas, e conversarão com os amigos e inimigos enquanto estiverem ociosas! Os personagens das suas cartas ganham vida graças ao \"Sistema de Estudo de Conexões\" do Card-en-Ciel.\n\nAlém dos personagens do jogo no universo, os personagens dos jogos da INTI CREATES também aparecem nas cartas!\n\n\n■ Musas poderosas oferecem seu apoio com 50 músicas exclusivas!\nCartas especiais com personagens \"Musas\" cantarão na batalha quando você atender aos requisitos, proporcionando efeitos poderosos além das habilidades normais das cartas.\n\n\n■ Aproveite a história completa!\nApós concluir uma masmorra, você terá acesso a mais 10 níveis de dificuldade. Esses modos difíceis não só fortalecem os inimigos, mas também adicionam novas regras que você pode até usar a seu favor para enfrentar os adversários mais difíceis.\n\nAlém do modo história, você pode lutar contra outros jogadores no modo JxJ em tempo real ou desafiar uma masmorra diária para subir no ranque on-line!",
-  "publisher": "INTI CREATES"
+  "publisher": "INTI CREATES",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.63248.14086091990885472.e93dcff6-9dcc-464d-8b09-e7baef4c445d.72e58ea9-adeb-45cc-9f48-8d2bb4cf13da",
+   "https://store-images.s-microsoft.com/image/apps.54353.14086091990885472.e93dcff6-9dcc-464d-8b09-e7baef4c445d.177513e4-ee70-4990-bd1e-9a1031a7bbac",
+   "https://store-images.s-microsoft.com/image/apps.9844.14086091990885472.e93dcff6-9dcc-464d-8b09-e7baef4c445d.48c9a3a0-e60e-4472-ae84-27bc022a48a4",
+   "https://store-images.s-microsoft.com/image/apps.31637.14086091990885472.e93dcff6-9dcc-464d-8b09-e7baef4c445d.6deb06db-a5ae-4ec1-8aa1-e82d819525b7",
+   "https://store-images.s-microsoft.com/image/apps.15157.14086091990885472.e93dcff6-9dcc-464d-8b09-e7baef4c445d.f6f5d53b-cf66-4ac9-8793-8baf2955d741",
+   "https://store-images.s-microsoft.com/image/apps.43947.14086091990885472.e93dcff6-9dcc-464d-8b09-e7baef4c445d.947c7518-3971-484e-af25-48571687f454"
+  ],
+  "features": [
+   "Multijogador online (2-2)",
+   "4K Ultra HD",
+   "Um jogador",
+   "60fps+",
+   "120fps",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 4020441088,
+  "read": true
  },
  "9PDL8JKWZ2PC": {
   "description": "A Deluxe Edition de Silver Pines inclui a Trilha Sonora Original o Livro de Ilustrações de Silver Pines!\n\nTrilha Sonora Original de Silver Pines\nAproveite ao máximo seu tempo na cidade de Silver Pines com a trilha sonora original de Silver Pines, composta por Karl Flodin. Este álbum conta com 91 músicas originais do jogo.\n \nLivro de Ilustrações de Silver Pines\nMergulhe nos bastidores de Silver Pines com o livro de ilustrações de Silver Pines. Veja como a arte de Silver Pines tomou forma durante o desenvolvimento do jogo. O livro de ilustrações contém esboços de personagens, comentários de nossos artistas, artes conceituais da cidade, cenários e muito mais.\n\nEncontre Eddie Velvet. \n\nO detetive particular Red Walker chega a Silver Pines, um lugar abandonado e esquecido no meio do nada, com a tarefa de encontrar Eddie Velvet, um músico que desapareceu. Conforme o caso revela um passado sombrio, Walker logo se vê em um pesadelo estranho, fora do seu controle.\n\nUm Momento que Dura para Sempre \nEmbarque em uma jornada atmosférica, repleta de suspense. Assobrada por sombras do passado, Silver Pines aguarda para revelar seus segredos sombrios.\n\nJogabilidade de horror de sobrevivência\nUma declaração de amor ao horror de sobrevivência clássico. Lute ou evite os horrores da cidade enquanto vasculha recursos e soluções para os enigmas que bloqueiam seu caminho.\n\nNavegação em estilo “Metroidvania\nEntre muitas portas trancadas e caminhos escondidos, cada curva guarda uma pista secreta, um recurso ou alguma outra coisa espreitando no escuro. Com ferramentas e armas melhores, cada vez mais partes da cidade ficam acessíveis.\n\nAção visceral e fundamentada\nOs horrores da cidade incluem uma grande variedade de monstros desafiadores e chefes gigantes que tornam cada encontro tenso e perigoso.\n\nGerencie seus recursos\nO espaço no inventário é limitado. Procure itens em toda parte, pois cada bala, frasco de remédio e melhoria conta.",
@@ -415,6 +963,25 @@
    "Otimizado para o Xbox Series X|S"
   ],
   "size": 6856368128,
+  "read": true
+ },
+ "9PDQ4ZP363LJ": {
+  "description": "Aclamado por sua fidelidade por equipes reais de trabalho de solo, o AirportSim é um simulador do trabalho de solo aeroportuário com visuais e operações realistas, aviões e veículos licenciados, aeroportos reais e condições meteorológicas dinâmicas graças aos dados do sistema METAR. Divirta-se realizando tarefas a sós ou com os amigos e desfrute de uma experiência inesquecível.\n\nÉ tanta coisa para fazer!\nDivirta-se com tarefas realistas, desenvolvidas com base em conhecimento documentado e entrevistas com profissionais aeroportuários de verdade:\n- Follow Me: orientação de aeronaves\n- Sinalização\n- Estacionamento de aeronaves\n- Conexão da GPU\n- Abastecimento\n- Transporte de bagagens\n- Usos da ponte de embarque\n- Comissaria...\n- e mais\n\nAeroportos reais\nQuatro aeroportos de verdade que visitamos e replicamos cuidadosamente, com foco em elementos como a configuração do solo, o estacionamento dos aviões, linhas e números dos portões, tudo de modo realista. Você pode seguir mapas de aviação reais para se orientar!\n\nModos de jogo\nEm AirportSim, você terá acesso vários modos de jogo: \n- Cenário: modo planejado com base em planos de voo, condições climáticas predefinidas e tarefas sequenciais requeridas.\n- Desafio: acha que é capaz de lidar com tudo e mais um pouco? Teste suas habilidades aeroportuárias e tente ficar com o recorde!\n- Cooperação: juntos vocês podem fazer — e se divertir — mais! Convide seus amigos para uma aventura em um dos aeroportos movimentados.\n- Modo livre: sem regras, explore os aeroportos a seu bel prazer, veja as partidas e chegadas, ou bote as mãos na massa. Você decide!",
+  "publisher": "Iceberg Interactive",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.37734.14145438528550207.013e00fa-2552-401d-a4c1-7eed8078a088.2de9aed0-f2a0-4068-9d1b-13e3d8c5258f",
+   "https://store-images.s-microsoft.com/image/apps.42900.14145438528550207.013e00fa-2552-401d-a4c1-7eed8078a088.e4425c00-aa21-46e4-9225-fbf6bdced1cd",
+   "https://store-images.s-microsoft.com/image/apps.4209.14145438528550207.013e00fa-2552-401d-a4c1-7eed8078a088.dace84a0-577a-4b20-83b6-28bff228925e",
+   "https://store-images.s-microsoft.com/image/apps.50929.14145438528550207.013e00fa-2552-401d-a4c1-7eed8078a088.e955e929-162f-46eb-995a-91987dc58fe4",
+   "https://store-images.s-microsoft.com/image/apps.18626.14145438528550207.013e00fa-2552-401d-a4c1-7eed8078a088.32a37d6f-7d27-4ae5-8e5c-ab9465a30049",
+   "https://store-images.s-microsoft.com/image/apps.61835.14145438528550207.013e00fa-2552-401d-a4c1-7eed8078a088.b302c897-4818-4cb7-8260-dc4c4dedb9e6"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-4)",
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 2079436800,
   "read": true
  },
  "9PGC82V0DXFS": {
@@ -439,9 +1006,110 @@
   "size": 143913709568,
   "read": true
  },
+ "9PGG5GF9326C": {
+  "description": "TORNA-TE GIGANTIC! O ORIGINAL MOBA DE TIROS COM HERÓIS ESTÁ DE VOLTA! \r\n\r\nGIGANTIC: RAMPAGE EDITION é a versão premium e definitiva de GIGANTIC, o MOBA de tiros 5v5 em que os confrontos entre heróis te oferecem uma experiência multijogador em equipas dinâmica e empolgante, para fãs de ambos os géneros. Tens uma grande diversidade de heróis únicos por onde escolher, todos com um conjunto de habilidades que podes melhorar. Junta-te a mais quatro jogadores, cumpre missões e derruba o poderoso Guardian da equipa adversária, enquanto evitas que façam o mesmo ao teu. GIGANTIC: RAMPAGE EDITION inclui um novo modo de jogo, partidas multiplataforma, novos heróis, novos mapas e melhorias na jogabilidade, tudo para dar aos fãs do original a maior e mais completa experiência de GIGANTIC de sempre e, ao mesmo tempo, cativar novos jogadores com um mundo divertido cheio de ação, tiros e heróis. \r\n\r\nCARATERÍSTICAS: \r\nTODO O CONTEÚDO DO GIGANTIC ORIGINAL E MUITO MAIS! \r\n\r\nUMA INCRÍVEL SELEÇÃO DE HERÓIS - Além dos 23 do jogo original, terás novos heróis à tua disposição, todos com o seu próprio conjunto de habilidades ofensivas, defensivas e finalizadoras. Escolhe um herói, junta-te a uma equipa e entra em combates 5v5 pelo domínio total! \r\n\r\nNOVOS HERÓIS: \r\nROLAND - Um homem duro de roer que perdeu um braço, mas ganhou um alcance sem precedentes. \r\nKAJIR - Um felino de reflexos rápidos com um gosto especial por duelos em becos e ruas apertadas. \r\n\r\nMAPAS ENORMES E COMPLEXOS - Atira sobre tudo o que vês em campos de batalha enormes neste mundo vibrante e divertido, habitado por criaturas que te ajudarão em combate, como os gigantescos Guardians! \r\n\r\nNOVOS MAPAS: \r\nPICARO BAY -   Um campo de batalhas rápidas à beira-mar com verticalidade, vielas apertadas e um navio pirata. \r\nHEAVEN’S WARD – Uma região altamente industrializada com uma central elétrica antiga, armazéns e fábricas repletas de cantos e recantos para gáudio dos jogadores. \r\n\r\nPERSONALIZAÇÃO E PROGESSÃO DE HERÓIS - Dá um toque pessoal ao teu herói favorito de GIGANTIC! Cria e personaliza o equipamento e armas dos heróis que melhor combinam com o teu estilo de jogo. Desbloqueia vários visuais para armas e heróis, incluindo visuais exclusivos desta nova edição, assim como conteúdo adicional para o teu herói ao progredir no jogo! \r\n\r\nMODOS DE JOGO:  \r\nRUSH – Um modo de jogo frenético mais acessível e cheio de ação, que permite a todos os jogadores desfrutar de GIGANTIC de forma mais intuitiva. \r\nCLASH – O modo original da versão clássica de GIGANTIC está de volta, com combates em equipa ainda mais épicos e empolgantes onde a estratégia é vital. \r\nCUSTOM – Cria os teus próprios combates épicos. Escolhe um mapa e enfrenta os teus amigos para aperfeiçoar as tuas habilidades no campo de batalha, ou fica a assistir enquanto os outros combatem. \r\n\r\nPARTIDAS MULTIPLATAFORMA ENTRE CONSOLAS E PC \r\nForma uma equipa e entra em combates épicos com os teus amigos através de múltiplas plataformas. \r\n\r\nCONTEÚDO DE PÓS-LANÇAMENTO GRATUITO: \r\nApós o lançamento da RAMPAGE EDITION, terás acesso um modo de classificações e novos visuais para heróis, através de atualizações gratuitas.",
+  "publisher": "Arc Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.24285.14186146097487224.a177411c-2e29-4441-9ac7-5ba4f0fef7c4.75cb9f67-9b84-44e2-ab82-286032c18463",
+   "https://store-images.s-microsoft.com/image/apps.3314.14186146097487224.a177411c-2e29-4441-9ac7-5ba4f0fef7c4.56d0d97d-fb4f-4b71-9fef-4d7e4731a5bb",
+   "https://store-images.s-microsoft.com/image/apps.62252.14186146097487224.a177411c-2e29-4441-9ac7-5ba4f0fef7c4.c26cc44e-9af1-474b-a638-705b40de71c7",
+   "https://store-images.s-microsoft.com/image/apps.10750.14186146097487224.a177411c-2e29-4441-9ac7-5ba4f0fef7c4.11327468-3957-4da3-85d2-89b323a769be",
+   "https://store-images.s-microsoft.com/image/apps.36127.14186146097487224.a177411c-2e29-4441-9ac7-5ba4f0fef7c4.8457fbc0-18ef-4836-8f67-05c51c435546",
+   "https://store-images.s-microsoft.com/image/apps.31220.14186146097487224.a177411c-2e29-4441-9ac7-5ba4f0fef7c4.77e881de-2f3a-472b-b400-e6a77aa73b85"
+  ],
+  "features": [
+   "Multijogador online (10-10)",
+   "Multijogadores entre plataformas do Xbox",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 19012157440,
+  "read": true
+ },
  "9PJLN214RTKQ": {
   "description": "O começo de tudo.\n\nUm remake do jogo METAL GEAR SOLID 3: SNAKE EATER, de 2004, com mesma história envolvente e o mesmo mundo cativante, agora com gráficos novíssimos e áudio 3D, que aprimora a atmosfera de selva. Prepare-se para a experiência definitiva de furtividade de sobrevivência.\n\nTudo aquilo que você adora e muito mais\nA história, os personagens, a dublagem, a jogabilidade e a música que criaram a sensação original estão de volta, refeitos para os consoles modernos. Este salto evolutivo dá nova vida a cada cena e reconstrói cada canto do mundo.\n\nRetratos autênticos da vida real\nO sistema de dano de batalha foi aprimorado, com o desgaste das roupas de Snake, bem como hematomas e ferimentos de bala em seu corpo, refletidos em tempo real. Os ferimentos deixarão sua marca no corpo de Snake permanentemente, contando a história da jornada única de cada jogador no decurso do jogo.\n\nExperiências profundamente envolventes\nOs jogadores podem optar por um estilo de controle mais moderno e recém-adicionado. Esses controles intuitivos permitem que você se concentre totalmente no jogo e nas emoções envolventes da experiência de sobrevivência furtiva. Você também pode optar por jogar com um estilo de controle clássico que recria mais de perto a sensação do jogo original.\n\n\nModos de jogo adicionais:\n\n・SNAKE VS BOMBERMAN\nAssuma o controle de Snake e enfrente o Bomberman neste modo especial. Exploda tudo em cada fase!\n\n・FOX HUNT\nUm modo multijogador online totalmente novo, ambientado no mesmo mundo da história central. Este novo modo utiliza elementos de furtividade e sobrevivência para proporcionar uma jogabilidade emocionante, no estilo de esconde-esconde alternado.\n\n・Secret Theater\nEncontre latas de filme de 8mm, secretamente transportadas por soldados inimigos, para desbloquear versões humorísticas de certas cenas. Você pode encontrar cenas do Secret Theater original, além de vídeos recém-criados.\n*Secret Theatre será desbloqueado após o término do jogo.\n* As latas de filme carregadas pelos soldados podem ser coletadas durante o primeiro jogo.\n\n・GUY SAVAGE Δ\nO jogo de pesadelo \"Guy Savage\" está de volta em uma versão reimaginada que captura a essência do original, mas também oferece um visual novo e revigorado da PlatinumGames. Ative a sequência de pesadelo durante o jogo ou chegue ao fim do modo história inteiro para o desbloqueá-lo como modo bônus.\n*GUY SAVAGE Δ será desbloqueado quando você chegar ao fim do jogo.\n\n\n* Uma Digital Deluxe Edition do jogo também está disponível, listada separadamente. Tome cuidado para evitar transações duplicadas não intencionais.",
-  "publisher": "KONAMI"
+  "publisher": "KONAMI",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.43472.14284539721983751.be5b5e2d-d433-4fb7-b5e1-397819d27987.9aec1ad7-43b1-493e-a2a5-5e3552f26210",
+   "https://store-images.s-microsoft.com/image/apps.43472.13742279506125618.72ec69c0-0f9b-49c4-bf0b-674bd8975749.bb925b2a-dc79-479e-b345-fef6aa78a9a5",
+   "https://store-images.s-microsoft.com/image/apps.59557.14284539721983751.8ae816a8-2b51-4325-8e2c-ad5b564beefd.735bda98-0f36-4bf6-b1d8-70665dd8c806",
+   "https://store-images.s-microsoft.com/image/apps.59557.13742279506125618.72ec69c0-0f9b-49c4-bf0b-674bd8975749.1ba622f9-34e2-41ed-a270-439ffb4d0189",
+   "https://store-images.s-microsoft.com/image/apps.30429.14284539721983751.4a788a8d-0bcc-41c7-9285-bee17556b481.842440fd-1a82-4e9b-9528-2b982205846c",
+   "https://store-images.s-microsoft.com/image/apps.30429.13742279506125618.72ec69c0-0f9b-49c4-bf0b-674bd8975749.e7b9b023-3c10-4493-a5fd-60b6707fc543"
+  ],
+  "features": [
+   "Multijogador online (2-12)",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Dolby Atmos",
+   "Otimizado para o Xbox Series X|S",
+   "Xbox Play Anywhere"
+  ],
+  "size": 131741622272,
+  "read": true
+ },
+ "9PJXDM5ST3MJ": {
+  "description": "A vida de Dan nunca mais será a mesma após conhecer esta misteriosa jovem dama.\r\n\r\nParece que não pode haver profissão mais entediante no mundo do que um avaliador em uma casa de penhores. Mas um encontro com uma misteriosa jovem dama leva um avaliador por uma série de eventos estranhos, mudando a perspectiva inicial de Dan sobre sua profissão. Neste jogo, mergulhe em uma história intrincada, onde sonhos e realidade estão entrelaçados em um único todo. Onde, em algum momento, a própria realidade pode perder sua estabilidade.\r\n\r\nCaracterísticas do jogo:\r\n- Progressão não linear e reviravoltas inesperadas na trama\r\n- Estilo visual único\r\n- Música escrita especificamente para este jogo, permite que você transmita totalmente a atmosfera\r\n\r\n\"Edge of Reality\" é uma Novela Visual interativa. O final dependerá de suas escolhas.",
+  "publisher": "Sometimes You",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.22014.14273743099600457.38cfad8f-a57e-4701-9bc4-4779acfb809f.4d6a368a-db6f-4f00-b51a-aefed55bbbb5",
+   "https://store-images.s-microsoft.com/image/apps.23107.14273743099600457.38cfad8f-a57e-4701-9bc4-4779acfb809f.c29145f0-2905-4bbc-ae82-907b2394ea4a",
+   "https://store-images.s-microsoft.com/image/apps.54749.14273743099600457.38cfad8f-a57e-4701-9bc4-4779acfb809f.be86d305-710e-458e-9750-0c3f29d07706",
+   "https://store-images.s-microsoft.com/image/apps.64421.14273743099600457.38cfad8f-a57e-4701-9bc4-4779acfb809f.30275bec-8448-4c68-95fb-73c970a54b34",
+   "https://store-images.s-microsoft.com/image/apps.46414.14273743099600457.38cfad8f-a57e-4701-9bc4-4779acfb809f.44de3165-cb3f-4337-a765-7cf886596408",
+   "https://store-images.s-microsoft.com/image/apps.65004.14273743099600457.38cfad8f-a57e-4701-9bc4-4779acfb809f.f13cb5f0-8a76-4bb4-a53f-ccfef0eef7dd"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 1675997184,
+  "read": true
+ },
+ "9PLD4LD46HKJ": {
+  "description": "Nota: Este jogo é um trabalho em andamento. Ele pode ou não ser alterado ao longo do tempo e não pode ser liberado como um produto final. Compre somente se você estiver confortável com o estado atual do jogo inacabado.\r\n\r\nContinue indo em frente. O mundo está morrendo neste MMO de sobrevivência nômade. Construa bases móveis e viaje para novas terras, crie clãs e lute por território. Os recursos se esgotam rapidamente, então empunhe sua espada e seja um pirata, vasculhando e fazendo trocas para se manter vivo.\r\n\r\nDetalhes completos sobre o status mais recente do jogo, como você pode fazer comentários e relatar problemas podem ser encontrados em https://lastoasis.gg/",
+  "publisher": "Donkey Crew",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.14041.14319612075993533.3ce29a35-679f-4cf4-9e3d-9a4477022638.3061d4ba-9d76-41c9-a0b4-f52ad33e487e",
+   "https://store-images.s-microsoft.com/image/apps.40627.14319612075993533.70cd074e-ea9e-44d6-b137-dcaf4dbe10af.3ed67fa0-6628-4ae2-b871-2dad4bee5e9e",
+   "https://store-images.s-microsoft.com/image/apps.38796.14319612075993533.3ce29a35-679f-4cf4-9e3d-9a4477022638.15673353-e2d1-4665-ba06-39a9c9b5a5d6",
+   "https://store-images.s-microsoft.com/image/apps.18555.14319612075993533.70cd074e-ea9e-44d6-b137-dcaf4dbe10af.9a73200d-01ce-43bd-9eb8-577700b34f3d",
+   "https://store-images.s-microsoft.com/image/apps.8285.14319612075993533.70cd074e-ea9e-44d6-b137-dcaf4dbe10af.27d391b7-6973-4592-8553-4b50d5414545",
+   "https://store-images.s-microsoft.com/image/apps.62457.14319612075993533.70cd074e-ea9e-44d6-b137-dcaf4dbe10af.c4ad34e0-faa1-4f37-82e0-5f8d0202ca6b"
+  ],
+  "features": [
+   "Multijogador online (2-100)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD"
+  ],
+  "size": 13533437952,
+  "read": true
+ },
+ "9PLSLSHLS1R3": {
+  "description": "Depois de se afastar do voleibol, Kaito retorna à quadra com um desejo ardente no coração.\nEle quer perseguir seu sonho mais uma vez.\nDesta vez, para se tornar um jogador profissional.\n\nEm **Beautiful Sakura: Volleyball 2**, Kaito reencontra três garotas fortes e inesquecíveis.\nMichiko, sua rival apaixonada que compartilha seu amor pela competição intensa.\nYuuki, disciplinada e atenta, que o desafia a ficar mais forte a cada manhã.\nE Hikari, confiante e imprevisível, capaz de transformar cada partida em algo pessoal.\n\nÀ medida que os treinos de verão se tornam mais intensos, as emoções também se elevam.\nRivalidades se aprofundam.\nSentimentos se complicam.\nKaito precisará escolher entre sua ambição e os corações que pode acabar machucando.\n\nEle conseguirá alcançar o nível profissional.\nOu perderá algo ainda mais precioso no caminho.",
+  "publisher": "Cropware",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.31384.14306926062679774.58c5df79-de7d-4cf1-bcb2-926fb4404d33.5a5584ec-30fe-45a8-bafb-280c00bfeb38",
+   "https://store-images.s-microsoft.com/image/apps.2560.14306926062679774.58c5df79-de7d-4cf1-bcb2-926fb4404d33.5b56405f-6007-4c03-ba65-cf1748415c9c",
+   "https://store-images.s-microsoft.com/image/apps.45489.14306926062679774.58c5df79-de7d-4cf1-bcb2-926fb4404d33.0cf20d2d-82f0-49ca-ad5b-be02712c2451",
+   "https://store-images.s-microsoft.com/image/apps.14389.14306926062679774.58c5df79-de7d-4cf1-bcb2-926fb4404d33.51ffe005-06f0-4a1d-94ee-71c62acecc80",
+   "https://store-images.s-microsoft.com/image/apps.55539.14306926062679774.58c5df79-de7d-4cf1-bcb2-926fb4404d33.467b6841-f48a-452c-a6a9-8e32f813f24e",
+   "https://store-images.s-microsoft.com/image/apps.47227.14306926062679774.58c5df79-de7d-4cf1-bcb2-926fb4404d33.2eb56b5e-2acc-4a08-ab3c-5f20de996459"
+  ],
+  "features": [
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 5019709440,
+  "read": true
+ },
+ "9PNHW2MSSQ80": {
+  "description": "Um Guerreiro que Vale Mil Reforjado.\n\nUm regresso marcante de DYNASTY WARRIORS 3 e DYNASTY WARRIORS 3: Xtreme Legends, que estabeleceu a base de toda a série. O elenco completo inclui mais de 40 officers e inúmeros campos de batalha reconstruídos de forma impressionante com o Unreal Engine 5. Experimenta ação ainda mais divertida e emocionante enquanto dás tudo para alcançar o auge do combate 1 contra 1.000.\n\nSobre DYNASTY WARRIORS 3\n\nJoga como mais de 40 officers diferentes no mundo dos Três Reinos, enfrentando batalhas emocionantes e táticas de 1 contra 1.000 em vastos campos de batalha. \"DYNASTY WARRIORS 3\" foi o primeiro jogo na série \"DYNASTY WARRIORS\" com mecânicas que viriam a tornar-se um pilar da série, como True Musou Attacks, two-player simultaneous play e the officer development system. Também foi o primeiro jogo da série a vender mais de um milhão de cópias.\nA expansão \"DYNASTY WARRIORS 3: Xtreme Legends\" contém novas histórias para sete officers, incluindo Lu Bu, Meng Huo e Yuan Shao, assim como personalização de bodyguard , novas armas e quatro tipos de challenge modes, oferecendo ainda mais ação para desfrutar.\n\nNota: Um produto em separado chamado DYNASTY WARRIORS 3: Complete Edition Remastered Digital Deluxe Edition também existe. Cuidado para não fazeres compras em duplicado.\nNota: As capturas de ecrã são retiradas de uma versão em desenvolvimento e poderão ser diferentes do produto final.\n\n©KOEI TECMO GAMES CO., LTD. All rights reserved.",
+  "publisher": "KOEI TECMO AMERICA"
  },
  "BNSDHDK45KBR": {
   "description": "Aproveite um dos mais amados jogos de cartas da nossa infância! Combine cartas por cor, número ou símbolo, jogue cartas de ação para animar as coisas e corra para ficar com a mão vazia primeiro. Lembre-se de gritar “UNO!” quando estiver com apenas uma carta!\n\nDispute partidas locais ou online com até 4 jogadores: acompanhe seu progresso em placares de líderes globais e semanais, suba de nível e ganhe Medalhas especiais para se exibir para oponentes!\n\nEscolha entre diversas das adoradas Regras da Casa: personalize seu jogo com opções como Penalização progressiva, Corte/Interceptação e Troca de mãos com 7. Você pode até combinar as regras para aumentar a diversão!\n\nCrie seu espaço de jogo único com o MyDesign: personalize sua experiência com tabuleiros coloridos, versos de cartas, música, avatares e muito mais. Desbloqueie novos itens ao jogar qualquer modo e crie o seu próprio mundo do UNO™!\n\nEntre em ação com recursos exclusivos: viva a emoção do Happy Hour, com o qual você pode jogar um DLC selecionado de graça durante períodos de tempo limitados, aproveitando novidades em todas as sessões de jogo. Não perca! Você pode aproveitar seu DLC favorito em um Happy Hour!\n\nE se você gostar da Twitch, pode curtir seus streamers favoritos usando a Extensão da Twitch interativa: agora você pode influenciar o jogo prevendo quem vencerá e votando em que carta será jogada ou que cor será escolhida!\n\nO jogo usa a tecnologia Smart Delivery que possibilita acessar o título no Xbox One e Xbox Series X|S.\n\nConexão à internet, conta Ubisoft, conta Microsoft e assinatura do Game Pass Ultimate ou Core (vendida separadamente) são necessárias para acessar as funções online e multijogador.",
@@ -466,11 +1134,44 @@
  },
  "BPN08ZDRPSFK": {
   "description": "Este jogo suporta Inglês, francês, italiano, alemão, espanhol e chinês.Nightmare from Below. A Hero from Within.                  The planet lies in ruin - cities crumbling, Man’s greatest works fallen. Humanity is cornered, nowhere to run. The Locust Horde has risen, and they won’t stop coming. They won’t stop killing.                  The Coalition is desperate for soldiers. The sick, the wounded, the imprisoned are all that remain. An inmate named Marcus Fenix, once left to die, is now charged with keeping humanity alive. He can take comfort in but one fact: The human race isn’t extinct. Yet.                  Features                  - “Take cover and return fire!” with the intuitive one - button cover system to blind fire, evade, flank, and ultimately destroy the nightmarish Locust Horde.                  - Lead your ragtag squad as Marcus Fenix, or recruit a friend to play squadmate Dominic Santiago and complete the full cinematic campaign cooperatively - online or off.                  - Dominate online in Human vs. Locust squad - based multiplayer. Este artigo não permite reembolsos. Para obter mais informações, consulte www.xbox.com/live/accounts.",
-  "publisher": "Microsoft"
+  "publisher": "Microsoft",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.40462.68631123789499032.6299bbb9-6778-40d5-965f-080b552baa15.023a32a7-5341-450b-a0e2-806f15cd16dd",
+   "https://store-images.s-microsoft.com/image/apps.5643.68631123789499032.6299bbb9-6778-40d5-965f-080b552baa15.21dae1f1-bfbf-48dc-9d05-65b24ee490be",
+   "https://store-images.s-microsoft.com/image/apps.3980.68631123789499032.6299bbb9-6778-40d5-965f-080b552baa15.fc0ffb60-5abb-48e2-aa9d-325e870084e3",
+   "https://store-images.s-microsoft.com/image/apps.56209.68631123789499032.6299bbb9-6778-40d5-965f-080b552baa15.b2b0eabd-8e83-4d96-b12f-cf1d02b6254f",
+   "https://store-images.s-microsoft.com/image/apps.44452.68631123789499032.6299bbb9-6778-40d5-965f-080b552baa15.e6f8f586-4d1a-41cb-8c63-ad38124e3783",
+   "https://store-images.s-microsoft.com/image/apps.36323.68631123789499032.6299bbb9-6778-40d5-965f-080b552baa15.5623c7e6-0798-4228-8f88-125f04d4ad15"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Cooperação online (2-2)",
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (2-8)",
+   "Multijogadores entre plataformas do Xbox",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Cooperação entre plataformas do Xbox"
+  ],
+  "size": 7738839040,
+  "read": true
  },
  "BPNN3P842DDS": {
   "description": "Perdido num navio de carga abandonado, você se vê sendo caçado por um dos terríveis predadores de Monstrum enquanto tenta achar um jeito de sair. Morreu, perdeu. Se matarem você no jogo, terá que começar tudo de novo. Como cada predador tem sua própria estratégia, habilidades e fraquezas, você deverá depender da astúcia para enganar o perseguidor no ambiente gerado de forma aleatória do navio. Você conseguirá sobreviver em Monstrum?",
-  "publisher": "SOEDESCO Publishing"
+  "publisher": "SOEDESCO Publishing",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.65356.68617876704638151.de437ab0-1473-4638-b15b-eb6335189d9a.33b3e8a7-12d3-4771-ac07-2d39fad90481",
+   "https://store-images.s-microsoft.com/image/apps.24030.68617876704638151.de437ab0-1473-4638-b15b-eb6335189d9a.8f940635-b75e-4cee-8f34-fe83b9ad7b31",
+   "https://store-images.s-microsoft.com/image/apps.38657.68617876704638151.de437ab0-1473-4638-b15b-eb6335189d9a.6de43e82-cff1-447d-b97e-a150a6e5c98b",
+   "https://store-images.s-microsoft.com/image/apps.36948.68617876704638151.de437ab0-1473-4638-b15b-eb6335189d9a.911e4126-9343-457d-9ae8-42eb65127cb4",
+   "https://store-images.s-microsoft.com/image/apps.15193.68617876704638151.de437ab0-1473-4638-b15b-eb6335189d9a.8a5ededc-6824-4598-98bd-6db04ae6043b",
+   "https://store-images.s-microsoft.com/image/apps.11586.68617876704638151.de437ab0-1473-4638-b15b-eb6335189d9a.7bb0a968-a012-47cc-ac99-e2404c3b6442"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 1611124736,
+  "read": true
  },
  "BQ9S8ZKCT3Q7": {
   "description": "Faz história com o lendário Mestre Assassino, Ezio Auditore da Firenze, nesta cativante coleção que inclui as campanhas para jogador individual e todos os DLC do Assassin’s Creed 2, do Assassin’s Creed Brotherhood e do Assassin’s Creed Revelations com grafismo melhorado. Podes ainda desfrutar de duas curtas, Assassin’s Creed Lineage® e Assassin’s Creed Embers™, para obteres a experiência mais completa.\r\n\r\nVive e respira como o famoso Ezio Auditore da Firenze. Aprende a trabalhar como um assassino e procura a vingança pela traição de que a tua família foi alvo. Viaja através da Itália do século XV em pleno Renascimento, visita a grande cidade de Roma e finalmente a Constantinopla do século XVI. Usa as roupas e as armas do teu pai, torna-te um líder e assume o comando de toda a Irmandade. Irás eventualmente seguir as pisadas do teu lendário mentor Altaïr, derrotar os teus inimigos mortais e revelar a verdade acerca do Credo.\r\n\r\nOs dados gravados dos jogos Assassin's Creed originais de Xbox360 não são compatíveis com The Ezio Collection.\r\nNão inclui o conteúdo multijogador.",
@@ -488,11 +1189,54 @@
  },
  "BQSCNS1T8PHQ": {
   "description": "Dead Cells coloca você no meio de um experimento alquímico que falhou, onde você deve descobrir o que está acontecendo em uma ilha extensa, mutável e aparentemente amaldiçoada. Combates difíceis mas justos, controles sensíveis, inimigos desafiadores, morte permanente, e é claro, o rolamento de emergência pra tirar você de qualquer sufoco. Tudo isso dá à luz um jogo de ação catártica e visceral.\r\n\r\nVivencie um Roguevania, uma mistura de um mundo interconectado, muitas opções de rumos e habilidades desbloqueáveis com a adrenalina que traz a ameaça da morte permanente. Sem checkpoints. Ou você vira o jogo em uma partida, ou tenta de novo. No entanto, você mantém algumas coisas no decorrer das tentativas; caminhos desbloqueados, acesso a novas fases, mutações, habilidades e armas.\r\n\r\nPor falar em armas, Dead Cells conta com dezenas de maneiras de matar seus inimigos. Uma grande variedade de espadas, arcos e feitiços, além de chicotes, granadas e torretas, cada uma com seu toque especial. Ainda tem mutações e pergaminhos que possibilitam que você personalize seu personagem de uma maneira diferente a cada partida.\r\n\r\nNo fim das contas, são as SUAS habilidades como jogador que importam! Roguelites incentivam a melhoria contínua, até que aquele obstáculo que parecia insuperável se torne um passeio no parque. Paciência, você vai melhorar!... esperamos.\r\n\r\n\r\nCaracterísticas:\r\n\r\nRogueVania: Exploração progressiva de um mundo interconectado, com a rejogabilidade de um rogue-lite e a adrenalina que traz a ameaça da morte permanente.\r\n\r\nAção em 2D tipo Dark Souls: Combates difíceis mas justos, a clássica esquiva com rolamento, mais de 90 armas e feitiços com jogabilidade única... Ação impiedosa junto com a ausência de qualquer rede de proteção aumenta a adrenalina de cada partida.\r\n\r\nProgressão não linear: Esgoto, Ossuário ou Muralhas? Depois de serem desbloqueadas, as habilidades permanentes possibilitam que você acesse novos caminhos para cumprir seu objetivo. Escolha um caminho de acordo com suas habilidades e equipamentos, seu modo de jogar ou apenas seu humor.\r\n\r\nExploração: Salas secretas, passagens ocultas, cenários encantadores. Aproveite a brisa nas torres e sinta o ar fresco batendo no rosto...",
-  "publisher": "Motion Twin"
+  "publisher": "Motion Twin",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.60409.68724117649475771.eac68952-84aa-42f0-875b-09de4c2ee208.913fab73-24b9-42b2-8e8f-152e8d18d381",
+   "https://store-images.s-microsoft.com/image/apps.50793.68724117649475771.eac68952-84aa-42f0-875b-09de4c2ee208.5b531ec6-5980-487b-a5cc-3b24a3c67b2c",
+   "https://store-images.s-microsoft.com/image/apps.41457.68724117649475771.eac68952-84aa-42f0-875b-09de4c2ee208.e8be0e86-674e-4151-aab8-141a5af4aaaa",
+   "https://store-images.s-microsoft.com/image/apps.27947.68724117649475771.eac68952-84aa-42f0-875b-09de4c2ee208.90ebebc1-7864-4223-90ac-a98635e2c5dc",
+   "https://store-images.s-microsoft.com/image/apps.31003.68724117649475771.eac68952-84aa-42f0-875b-09de4c2ee208.d0cdb551-05f7-4c98-8083-e547981bc5f1",
+   "https://store-images.s-microsoft.com/image/apps.10137.68724117649475771.eac68952-84aa-42f0-875b-09de4c2ee208.572e1736-9dd0-4884-b334-3488a3ae5b27"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 2688331776,
+  "read": true
  },
  "BQXN1S3V3FN9": {
   "description": "Mount & Blade: Warband é a entrada icónica na série que deu vida aos campos de batalha medievais, com o seu realista combate montado e o seu compreensivo sistema de batalha.\n\n•\tLivre gameplay. Podes deslocar-te livremente num universo com mais de uma centena de locais únicos, incluindo aldeias, castelos e vilas.\n•\tUma forma pioneira de combate a cavalo.\n•\tSistemas altamentente avançados e intuitivos de combate com espadas.\n•\tCombate a cavalo e a pé, usando uma ampla diversidade de armas medievais com caraterísticas únicas.\n•\tPodes tornar-te em tudo, desde um aventureiro solitário até ao líder de uma fação.\n•\tCulturas diversas, com tipos de tropas e equipamento únicos.\n•\tIA sofisticada irá desafiar-te em combate e nos teus planos estratégicos.\n•\tLiberdade de interação com centenas de personagens.\n•\tBatalhas em modo multiplayer com até 32 jogadores. Modos multiplayer incluem Jogo Mortal (Deathmatch), Jogo Mortal em Equipa (Team Deathmatch), Apanha a Bandeira (Capture the Flag), Conquista (Conquest), Batalha( Battle ), e Cerco (Siege).",
-  "publisher": "TaleWorlds Entertainment"
+  "publisher": "TaleWorlds Entertainment",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.30407.68855092471074906.68113374-545a-4a8c-a8a1-b1b61935df72.0844bfc8-a2f9-4cb6-8c3f-1bdc58a7ca26",
+   "https://store-images.s-microsoft.com/image/apps.48350.68855092471074906.68113374-545a-4a8c-a8a1-b1b61935df72.d884de44-fd39-40af-8d06-b3de38d957f3",
+   "https://store-images.s-microsoft.com/image/apps.59565.68855092471074906.68113374-545a-4a8c-a8a1-b1b61935df72.4886cad7-6c07-428f-a043-024543617b4e",
+   "https://store-images.s-microsoft.com/image/apps.16674.68855092471074906.68113374-545a-4a8c-a8a1-b1b61935df72.a2c8e1bd-2e20-4ca3-826f-8bc8e309480c",
+   "https://store-images.s-microsoft.com/image/apps.54158.68855092471074906.68113374-545a-4a8c-a8a1-b1b61935df72.3ffd8b9f-a10b-4fa6-8b70-befa5c4a7c15",
+   "https://store-images.s-microsoft.com/image/apps.59517.68855092471074906.68113374-545a-4a8c-a8a1-b1b61935df72.c08f4951-f052-4584-bba8-7c62fab28647"
+  ],
+  "features": [
+   "Multijogador online (2-64)"
+  ],
+  "size": 1402081280,
+  "read": true
+ },
+ "BR5BK5PNZKVH": {
+  "description": "Mais de 300 quilómetros de pistas recriadas com fidelidade e 58 carros históricos no rali!\nDesde lendas do passado, como o Stratos e o Celica, até preciosidades modernas, como o Citroën DS3 e C4.\n64 especiais, cinco circuitos Rallycross e a pista de Pikes Peak, onde podes atingir velocidades incríveis!\nRevisita os sucessos do nove vezes campeão mundial: 8 etapas para reviveres a sua carreira, desde 1998 até ao incrível recorde de Pikes Peak em 2013.",
+  "publisher": "Milestone S.r.l.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.21080.68934950184453040.9cc8e990-71a2-49b5-9681-0a91f8e9a1a3.5d3ccdf4-6c99-4b23-a76b-eabeeefc2995",
+   "https://store-images.s-microsoft.com/image/apps.487.68934950184453040.9cc8e990-71a2-49b5-9681-0a91f8e9a1a3.c756cdbe-cdc7-493a-9027-fd1fe7df61be",
+   "https://store-images.s-microsoft.com/image/apps.10816.68934950184453040.9cc8e990-71a2-49b5-9681-0a91f8e9a1a3.abc959e5-d9e4-4d02-bef7-148f2096c702",
+   "https://store-images.s-microsoft.com/image/apps.55001.68934950184453040.9cc8e990-71a2-49b5-9681-0a91f8e9a1a3.7e6bcb06-707a-4867-a25b-f60272b84fa8",
+   "https://store-images.s-microsoft.com/image/apps.60953.68934950184453040.9cc8e990-71a2-49b5-9681-0a91f8e9a1a3.8c1ad08f-751a-49cf-b85e-7be7e03b55d3",
+   "https://store-images.s-microsoft.com/image/apps.33139.68934950184453040.9cc8e990-71a2-49b5-9681-0a91f8e9a1a3.c64c154f-c345-484d-86a2-5b5652287b08"
+  ],
+  "features": [
+   "Multijogador online (2-16)"
+  ],
+  "size": 29336395776,
+  "read": true
  },
  "BRGPD72KHM3Q": {
   "description": "Redescubra este clássico, agora em 4K e 60 FPS no Xbox Series X|S.\n\nRestaure a ordem e construa a Cidade de Nova York depois de uma pandemia devastadora neste jogo de tiro tático de mundo aberto em terceira pessoa:\n\nCombate Tático\nMobilize-se contra inimigos em tiroteios intensos com cobertura onde o posicionamento inteligente e uso de utilidade vencem batalhas.\n\nProgressão Extensa de Equipamento\nSaqueie, fabrique e melhore armas e blindagem para criar o agente definitivo para o seu estilo de jogo.\n\nMundo Aberto Envolvente\nClima dinâmico, ciclos de dia/noite e ambientes urbanos realistas criam uma experiência envolvente de sobrevivência nas vizinhanças mais icônicas da Manhattan pós-apocalíptica.\n\nSolo ou Cooperativo\nEncare as missões da história solo ou online em equipe com até três outros agentes para jogabilidade cooperativa fluida.\n\nCenário Avançado Robusto\nLeve a sua composição ao limite e enfrente os desafios mais difíceis para obter equipamento com nível do cenário avançado. Teste seu agente em atividades de alto risco como a Zona Cega, um ambiente PvP e PvE onde os melhores saques e as maiores traições aguardam por você. \n\n\nTom Clancy’s The Division é um jogo exclusivamente online. É preciso ter uma conexão contínua com a internet para baixar e jogar.",
@@ -516,34 +1260,206 @@
  },
  "BRZ0KJF2QZ8F": {
   "description": "Masters of Anima é um jogo original de aventura que leva você a fundo no mundo mágico de Spark. Combata as forças malignas em batalhas cheias de ação e estratégia, onde as decisões táticas rápidas são vitais. Invoque e controle grandes exércitos de até 100 Guardiões, graças à jogabilidade intuitiva e inovadora.\r\n\r\nJogue como Otto, um aprendiz de Anima dotado de incríveis poderes e que aspira chegar a Mestre e finalmente casar com sua amada Ana, que é cativa do terrível Zahr e seus temíveis Golens! \r\n\r\nUse os poderes de Anima para invocar um exército de guardiões mágicos. Durante a aventura, aprenda a controlar novos tipos de Guardiões, cada um com habilidades úteis para explorar o mundo de Spark, além de derrotar chefes formidáveis pelo caminho. Adquira novos poderes para si e para os Guardiões, tornando-se o verdadeiro Master of Anima. \r\n\r\nSalve sua noiva e talvez até o mundo em sua luta!",
-  "publisher": "Focus Entertainment"
+  "publisher": "Focus Entertainment",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.62627.69449601028259878.3b764a1d-1891-435d-8ec2-b65bf56ac1c1.45e4d1ed-b907-4fba-aa98-d9d12300c63e",
+   "https://store-images.s-microsoft.com/image/apps.54124.69449601028259878.3b764a1d-1891-435d-8ec2-b65bf56ac1c1.f7171132-33e1-44bd-a3f8-d3e8a9eb9a22",
+   "https://store-images.s-microsoft.com/image/apps.50748.69449601028259878.3b764a1d-1891-435d-8ec2-b65bf56ac1c1.1af5c491-e65d-403c-a124-70f368d6b2fd",
+   "https://store-images.s-microsoft.com/image/apps.24746.69449601028259878.3b764a1d-1891-435d-8ec2-b65bf56ac1c1.a5db9c40-2c73-4356-ae99-1776b82e0cf7",
+   "https://store-images.s-microsoft.com/image/apps.43831.69449601028259878.3b764a1d-1891-435d-8ec2-b65bf56ac1c1.ad5f50df-ec44-4c07-9760-0f78de659f64",
+   "https://store-images.s-microsoft.com/image/apps.15057.69449601028259878.3b764a1d-1891-435d-8ec2-b65bf56ac1c1.82132d9d-40c0-4ed7-a795-8ccec6c58513"
+  ],
+  "size": 1807323136,
+  "read": true
  },
  "BSR5BPN8NMMJ": {
   "description": "Uma vez efetuada a compra, transfere este jogo selecionando o botão “Gerir” na página de detalhes do produto da tua consola.\n\nCall of Duty®: Advanced Warfare prevê os poderosos campos de batalha do futuro, em que tanto a tecnologia quanto as táticas evoluíram e geraram uma nova era de combate. Com um desempenho formidável, Kevin Spacey, vencedor do Oscar®, encarna Jonathan Irons – um dos homens mais poderosos do mundo – dando forma a essa visão assustadora da guerra no futuro\n\nPower Changes Everything.\n\nA Edição Digital Pro de Call of Duty®: Advanced Warfare inclui duas armas personalizadas, o exoesqueleto personalizado do Arsenal Avançado e a arma de energia concentrada EM1 Quantum. Também inclui o Passe de Temporada de Call of Duty®: Advanced Warfare, o mapa MJ bônus Atlas Gorge, o pacote de conteúdo digital Atlas, e o pacote de personalização da Edição Digital.",
-  "publisher": "Activision"
+  "publisher": "Activision",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.35097.69893236204139217.c5ea69cb-885e-45eb-ac81-87ddd0f973aa.6539f0c6-5627-4d7c-89e4-4dfc175b0f5e",
+   "https://store-images.s-microsoft.com/image/apps.34110.69893236204139217.c5ea69cb-885e-45eb-ac81-87ddd0f973aa.f47a734b-8f6a-453d-ad87-c5ab6f61890e",
+   "https://store-images.s-microsoft.com/image/apps.46348.69893236204139217.c5ea69cb-885e-45eb-ac81-87ddd0f973aa.8bc0420c-3c56-4e28-97b0-538b701d4c43",
+   "https://store-images.s-microsoft.com/image/apps.59404.69893236204139217.c5ea69cb-885e-45eb-ac81-87ddd0f973aa.361701f0-f441-4958-8dc6-35719590c441",
+   "https://store-images.s-microsoft.com/image/apps.13844.69893236204139217.c5ea69cb-885e-45eb-ac81-87ddd0f973aa.6ec42cee-8689-4428-91ce-46df384e39b2",
+   "https://store-images.s-microsoft.com/image/apps.60237.69893236204139217.c5ea69cb-885e-45eb-ac81-87ddd0f973aa.1323cab7-845f-4c81-a921-1277c97cb511"
+  ],
+  "size": 56914116608,
+  "read": true
+ },
+ "BSRKCPSS0QTD": {
+  "description": "A vida começa no cimo do primeiro pico, onde te espera o desafio duma montanha — desce-a … descobre-a … vence-a! Com todos novos eventos e descidas de estilo livre, acrobacias estonteantes e um elenco de personagens adaptáveis, o SSX 3 está à tua espera de ser conquistado.",
+  "publisher": "Electronic Arts",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.48089.69880908530250997.f6a60d88-7b36-41db-89cd-06fcb3c3f05f.a596e5bc-4b48-4c1e-b801-43b1ee61a512",
+   "https://store-images.s-microsoft.com/image/apps.46137.69880908530250997.f6a60d88-7b36-41db-89cd-06fcb3c3f05f.88ced7e0-1caa-4db2-acbc-e05c5e8d233d",
+   "https://store-images.s-microsoft.com/image/apps.63557.69880908530250997.f6a60d88-7b36-41db-89cd-06fcb3c3f05f.850e6e64-80a0-4725-9ccf-4be3d122359f",
+   "https://store-images.s-microsoft.com/image/apps.34831.69880908530250997.f6a60d88-7b36-41db-89cd-06fcb3c3f05f.2ed1c850-0b52-48d8-95b9-8dccb306cc84",
+   "https://store-images.s-microsoft.com/image/apps.59856.69880908530250997.f6a60d88-7b36-41db-89cd-06fcb3c3f05f.612fe581-71a7-4f53-a73b-2c4852257dde",
+   "https://store-images.s-microsoft.com/image/apps.8545.69880908530250997.f6a60d88-7b36-41db-89cd-06fcb3c3f05f.57b24333-dc39-4e3f-9a62-707f39e337ab"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-2)",
+   "Tela compartilhada/dividida"
+  ],
+  "size": 4002242560,
+  "read": true
+ },
+ "BWKH7FS0163X": {
+  "description": "SAMURAI SHODOWN V SPECIAL é um jogo de luta lançado pela SNK em 2004.\r\nReunindo 28 dos seus personagens favoritos, incluindo chefes do passado!\r\nO familiar Rage Explosion, o Concentration One Gauge e o Fatal Flash dos títulos anteriores da série ainda estão aqui, e você não pode perder a chance de derrotar seus oponentes em um único hit com o Desperate Techniques!\r\n\r\nA série \"ACA NEOGEO\" reproduziu fielmente muitas obras-primas clássicas do NEOGEO.\r\nOs jogadores podem alterar várias configurações do jogo, como a dificuldade do jogo, e também reproduzir a atmosfera das configurações de exibição de arcade naquele momento. Os jogadores também podem competir uns contra os outros de todo o mundo com suas altas pontuações.\r\nAproveite a obra-prima que criou uma geração para videogames.\r\n\r\n* Este título é baseado na versão MVS (NEOGEO para arcadas). Pode haver diferenças entre esta versão e as versões para o console NEOGEO doméstico e outros consoles domésticos.",
+  "publisher": "HAMSTER Corporation",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.52854.71540979335901601.05e18f0d-4535-47a6-b6c3-4a2d5da9f6c4.d2bd6477-ebf1-427d-a347-8dd0d6202a64",
+   "https://store-images.s-microsoft.com/image/apps.16467.71540979335901601.05e18f0d-4535-47a6-b6c3-4a2d5da9f6c4.5325882d-1691-4c51-974b-18175a564a75",
+   "https://store-images.s-microsoft.com/image/apps.42361.71540979335901601.05e18f0d-4535-47a6-b6c3-4a2d5da9f6c4.e56f6d4e-5709-4ad1-b9ce-be2bc703bf18",
+   "https://store-images.s-microsoft.com/image/apps.41777.71540979335901601.05e18f0d-4535-47a6-b6c3-4a2d5da9f6c4.8c719689-943a-4797-bfb3-594e0cf7ab00",
+   "https://store-images.s-microsoft.com/image/apps.46265.71540979335901601.05e18f0d-4535-47a6-b6c3-4a2d5da9f6c4.d080cd76-99a7-46a1-b969-8b421ffc84ce"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-2)",
+   "Um jogador",
+   "Xbox Play Anywhere"
+  ],
+  "size": 483471360,
+  "read": true
  },
  "BWTW7V0CMPPK": {
   "description": "Com um sistema de combate brutal, estilo artístico impressionante e uma história envolvente, Bloodforge lhe dá o poder de arrasar hordas de soldados demoníacos, adoradores fanáticos e os próprios deuses, usando os ferozes Ataques Mortais, investidas devastadoras de Runas e furiosas Combinações de Armas. Ajude a selar o destino de Crom e o destino do resto do mundo nesta história sombria e visceral de vingança, traição e sorte.",
-  "publisher": "Microsoft Studios"
+  "publisher": "Microsoft Studios",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.46389.71727236359668116.e7abdbaa-0213-4e0c-a157-d86d2513aaf6.406ed5bc-2578-4a8a-bd6c-467662bcd425",
+   "https://store-images.s-microsoft.com/image/apps.44414.71727236359668116.e7abdbaa-0213-4e0c-a157-d86d2513aaf6.c1aa2602-2fd9-4502-b2a7-9f9cb6136c7d",
+   "https://store-images.s-microsoft.com/image/apps.52515.71727236359668116.e7abdbaa-0213-4e0c-a157-d86d2513aaf6.2e6198f7-ac2c-423d-b6fb-3fe9392712c5",
+   "https://store-images.s-microsoft.com/image/apps.14355.71727236359668116.e7abdbaa-0213-4e0c-a157-d86d2513aaf6.fc46edf7-be41-4c85-a6b2-d0b797bff8f2",
+   "https://store-images.s-microsoft.com/image/apps.18683.71727236359668116.e7abdbaa-0213-4e0c-a157-d86d2513aaf6.43dc5046-02f2-4f9f-a971-117d38ceedfd",
+   "https://store-images.s-microsoft.com/image/apps.10396.71727236359668116.e7abdbaa-0213-4e0c-a157-d86d2513aaf6.3e20f717-06f5-4d34-adae-1139a9c6281e"
+  ],
+  "size": 2641862656,
+  "read": true
  },
  "BZ4T3D950PWZ": {
   "description": "Economize dinheiro em conteúdo para este jogo adquirindo o Conteúdo Deluxe Edition pode ser baixado da Xbox One Store, quando e como o conteúdo será lançado durante 2019.\r\n\r\nO universo está maior a cada dia! A Paradox Development Studio traz pela primeira vez o vasto gênero de estratégia para os consoles com Stellaris: Console Edition. Apresentando a mesma jogabilidade aprofundada, as raças alienígenas ricas e diversificadas, e a narrativa em expansão, Stellaris: Console Edition coloca a complexidade de toda uma galáxia nas pontas dos seus polegares. Seja explorando o desconhecido e descobrindo os mistérios do universo ou conquistando o espaço pela glória do seu império, os jogadores de consoles têm mais estratégias intergalácticas do que nunca reservadas para eles.\r\n\r\nStellaris: Console Edition Deluxe inclui ainda o Pacote Plantoids Species, o Pacote de História Leviathans e a Expansão Utopia, para o explorador que deseja encarar ainda mais desafios nessa aventura.\r\n\r\nO universo chegou aos consoles; agora depende de você decidir o que fazer com ele.\r\n\r\nPRINCIPAIS CARACTERÍSTICAS\r\n• Recursos dos grandes clássicos da estratégia para explorar vastas galáxias e exercitar a diplomacia com uma ampla variedade de raças alienígenas - tudo criado por meio do sistema de geração procedural, par garantir a diversidade na imensidão do universo.\r\n• Pacote Plantoids Species - Conheça uma nova variedade de seres neste pacote estético, que traz várias espécies vegetais com consciência que começaram a se ramificar por toda a galáxia, fixando as raízes de novas civilizações em novos planetas.\r\n• Pacote de História Leviathans - Encontre os misteriosos gigantes espaciais, desenterre seus segredos mais poderosos e reacenda uma antiga guerra de proporções galácticas.\r\n• Utopia - A primeira grande expansão para Stellaris, Utopia dá a você novas ferramentas para desenvolver seu império galáctico e garantir a felicidade do seu povo (seja uma raça de pássaros ou de cogumelos falantes). Construa megaestruturas imensas ou recolha pontos de unidade e adote tradições para desbloquear Privilégios de Ascensão que permitam abandonar a forma biológica para adotar a Evolução Sintética; ou ainda para desbloquear todo o potencial psiônico da sua espécie, através da Transcendência.",
-  "publisher": "Paradox Interactive"
+  "publisher": "Paradox Interactive",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.34469.64065148176557484.0e8fedb0-e20e-4869-904c-9398a7dd5709.568aad41-8071-47f1-a2c2-5abd38346822",
+   "https://store-images.s-microsoft.com/image/apps.63984.64065148176557484.0e8fedb0-e20e-4869-904c-9398a7dd5709.55e06bc4-c6f8-4478-b094-b9c69a69f5ae",
+   "https://store-images.s-microsoft.com/image/apps.52782.64065148176557484.0e8fedb0-e20e-4869-904c-9398a7dd5709.a8f6ef26-9951-4b44-abe4-f63f70f21741",
+   "https://store-images.s-microsoft.com/image/apps.54635.64065148176557484.0e8fedb0-e20e-4869-904c-9398a7dd5709.c6eea344-f4fc-405d-9e6e-40dda21f319c",
+   "https://store-images.s-microsoft.com/image/apps.12433.64065148176557484.0e8fedb0-e20e-4869-904c-9398a7dd5709.4f508a3d-914f-4389-8e1b-d76b37f4fb9a",
+   "https://store-images.s-microsoft.com/image/apps.15364.64065148176557484.0e8fedb0-e20e-4869-904c-9398a7dd5709.c02717dc-94a2-45cf-b251-7ab994a50573"
+  ],
+  "size": 16545193984,
+  "read": true
  },
  "C0GWTPD0S8S1": {
   "description": "Embarque em uma experiência de STAR WARS™ sem limites na saga de jogos HD de maior sucesso de todos os tempos.\r\n\r\nAvance por grupos de inimigos na Base Starkiller com o poder do seu sabre de luz.  Abra caminho pela selva em uma base rebelde oculta em Yavin 4 com os seus companheiros troopers e poderosos AT-STs.  Alinhe o seu esquadrão X-wing para um ataque contra um Destróier Estelar colossal da Primeira Ordem no espaço.  Ou assuma o papel de uma nova heroína de STAR WARS, Iden, uma soldada de elite das forças especiais imperiais; e descubra uma narrativa cativante para um jogador, que percorrerá trinta anos de sua história.\r\n\r\nExperimente os ricos e vívidos campos de batalhas multiplayer de STAR WARS durante as três eras: a saga inicial, a trilogia clássica e a nova trilogia.  Personalize e aprimore seus heróis, caças estelares ou troopers, cada um com as suas habilidades únicas de combate.  Monte tauntauns ou assuma o comando de tanques e speeders.  Derrube destróieres estelares do tamanho de cidades inteiras e use a força para provar o seu valor contra personagens icônicos, como Kylo Ren, Darth Maul e Han Solo, jogando como parte de uma experiência inspirada por 40 anos de filmes de STAR WARS.\r\n\r\nVocê pode ser o mestre da jornada do seu herói de STAR WARS.\r\n\r\nRECURSOS PRINCIPAIS:\r\nUm novo herói, uma nova história\r\nAssuma o papel de uma soldada de elite das forças especiais, igualmente letal em solo ou no espaço na nova campanha emocionante de STAR WARS™, narrada ao longo de 30 anos e que conecta os eventos entre os filmes STAR WARS™: O RETORNO DE JEDI™ e STAR WARS™: O DESPERTAR DA FORÇA™.\r\n\r\nO maior campo de batalha de STAR WARS\r\nUm universo multiplayer para STAR WARS sem igual em variedade e amplitude, no qual até 40 jogadores lutam como heróis icônicos, troopers autênticos de suas eras e pilotam uma série enorme de veículos de solo e ar na batalha que se expande pela galáxia.\r\n\r\nCombate espacial em escala galáctica\r\nO combate espacial foi repensado do zero para o STAR WARS™ Battlefront™ II, com manejo diferenciado, armas e opções de personalização.  Junte-se ao seu esquadrão e dance entre campos de asteroides, voe por Estaleiros Imperiais e derrube naves de combate enormes enquanto pilota caças estelares lendários em batalhas aéreas com até 24 jogadores e 40 inimigos controlados por IA.\r\n\r\nUnidos venceremos\r\nAlie-se a um amigo direto do conforto do seu lar no modo offline para dois jogadores com tela dividida.  Ganhe recompensas, personalize os seus troopers e heróis e leve os seus aprimoramentos com você para o campo de batalha multiplayer.\r\n\r\nDomine seu herói\r\nNão é apenas um herói icônico. É o seu herói.  Domine a sua arte com progressão de personagem personalizada.  Aprimore habilidades exclusivas de cada herói, classe trooper e caça estelar.  Use essas habilidades para adaptar e modificar os principais poderes do seu personagem, seja com efeitos ativos letais contra seus oponentes, amplificadores de status úteis ou assistência tática para contra-atacar qualquer inimigo no campo de batalha.\r\n\r\nHá condições e restrições.  Visite o site www.ea.com/games/starwars/battlefront/battlefront-2/disclaimers para mais detalhes.",
-  "publisher": "Electronic Arts"
+  "publisher": "Electronic Arts",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.48137.64256825846959382.44b5bc43-437a-4414-83ca-b41ba9e7764a.4388cdbe-63ab-4b86-b736-95eb070983d4",
+   "https://store-images.s-microsoft.com/image/apps.29225.64256825846959382.44b5bc43-437a-4414-83ca-b41ba9e7764a.8094d3de-c0b9-4b2e-b00a-61cf302f6ad5",
+   "https://store-images.s-microsoft.com/image/apps.33644.64256825846959382.44b5bc43-437a-4414-83ca-b41ba9e7764a.666e4132-d590-4a6e-8b2b-b663dd326023",
+   "https://store-images.s-microsoft.com/image/apps.48398.64256825846959382.44b5bc43-437a-4414-83ca-b41ba9e7764a.e579e5d0-01df-4c0a-b7d0-bdeff762d25c",
+   "https://store-images.s-microsoft.com/image/apps.31316.64256825846959382.44b5bc43-437a-4414-83ca-b41ba9e7764a.1f841abb-2bbd-4b2c-9af0-fd02d558e406",
+   "https://store-images.s-microsoft.com/image/apps.55025.64256825846959382.44b5bc43-437a-4414-83ca-b41ba9e7764a.ede0d616-50cb-4b97-9f9c-f47f43c2a8f5"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-2)",
+   "Multijogador online (8-40)",
+   "HDR10",
+   "Tela compartilhada/dividida"
+  ],
+  "size": 85664251904,
+  "read": true
+ },
+ "C1HGW6DMDKM9": {
+  "description": "\"Lute com fineza no retorno de Fighting Vipers, o clássico jogo de Sega Saturn da AM2. Escolha um dos nove estilosos personagens - incluindo Grace, a patinadora, e Raxel, o guitarrista metaleiro - e arrebente a roupa que serve de armadura do inimigo para maximizar o dano. Aproveite modos online totalmente novos para desafiar amigos ao redor do mundo.Destaques:Os 9 personagens originais, cada um com seu próprio figurino e hobbyArenas fechadas, que permitem ataques especiais na paredeModo Versus online para combates um a umModo de luta Online Room para até 6 jogadores\"",
+  "publisher": "SEGA",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.46459.64851349099009584.2fcf7f18-3502-4e93-878f-dcbf388556a6.ef560fc7-428d-40e4-8813-2d8cb3c4d38e",
+   "https://store-images.s-microsoft.com/image/apps.34007.64851349099009584.2fcf7f18-3502-4e93-878f-dcbf388556a6.c3813de3-10e5-4bf8-b38e-306fe27b2f9b",
+   "https://store-images.s-microsoft.com/image/apps.30512.64851349099009584.2fcf7f18-3502-4e93-878f-dcbf388556a6.cd713e89-ee39-456e-9cf9-23fdc67a8c42",
+   "https://store-images.s-microsoft.com/image/apps.18894.64851349099009584.2fcf7f18-3502-4e93-878f-dcbf388556a6.399e7f88-8692-4e7a-b4d5-95946e816cf3",
+   "https://store-images.s-microsoft.com/image/apps.35722.64851349099009584.2fcf7f18-3502-4e93-878f-dcbf388556a6.9b2ac020-59de-4027-ad85-f28471aea727",
+   "https://store-images.s-microsoft.com/image/apps.58605.64851349099009584.2fcf7f18-3502-4e93-878f-dcbf388556a6.b36251ee-0cad-4af2-9427-6e4eace91ab5"
+  ],
+  "size": 689414144,
+  "read": true
  },
  "C261457LCNMJ": {
   "description": "The Witcher 3: Wild Hunt — Remastered moderniza o RPG que definiu a geração com uma série de novidades e melhorias no visual, no desempenho, na jogabilidade e muito mais. Torne-se o caçador de monstros de aluguel Geralt de Rívia e viaje pelos devastados Reinos do Norte para encontrar sua filha adotiva, Ciri, antes que as forças espectrais dos Caçadores Selvagens tomem o incrível poder da jovem para si. O Remastered inclui as duas expansões aclamadas pela crítica — Hearts of Stone e Blood and Wine — para expandir ainda mais essa história lendária.\n \nExplore um mundo de fantasia sombria — Viaje pelos devastados Reinos do Norte e explore regiões ricas em detalhes, de cidades agitadas a ruínas antigas e esquecidas e vilarejos supersticiosos.\n \nViva uma história inesquecível — Atravesse o Continente em busca da filha adotiva de Geralt, Ciri, a Criança da Profecia, que está sendo implacavelmente perseguida pelos espectrais Caçadores Selvagens.\n \nDomine o arsenal de um bruxo — Encarne o Lobo Branco e mostre aos seus inimigos o que é ser um bruxo com uma grande variedade de espadas, poções, bombas, magias de combate e muito mais.\n \nModernizado e aprimorado — Aperfeiçoado com um sistema de habilidades reformulado, combate renovado, visuais aprimorados e muito mais, o Remastered é a forma definitiva de aproveitar este aclamado RPG.\n \nInclui as duas aclamadas expansões — Descubra outras aventuras inesquecíveis nas expansões Hearts of Stone e Blood and Wine. Viaje pelas regiões selvagens do Continente e para o nobre reino de Toussaint, onde novas histórias, personagens e escolhas aguardam.",
-  "publisher": "CD PROJEKT RED"
+  "publisher": "CD PROJEKT RED",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.9900.65858607118306853.fbb50b59-ac60-4f64-9908-5f89de905ebd.2afd6230-1e20-4145-a338-4db98a247b57",
+   "https://store-images.s-microsoft.com/image/apps.44324.65858607118306853.fbb50b59-ac60-4f64-9908-5f89de905ebd.21514a9c-9025-4e10-b80e-8125a6c4d519",
+   "https://store-images.s-microsoft.com/image/apps.50393.65858607118306853.fbb50b59-ac60-4f64-9908-5f89de905ebd.52a312f9-9bb0-4000-87e6-b38f36afc1c0",
+   "https://store-images.s-microsoft.com/image/apps.41454.65858607118306853.fbb50b59-ac60-4f64-9908-5f89de905ebd.d453710e-f3c7-4a1a-9f4f-0f029fa5e938",
+   "https://store-images.s-microsoft.com/image/apps.24489.65858607118306853.fbb50b59-ac60-4f64-9908-5f89de905ebd.b110fb13-e1ed-45f0-89a7-bf6a09d53426",
+   "https://store-images.s-microsoft.com/image/apps.50885.65858607118306853.fbb50b59-ac60-4f64-9908-5f89de905ebd.0c41f513-67a6-4952-8207-7051fa032990"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Ray Tracing",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 85526511616,
+  "read": true
+ },
+ "C291VFXS3PNG": {
+  "description": "Férias instantâneas em sua própria ilha tropical! Decore a ilha, divirta-se com as roupas, colete insetos, cultive plantas e ajude seus novos vizinhos. Com Castway Paradise você pode fazer o que quiser.",
+  "publisher": "Stolen Couch Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.64960.65306420740374149.2d26a2f0-7c9f-4484-8e51-a644c3ceacb9.cc9f96f5-4ea5-4ef2-a6dd-6c316d283977",
+   "https://store-images.s-microsoft.com/image/apps.10068.65306420740374149.2d26a2f0-7c9f-4484-8e51-a644c3ceacb9.ce4d8e76-7996-4422-b9f7-711e71ab9be9",
+   "https://store-images.s-microsoft.com/image/apps.48237.65306420740374149.2d26a2f0-7c9f-4484-8e51-a644c3ceacb9.a74302ce-228d-4f86-bb3d-ba522d1a8d43",
+   "https://store-images.s-microsoft.com/image/apps.46609.65306420740374149.2d26a2f0-7c9f-4484-8e51-a644c3ceacb9.cc9e9d16-407a-4435-b836-1d2488286591",
+   "https://store-images.s-microsoft.com/image/apps.33989.65306420740374149.2d26a2f0-7c9f-4484-8e51-a644c3ceacb9.73b7de3f-fb26-4c81-a3e9-8a4387660a74",
+   "https://store-images.s-microsoft.com/image/apps.64780.65306420740374149.2d26a2f0-7c9f-4484-8e51-a644c3ceacb9.6fe926a4-62af-4645-b13a-05ee94ec0cc4"
+  ],
+  "size": 746614784,
+  "read": true
+ },
+ "C2HCDG7L1469": {
+  "description": "BioShock: Legacy Collection inclui BioShock: Legacy Edition, BioShock 2: Legacy Edition e BioShock Infinite: Legacy Edition. Cada jogo da Legacy Edition inclui as atualizações da Legacy Edition listadas abaixo, bem como todos os DLCs pós-lançamento.\n\nAtualizações da Legacy Edition:\n• Colecionáveis de jornais e diários que expandem a história\n• Novas Conquistas\n• Suporte para 60 FPS em até 4K de resolução\n• Otimizações técnicas e melhorias na experiência de jogo\n\nRecompensas da Conta 2K:\n• Visuais de Arma \"Ouro Puro\" com a Conta 2K*\n• Visuais de Arma \"Munições Atemporais\" por inscrição na newsletter com a Conta 2K**\n\nExperimente os mundos visionários da premiada série BioShock com BioShock: Legacy Collection. Desça à metrópole submarina de Rapture em BioShock: Legacy Edition e BioShock 2: Legacy Edition, e ascenda à cidade voadora de Columbia em BioShock Infinite: Legacy Edition. Lute pela sua vida, derrote inimigos e explore distopias forjadas pela ambição humana descontrolada, seja nas profundezas do oceano ou acima das nuvens.\n\nInclui:\nBioShock: Legacy Edition\nAndrew Ryan imaginou Rapture como uma utopia de livre mercado, onde o artista não temeria o censor, e o cientista não estaria preso a uma moralidade mesquinha. Agora a cidade foi transformada em um pesadelo vivo. Em meio às ruínas encharcadas, Splicers viciados em ADAM caçam as Irmãzinhas que estão indefesas sem seus gigantescos guardiões Big Daddy. Sua sobrevivência depende de raciocínio rápido, armamento recuperado e poderes sobre-humanos concedidos por Plasmídeos que reescrevem o DNA. Para derrotar os horrores distorcidos de Rapture, você deve se tornar um deles.\n\nBioShock 2: Legacy Edition\nVeja através dos olhos do Sujeito Delta, um protótipo mutante de Big Daddy em uma missão de vida ou morte para resgatar sua Irmãzinha, Eleanor. O ano é 1968, e grande parte da sociedade fragmentada de Rapture se mobilizou para aderir a um culto coletivista liderado pela persuasiva Dra. Sofia Lamb. Use uma variedade de poderes plasmídeos novos e familiares, enfrente inimigos mais mortais e aventure-se além do interior art déco de Rapture até o fundo do oceano, tudo enquanto é caçado pela próxima geração de protetores bioengenheirados: as Big Sisters.\n\nBioShock Infinite: Legacy Edition\nPara se salvar de uma dívida que ameaça sua vida, o investigador particular Booker DeWitt deve se infiltrar na metrópole aérea de Columbia e resgatar Elizabeth, uma misteriosa mulher com o poder de rasgar o tecido da realidade. Ela está aprisionada desde a infância sob os olhares atentos do colossal Songbird, e seu captor, Zachary Hale Comstock, está convencido de que as habilidades dela realizarão sua visão do sonho americano. Voe pelos céus em Sky-Lines que desafiam a gravidade, empunhe uma variedade de armas de fogo e poderes extraordinários concedidos pelos tônicos de Vigor e una forças com Elizabeth em uma tentativa desesperada por salvação.\n\n* As recompensas de Visuais de Arma \"Ouro Puro\" exigem uma Conta 2K vinculada ao jogo. Uma por Conta 2K. Nulo onde proibido.\n** As recompensas de Visuais de Arma \"Munições Atemporais\" exigem a inscrição para receber boletins informativos e mensagens promocionais relacionadas à franquia BioShock da 2K e suas afiliadas usando sua Conta 2K. Uma por Conta 2K. Nulo onde proibido. Termos se aplicam.\n\n©2007 - 2026 Take-Two Interactive Software Inc. Publicado pela 2K. BioShock, BioShock 2, BioShock Infinite, 2K e logotipos relacionados são marcas comerciais da Take-Two Interactive Software, Inc. Todas as outras marcas e marcas comerciais são de propriedade de seus respectivos proprietários. Todos os direitos reservados.\n\nO uso deste produto requer o aceite do seguinte termo de licença de usuário final de terceiros: http://www.take2games.com/eula/",
+  "publisher": "2K"
  },
  "C596FKDKMQN7": {
   "description": "Outer Wilds é um mundo aberto misterioso sobre um sistema solar preso num loop temporal infinito.\r\n \r\nBoas-vindas ao Programa Espacial!\r\nVocê é o mais novo recruta do Outer Wilds Ventures, um programa espacial recém-lançado que busca por respostas num sistema solar estranho em constante evolução.\r\n \r\nMistérios do sistema solar...\r\nO que espreita no coração do sinistro Dark Bramble? Quem construiu as ruínas alienígenas na lua? O loop temporal infinito pode ser interrompido? As respostas esperam por você nas áreas mais perigosas do espaço.\r\n \r\nUm mundo que muda com o passar do tempo\r\nOs planetas de Outer Wilds estão repletos de locais ocultos que mudam com a passagem do tempo. Visite uma cidade subterrânea antes que seja engolida pela areia, ou explore a superfície de um planeta enquanto ele desmorona sob seus pés. Todos os segredos são protegidos por ambientes perigosos e catástrofes naturais.\r\n \r\nPegue seu equipamento de exploração intergaláctico\r\nColoque suas botas de exploração, verifique seus níveis de oxigênio e se prepare para explorar o espaço. Use diversos equipamentos únicos para analisar seus arredores, rastrear sinais misteriosos, decifrar escrituras alienígenas ancestrais e assar o marshmallow perfeito.",
-  "publisher": "Annapurna Interactive"
+  "publisher": "Annapurna Interactive",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.57940.67120997535715720.38c3e502-0019-4560-826e-634bbaf5cb4b.cb4bb21a-dfb9-4a21-a868-c790deb3ce19",
+   "https://store-images.s-microsoft.com/image/apps.28979.67120997535715720.38c3e502-0019-4560-826e-634bbaf5cb4b.bf424cc4-9077-4be6-bbde-dbbdc87728cc",
+   "https://store-images.s-microsoft.com/image/apps.40948.67120997535715720.38c3e502-0019-4560-826e-634bbaf5cb4b.6e043683-9270-4c42-acb1-3194136118af",
+   "https://store-images.s-microsoft.com/image/apps.30142.67120997535715720.38c3e502-0019-4560-826e-634bbaf5cb4b.3e67e41f-6678-493c-b6e8-1a02fffdec11",
+   "https://store-images.s-microsoft.com/image/apps.29923.67120997535715720.38c3e502-0019-4560-826e-634bbaf5cb4b.f40b94ef-0ab0-43d6-9e23-0c1ee52fc3b8",
+   "https://store-images.s-microsoft.com/image/apps.58155.67120997535715720.38c3e502-0019-4560-826e-634bbaf5cb4b.796f80bc-7162-44b5-8019-a53854489a90"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "Taxa de Atualização Variável",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente",
+   "Xbox Play Anywhere"
+  ],
+  "size": 12128882688,
+  "read": true
  },
  "C5KDXM27B23F": {
   "description": "Para jogar este jogo, você deve desativar o controle de conteúdo pelos pais. Torchlight é um jogo RPG de ação desenvolvido pelos criadores dos populares jogos Diablo e FATE.  Os jogadores podem jogar como personagens de três classes e aventurar-se além da segurança da cidade Torchlight em níveis aleatórios de calabouços com diversos monstros assustadores, encontrar inúmeros prêmios e completar missões. Os níveis aleatórios e o 'calabouço sem fim' destravado após a conclusão do jogo principal garantem uma experiência extensa de jogo.",
-  "publisher": "Microsoft Studios"
+  "publisher": "Microsoft Studios",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.17964.67240812470044264.09c15e8c-821c-4178-a3dd-4bd09f415942.1997ebd2-7e61-47ef-b5b9-aa2cae9914d6",
+   "https://store-images.s-microsoft.com/image/apps.43525.67240812470044264.09c15e8c-821c-4178-a3dd-4bd09f415942.9842ab83-fabd-43b5-a3fc-95fec923ef5f",
+   "https://store-images.s-microsoft.com/image/apps.60319.67240812470044264.09c15e8c-821c-4178-a3dd-4bd09f415942.3ae03e98-e4bf-4828-a4c3-9fb71aebfca8",
+   "https://store-images.s-microsoft.com/image/apps.24578.67240812470044264.09c15e8c-821c-4178-a3dd-4bd09f415942.374a58b5-53d2-4efa-b564-b807974c9d5c",
+   "https://store-images.s-microsoft.com/image/apps.15618.67240812470044264.09c15e8c-821c-4178-a3dd-4bd09f415942.cf730d28-9b08-4e42-9b52-7fa5c9c0034d",
+   "https://store-images.s-microsoft.com/image/apps.53127.67240812470044264.09c15e8c-821c-4178-a3dd-4bd09f415942.8b49fc4e-3536-4569-bda0-15658a5732e8"
+  ],
+  "size": 885288960,
+  "read": true
  }
 }
