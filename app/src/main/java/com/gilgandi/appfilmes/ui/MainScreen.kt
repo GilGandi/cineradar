@@ -339,7 +339,11 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, 
                     )
                 }
                 items(list, key = { it.jwId }) { t ->
-                    TitleCard(t, showAdded = false, saved = state.isSaved(t.detailsId), onToggleSave = { vm.toggleSave(t) }, modifier = Modifier.padding(horizontal = 12.dp)) { vm.open(t) }
+                    TitleCard(
+                        t, showAdded = false, saved = state.isSaved(t.detailsId), onToggleSave = { vm.toggleSave(t) },
+                        lead = t.reachedStreamingAt?.let { Tag("Chegou ao streaming", TagColors.streaming) },
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    ) { vm.open(t) }
                 }
             }
         }

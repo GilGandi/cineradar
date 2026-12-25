@@ -50,6 +50,7 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
             version = CACHE_VERSION,
             syncedThrough = (failed.lastOrNull { it >= recent }?.minusDays(1) ?: today).toString(),
             fullAt = if (isFull) today.toString() else cached?.fullAt,
+            listRules = if (isFull) ReleaseFeed.LIST_RULES else cached?.listRules ?: 0,
             pending = failed.map { it.toString() },
             refreshedAt = if (refreshed) today.toString() else cached?.refreshedAt,
             titleRules = if (refreshed) TITLE_RULES else cached?.titleRules ?: 0,

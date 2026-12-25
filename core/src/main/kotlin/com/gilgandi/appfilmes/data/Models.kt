@@ -56,6 +56,7 @@ data class Title(
     val ageCertification: String? = null, // classificação indicativa no Brasil: L, 10, 12, 14, 16, 18
     val offers: List<Offer> = emptyList(),
     val addedAt: String? = null, // dia em que chegou à primeira plataforma, contando aluguel e compra (lançamentos)
+    val streamingAt: String? = null, // filme: primeiro dia conhecido num streaming, mesmo que já desse para alugar antes
     val episodeAt: String? = null, // temporada que já estava no streaming: dia do último episódio novo
     val newEpisodes: Int? = null, // quantos episódios entraram em [episodeAt]
     val runtime: Int? = null, // minutos
@@ -119,8 +120,11 @@ data class Title(
     /** Dá para assistir em casa no Brasil: streaming, aluguel ou compra. */
     val available: Boolean get() = offers.any { it.isKnownType }
 
-    /** Dia da última novidade: episódio novo ou, sem ele, a chegada. */
-    val newsAt: String? get() = episodeAt ?: addedAt
+    /** Filme que primeiro só dava para alugar ou comprar: dia em que chegou a um streaming. */
+    val reachedStreamingAt: String? get() = streamingAt?.takeIf { kind == Kind.MOVIE && addedAt != null && it > addedAt && !paidOnly }
+
+    /** Dia da última novidade: episódio novo, chegada ao streaming depois do aluguel ou, sem eles, a chegada. */
+    val newsAt: String? get() = episodeAt ?: reachedStreamingAt ?: addedAt
 
     /** Id a abrir nos detalhes: para temporada, abre a série. */
     val detailsId: String get() = showJwId ?: jwId
@@ -140,6 +144,7 @@ data class DailyCache(
     val pending: List<String> = emptyList(), // dias recusados pelo JustWatch, para a próxima execução
     val refreshedAt: String? = null, // último dia em que notas, áudio e ofertas da lista foram conferidos
     val titleRules: Int = 0, // regra usada nos títulos: quando muda, a lista inteira é conferida de novo
+    val listRules: Int = 0, // regra do que entra na lista: quando muda, os 30 dias são pedidos de novo
 )
 
 /** Gêneros do JustWatch com o nome em português. */

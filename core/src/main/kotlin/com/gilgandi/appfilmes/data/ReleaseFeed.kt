@@ -15,6 +15,9 @@ object ReleaseFeed {
     /** Mesmo com atualização diária parcial, os 30 dias são conferidos de novo a cada 7 dias. */
     const val FULL_EVERY_DAYS = 7L
 
+    /** Muda quando muda o que entra na lista: os 30 dias são pedidos de novo, sem perder o que já se sabe. */
+    const val LIST_RULES = 1
+
     /**
      * Dias que faltam baixar. Sem cache (ou uma vez por semana) são os 30; no dia a dia, só de um dia
      * antes da última atualização até hoje, porque o último dia baixado ainda não tinha terminado, mais
@@ -24,7 +27,7 @@ object ReleaseFeed {
         val oldest = today.minusDays(DAYS - 1L)
         val synced = cached?.syncedThrough?.let(LocalDate::parse)
         val lastFull = cached?.fullAt?.let(LocalDate::parse)
-        val needsFull = synced == null || lastFull == null || lastFull.plusDays(FULL_EVERY_DAYS) <= today
+        val needsFull = synced == null || lastFull == null || cached.listRules != LIST_RULES || lastFull.plusDays(FULL_EVERY_DAYS) <= today
         val from = if (needsFull) oldest else maxOf(oldest, minOf(synced!!, today).minusDays(1))
         val pending = cached?.pending.orEmpty().toSet()
         return generateSequence(today) { it.minusDays(1) }.takeWhile { it >= oldest }.filter { it >= from || it.toString() in pending }.toList()
@@ -111,6 +114,13 @@ object ReleaseFeed {
         return items.map { t -> byId[t.jwId]?.let { combine(old = t, fresh = it, dubbedToday = today.toString().takeIf { _ -> t.jwId in known }) } ?: t }.map(::fixClaro)
     }
 
+    /** Primeiro dia de um filme num streaming. A Claro fica de fora: lá não dá para separar o aluguel da assinatura. */
+    private fun streamingDay(t: Title): String? = if (t.kind != Kind.MOVIE) null else
+        t.offers.filter { it.isStreaming && it.packageId != CLARO }.mapNotNull { it.dateCreated?.take(10) }.minOrNull()
+
+    /** Chave de [Title.streamingAt] entre as chegadas guardadas. */
+    private fun streamingKey(id: String) = "$id/streaming"
+
     /** O mesmo título em vários dias ou plataformas vira um só. [fresh] vence [old] nos dados. */
     private fun combine(old: Title, fresh: Title, dubbedToday: String?): Title {
         val lastEpisode = listOf(fresh, old).filter { it.episodeAt != null }.maxByOrNull { it.episodeAt!! }
@@ -122,6 +132,7 @@ object ReleaseFeed {
         val merged = fresh.copy(
             offers = offers,
             addedAt = arrival,
+            streamingAt = listOfNotNull(old.streamingAt, fresh.streamingAt, streamingDay(old), streamingDay(fresh)).minOrNull(),
             episodeAt = lastEpisode?.episodeAt,
             newEpisodes = lastEpisode?.newEpisodes,
             dubbedAt = old.dubbedAt ?: fresh.dubbedAt,
@@ -145,16 +156,24 @@ object ReleaseFeed {
         // A data guardada antes vale mais: o JustWatch pode trocar a dele depois.
         val dated = all.values.map { t ->
             val known = arrivals[t.jwId]
-            if (known != null && known < (t.addedAt ?: today.plusDays(1).toString())) t.copy(addedAt = known) else t
+            val streaming = listOfNotNull(arrivals[streamingKey(t.jwId)], t.streamingAt, streamingDay(t)).minOrNull()
+            val added = if (known != null && known < (t.addedAt ?: today.plusDays(1).toString())) known else t.addedAt
+            // Sem aluguel ou compra antes, a chegada já tinha sido a um streaming, e a data é que mudou.
+            val rented = t.offers.any { it.monetization in PAID_TYPES && (it.dateCreated ?: "9") < streaming.orEmpty() }
+            t.copy(addedAt = added, streamingAt = if (rented) streaming else listOfNotNull(streaming, added.takeIf { streaming != null }).minOrNull())
         }
         return recent(dated.map(::fixClaro), today)
     }
 
-    /** Guarda a primeira chegada de cada título, por pouco mais que os 12 meses em que ele pode ser lançamento. */
+    /** Guarda a primeira chegada de cada título e, dos filmes, a primeira a um streaming, por pouco mais que os 12 meses em que ele pode ser lançamento. */
     fun rememberArrivals(known: Map<String, String>, items: List<Title>, today: LocalDate): Map<String, String> {
         val oldest = today.minusDays(400).toString()
         val out = java.util.TreeMap(known.filterValues { it >= oldest })
-        for (t in items) t.addedAt?.let { d -> out[t.jwId] = minOf(out[t.jwId] ?: d, d) }
+        fun keep(key: String, day: String?) = day?.let { out[key] = minOf(out[key] ?: it, it) }
+        for (t in items) {
+            keep(t.jwId, t.addedAt)
+            keep(streamingKey(t.jwId), t.streamingAt)
+        }
         return out
     }
 

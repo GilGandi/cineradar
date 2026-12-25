@@ -55,6 +55,40 @@ class ReleaseFeedTest {
         assertTrue(feed(movie("b", rent), "2026-12-05").paidOnly)
     }
 
+    private fun rent(date: String) = offer("itu", date).copy(monetization = "RENT")
+
+    @Test fun `filme alugado ha meses volta a lista ao chegar ao primeiro streaming`() {
+        val hbo = offer("mxx", "2026-12-18")
+        val t = feed(movie("a", hbo, rent("2026-10-06")), "2026-12-18")
+        val out = ReleaseFeed.merge(emptyList(), listOf(t), today).single()
+        assertEquals("2026-10-06", out.addedAt)
+        assertEquals("2026-12-18", out.newsAt)
+        assertEquals("2026-12-18", out.reachedStreamingAt)
+        // Entrar em outro streaming depois, ou o JustWatch trocar a data, não muda o dia.
+        val known = ReleaseFeed.rememberArrivals(emptyMap(), listOf(out), today)
+        val later = feed(movie("a", offer("prv", "2026-12-22"), hbo.copy(dateCreated = "2026-12-21"), rent("2026-10-06")), "2026-12-22")
+        assertEquals("2026-12-18", ReleaseFeed.merge(listOf(out), listOf(later), today).single().newsAt)
+        assertEquals("2026-12-18", ReleaseFeed.merge(emptyList(), listOf(later), today, known).single().newsAt)
+        assertEquals("2026-12-18", ReleaseFeed.refresh(listOf(out), listOf(movie("a", hbo.copy(dateCreated = "2026-12-22"))), emptySet(), today).single().newsAt)
+    }
+
+    @Test fun `quem estreou direto no streaming nao volta quando a data muda ou ganha aluguel`() {
+        val first = ReleaseFeed.merge(emptyList(), listOf(feed(movie("a", offer("nfx", "2026-12-10")), "2026-12-10")), today)
+        val known = ReleaseFeed.rememberArrivals(emptyMap(), first, today)
+        val again = feed(movie("a", offer("nfx", "2026-12-22"), rent("2026-12-20")), "2026-12-22")
+        for (out in listOf(ReleaseFeed.merge(first, listOf(again), today), ReleaseFeed.merge(emptyList(), listOf(again), today, known))) {
+            assertNull(out.single().reachedStreamingAt)
+            assertEquals("2026-12-10", out.single().newsAt)
+        }
+    }
+
+    @Test fun `Claro e data desconhecida nao viram chegada ao streaming`() {
+        fun out(vararg o: Offer) = ReleaseFeed.merge(emptyList(), listOf(feed(movie("a", *o), "2026-12-22")), today)
+        assertEquals(emptyList<Title>(), out(offer("now", "2026-12-22"), rent("2026-10-06"))) // na Claro também é aluguel
+        assertNull(out(offer("nfx", "2026-12-22"), offer("now", "2026-12-10")).single().reachedStreamingAt)
+        assertEquals(emptyList<Title>(), out(offer("nfx", "2026-12-22"), offer("prv", "2000-07-14"), rent("2026-10-06")))
+    }
+
     @Test fun `Claro com loja e aluguel, e so com streaming continua assinatura`() {
         val claro = offer("now", "2026-12-22")
         val store = offer("itu", "2026-12-22").copy(monetization = "BUY", price = 29.9)
@@ -82,7 +116,7 @@ class ReleaseFeedTest {
         assertEquals("2026-12-10", out["a"]?.addedAt)
         assertEquals("2026-11-01", out["s-2"]?.addedAt)
         assertEquals("2026-12-22", out["s-2"]?.newsAt)
-        assertEquals(known, ReleaseFeed.rememberArrivals(known, out.values.toList(), today))
+        assertEquals(known + ("a/streaming" to "2026-12-10"), ReleaseFeed.rememberArrivals(known, out.values.toList(), today))
     }
 
     @Test fun `data desconhecida do JustWatch nao conta como chegada`() {
@@ -120,10 +154,11 @@ class ReleaseFeedTest {
     }
 
     @Test fun `no dia a dia baixa tres dias e uma vez por semana os trinta`() {
-        val yesterday = DailyCache("2026-12-21", 0, emptyList(), syncedThrough = "2026-12-21", fullAt = "2026-12-20")
+        val yesterday = DailyCache("2026-12-21", 0, emptyList(), syncedThrough = "2026-12-21", fullAt = "2026-12-20", listRules = ReleaseFeed.LIST_RULES)
         assertEquals(listOf("2026-12-22", "2026-12-21", "2026-12-20"), ReleaseFeed.daysToFetch(yesterday, today).map { it.toString() })
         assertEquals(30, ReleaseFeed.daysToFetch(null, today).size)
         assertEquals(30, ReleaseFeed.daysToFetch(yesterday.copy(fullAt = "2026-12-15"), today).size)
+        assertEquals(30, ReleaseFeed.daysToFetch(yesterday.copy(listRules = 0), today).size)
     }
 
     @Test fun `notifica dublados e series novas, e deixa os salvos para os avisos deles`() {
