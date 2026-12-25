@@ -77,6 +77,14 @@ data class Title(
             return cert in setOf("L", "AL", "LIVRE", "10", "ER")
         }
 
+    /** Classificação para mostrar: "Livre" ou "14 anos". O JustWatch também manda "A14", "AL" e códigos de outros países. */
+    val ageLabel: String?
+        get() = when (val cert = ageCertification?.uppercase()?.trim()?.let { if (it.matches(SELF_RATED)) it.drop(1) else it }) {
+            "L", "LIVRE" -> "Livre"
+            "6", "10", "12", "14", "16", "18" -> "$cert anos"
+            else -> null
+        }
+
     /** Produção brasileira: o áudio original já é em português. */
     val national: Boolean get() = isNational(productionCountries, originalTitle)
 
@@ -117,6 +125,9 @@ data class Title(
     /** Id a abrir nos detalhes: para temporada, abre a série. */
     val detailsId: String get() = showJwId ?: jwId
 }
+
+/** Autoclassificação da plataforma: "A14", "AL". */
+private val SELF_RATED = Regex("A(L|\\d+)")
 
 @Serializable
 data class DailyCache(
