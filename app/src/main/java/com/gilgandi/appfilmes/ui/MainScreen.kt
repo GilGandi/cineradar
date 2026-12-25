@@ -49,17 +49,19 @@ fun AppScreen(vm: MainViewModel, games: GamesViewModel, onAllowNotifications: ()
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    // Cada área volta como estava ao trocar.
-    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-    holder.SaveableStateProvider(if (inGames) "jogos" else "filmes") {
-        if (inGames) GamesScreen(games, onMovies = { games.setActive(false) }, onSettings = { showSettings = true }, onAbout = { showAbout = true }, snackbar = snackbar)
-        else MainScreen(vm, onAllowNotifications, onGames = { games.setActive(true) }, onSettings = { showSettings = true }, onAbout = { showAbout = true }, snackbar = snackbar)
+    AreaTheme(if (inGames) Area.GAMES else Area.MOVIES) {
+        // Cada área volta como estava ao trocar.
+        val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+        holder.SaveableStateProvider(if (inGames) "jogos" else "filmes") {
+            if (inGames) GamesScreen(games, onMovies = { games.setActive(false) }, onSettings = { showSettings = true }, onAbout = { showAbout = true }, snackbar = snackbar)
+            else MainScreen(vm, onAllowNotifications, onGames = { games.setActive(true) }, onSettings = { showSettings = true }, onAbout = { showAbout = true }, snackbar = snackbar)
+        }
+        if (showSettings) {
+            val state by vm.state.collectAsStateWithLifecycle()
+            SettingsDialog(state, vm, onDismiss = { showSettings = false }, onAllow = onAllowNotifications, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
+        }
+        if (showAbout) AboutDialog(onDismiss = { showAbout = false }) { vm.clearCache(); showAbout = false }
     }
-    if (showSettings) {
-        val state by vm.state.collectAsStateWithLifecycle()
-        SettingsDialog(state, vm, onDismiss = { showSettings = false }, onAllow = onAllowNotifications, onSaved = { msg -> scope.launch { snackbar.showSnackbar(msg) } })
-    }
-    if (showAbout) AboutDialog(onDismiss = { showAbout = false }) { vm.clearCache(); showAbout = false }
 }
 
 @Composable
@@ -156,35 +158,26 @@ private fun MainScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            Column {
-                TopAppBar(
-                    title = {
-                        Text(
-                            when (state.tab) {
-                                Tab.NEW -> "Lançamentos"
-                                Tab.SOON -> "Em breve"
-                                Tab.POPULAR -> "Populares no Brasil"
-                                Tab.SEARCH -> "Buscar"
-                                Tab.SAVED -> "Salvos"
-                            },
-                        )
-                    },
-                    actions = {
-                        if (state.tab == Tab.NEW || state.tab == Tab.SOON) {
-                            IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) {
-                                Icon(Icons.Filled.Refresh, "Atualizar agora")
-                            }
-                        }
-                        if (state.tab == Tab.POPULAR) {
-                            IconButton(onClick = { vm.loadChart(force = true) }, enabled = !state.chartLoading) {
-                                Icon(Icons.Filled.Refresh, "Atualizar agora")
-                            }
-                        }
-                        IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Configurações") }
-                        IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, "Sobre") }
-                    },
-                )
-                AreaSwitch(games = false) { if (it) onGames() }
+            val title = when (state.tab) {
+                Tab.NEW -> "Lançamentos"
+                Tab.SOON -> "Em breve"
+                Tab.POPULAR -> "Populares no Brasil"
+                Tab.SEARCH -> "Buscar"
+                Tab.SAVED -> "Salvos"
+            }
+            AreaTopBar(Area.MOVIES, title, onArea = { if (it == Area.GAMES) onGames() }) {
+                if (state.tab == Tab.NEW || state.tab == Tab.SOON) {
+                    IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) {
+                        Icon(Icons.Filled.Refresh, "Atualizar agora")
+                    }
+                }
+                if (state.tab == Tab.POPULAR) {
+                    IconButton(onClick = { vm.loadChart(force = true) }, enabled = !state.chartLoading) {
+                        Icon(Icons.Filled.Refresh, "Atualizar agora")
+                    }
+                }
+                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Configurações") }
+                IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, "Sobre") }
             }
         },
         bottomBar = {

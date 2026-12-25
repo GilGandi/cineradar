@@ -8,7 +8,7 @@ Versão atual: **2.1.0**
 
 ## O que faz
 
-O botão no alto troca entre **Filmes e séries** e **Jogos**.
+O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogos**, em verde. A cor vale para a tela inteira.
 
 ### Filmes e séries
 

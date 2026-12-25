@@ -11,10 +11,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import com.gilgandi.appfilmes.data.Prefs
 import com.gilgandi.appfilmes.notify.DailyNotification
 import com.gilgandi.appfilmes.ui.AppScreen
@@ -32,9 +28,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                AppScreen(vm, games, onAllowNotifications = ::allowNotifications)
-            }
+            AppScreen(vm, games, onAllowNotifications = ::allowNotifications)
         }
         if (savedInstanceState == null) openFrom(intent)
     }
