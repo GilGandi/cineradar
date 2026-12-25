@@ -182,11 +182,11 @@
   "publisher": "Playful Studios",
   "screenshots": [
    "https://store-images.s-microsoft.com/image/apps.41194.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.1fdeb798-a5ae-4b20-9757-16c4f162520d",
+   "https://store-images.s-microsoft.com/image/apps.15502.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.69f53d12-d89f-4089-94d7-773041fb83db",
    "https://store-images.s-microsoft.com/image/apps.10113.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.275c7e50-478b-4046-bbf5-4a454aacfa0d",
+   "https://store-images.s-microsoft.com/image/apps.15479.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.92b5f797-ae68-4962-932a-4b53432ea0b5",
    "https://store-images.s-microsoft.com/image/apps.5121.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.f0d3c9ad-806a-4144-841e-3135ea79940d",
-   "https://store-images.s-microsoft.com/image/apps.30654.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.f77953a4-420c-433b-b400-243cfe800982",
-   "https://store-images.s-microsoft.com/image/apps.54197.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.3b9bae3e-0cee-421f-995a-748bd6ec41b7",
-   "https://store-images.s-microsoft.com/image/apps.50869.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.97694960-bf9c-4101-8a2b-1fbd67e86915"
+   "https://store-images.s-microsoft.com/image/apps.41252.13867280688858311.8624d86c-7857-440e-9303-9897a29ba67e.520c02bc-e600-480c-95f3-ef121b4d26c2"
   ],
   "features": [
    "4K Ultra HD",
@@ -1373,6 +1373,35 @@
    "Tela compartilhada/dividida"
   ],
   "size": 12877357056,
+  "read": true
+ },
+ "9PM2KS8C83XM": {
+  "description": "Joga toda a série Outbreak neste incrível pacote de fim de ano! Desde o Outbreak original em 2D até à mais recente aventura cooperativa multijogador em 3D, Outbreak: Shades of Horror, podes experienciar a série Outbreak desde o seu início. Divirta-se com títulos arcade como Railbreak e Tailbreak, além do popular spin-off DINOBREAK. Joga toda a série com um amigo no modo cooperativo multijogador opcional.\n\nEste pacote está disponível por tempo limitado, apenas até 7 de janeiro de 2026.",
+  "publisher": "Dead Drop Studios LLC",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.27912.14306097179840432.39fb8156-3912-49bd-b6dd-3f282988478b.4aeec5c1-b54a-4af6-b454-079a7b5f4138",
+   "https://store-images.s-microsoft.com/image/apps.41952.14306097179840432.39fb8156-3912-49bd-b6dd-3f282988478b.c922bd5c-24b3-49f6-ad27-ae6e8f9fc6a4",
+   "https://store-images.s-microsoft.com/image/apps.14926.14306097179840432.39fb8156-3912-49bd-b6dd-3f282988478b.f52a8cb3-22cc-4e4b-a9f5-3b4becb119b9",
+   "https://store-images.s-microsoft.com/image/apps.52358.14306097179840432.39fb8156-3912-49bd-b6dd-3f282988478b.2b364d0d-d796-4dd7-86db-b0afc6decc77",
+   "https://store-images.s-microsoft.com/image/apps.65222.14306097179840432.39fb8156-3912-49bd-b6dd-3f282988478b.d8d0f6dd-3ebb-4638-9557-7c587f90bb87",
+   "https://store-images.s-microsoft.com/image/apps.21419.14306097179840432.39fb8156-3912-49bd-b6dd-3f282988478b.3414a5c2-5d49-4410-840c-b4ba1a3bbf8c"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Cooperação online (2-4)",
+   "Multijogadores entre plataformas do Xbox",
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Cooperação entre plataformas do Xbox",
+   "Ray Tracing",
+   "60fps+",
+   "120fps",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 20169003008,
   "read": true
  },
  "9PMH7F7GD178": {
