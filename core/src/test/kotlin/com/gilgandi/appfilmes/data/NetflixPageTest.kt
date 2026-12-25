@@ -76,4 +76,17 @@ class NetflixPageTest {
         assertFalse(needs(t, AudioEntry(98 * hour), asked = true))
         assertTrue(needs(t, AudioEntry(90 * hour)))
     }
+
+    @Test fun `lancamentos da ultima semana sao lidos uma vez so`() {
+        val t = Title(jwId = "tm1", kind = Kind.MOVIE, title = "Filme", addedAt = "2026-12-23", offers = listOf(Offer(packageId = "nfx", name = "Netflix", url = "https://www.netflix.com/title/1")))
+        fun needs(t: Title, last: AudioEntry? = null) = NetflixPageRules.needsRecent(t, last, "2026-12-24")
+        assertTrue(needs(t))
+        assertTrue(needs(t.copy(addedAt = "2026-12-17")))
+        assertFalse(needs(t.copy(addedAt = "2026-12-16")))
+        assertFalse(needs(t.copy(addedAt = "2026-12-24"))) // os do dia têm regra própria
+        assertFalse(needs(t.copy(addedAt = null)))
+        assertFalse(needs(t, AudioEntry(0)))
+        assertFalse(needs(AudioRules.applyWiki(t, "Filme")))
+        assertFalse(needs(t.copy(offers = t.offers.map { it.copy(audio = listOf("en")) })))
+    }
 }

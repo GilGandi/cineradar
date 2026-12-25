@@ -3,6 +3,7 @@ package com.gilgandi.appfilmes.data
 import kotlinx.serialization.json.Json
 import java.net.URLDecoder
 import java.text.Normalizer
+import java.time.LocalDate
 import java.util.Locale
 
 /** A página pública de um título na Netflix (sem login) lista o áudio e as legendas em "Mais detalhes". Regras sem rede nem Android. */
@@ -130,10 +131,24 @@ object NetflixPageRules {
      * título sem áudio ([asked]), lê a dele, no máximo a cada algumas horas. [last] = a última leitura.
      */
     fun needs(t: Title, last: AudioEntry?, today: String, now: Long, asked: Boolean): Boolean {
-        if (t.national || t.offers.none { it.isNetflix && it.audio.isEmpty() } || t.offers.any { "pt" in it.audio }) return false
+        if (!unknown(t)) return false
         if (!asked && t.newsAt != today) return false
         return last == null || now - last.at > AGAIN
     }
 
+    /**
+     * Ler a página de um lançamento dos últimos [RECENT_DAYS] dias, antes de [today]? Só se ela nunca foi lida: a de quem
+     * continua sem áudio só é relida quando a pessoa abre o título.
+     */
+    fun needsRecent(t: Title, last: AudioEntry?, today: String): Boolean {
+        val news = t.newsAt ?: return false
+        return last == null && unknown(t) && news < today && news >= LocalDate.parse(today).minusDays(RECENT_DAYS).toString()
+    }
+
+    /** Está na Netflix e ninguém informou o áudio. */
+    private fun unknown(t: Title): Boolean =
+        !t.national && t.offers.any { it.isNetflix && it.audio.isEmpty() } && t.offers.none { "pt" in it.audio }
+
+    private const val RECENT_DAYS = 7L
     private const val AGAIN = 6 * 60 * 60 * 1000L
 }
