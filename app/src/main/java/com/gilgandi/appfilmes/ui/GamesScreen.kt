@@ -52,25 +52,6 @@ import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
 
-/** Troca entre filmes e séries e jogos. Fica no alto das duas áreas. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AreaSwitch(games: Boolean, onChange: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 4.dp)) {
-        listOf(false to "Filmes e séries", true to "Jogos").forEachIndexed { i, (value, label) ->
-            SegmentedButton(
-                selected = games == value,
-                onClick = { onChange(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = i, count = 2),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primary,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            ) { Text(label, maxLines = 1) }
-        }
-    }
-}
-
 /** A área de jogos de Xbox. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,16 +92,10 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            Column {
-                TopAppBar(
-                    title = { Text(state.tab.title) },
-                    actions = {
-                        IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) { Icon(Icons.Filled.Refresh, "Atualizar agora") }
-                        IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Configurações") }
-                        IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, "Sobre") }
-                    },
-                )
-                AreaSwitch(games = true) { if (!it) onMovies() }
+            AreaTopBar(Area.GAMES, state.tab.title, onArea = { if (it == Area.MOVIES) onMovies() }) {
+                IconButton(onClick = { vm.load(force = true) }, enabled = !state.loading) { Icon(Icons.Filled.Refresh, "Atualizar agora") }
+                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Configurações") }
+                IconButton(onClick = onAbout) { Icon(Icons.Filled.Info, "Sobre") }
             }
         },
         bottomBar = {
