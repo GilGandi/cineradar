@@ -127,9 +127,9 @@ private fun SoonCard(u: Upcoming, reminder: Boolean, onOpen: () -> Unit, onToggl
         ),
         lines = listOfNotNull(
             t.genres.take(3).joinToString().ifEmpty { null },
+            t.facts().ifBlank { null },
             if (u.dubbed && !t.national && (t.season ?: 1) > 1) "Outras temporadas têm dublagem" else null,
         ),
-        overview = t.overview,
         platforms = brands(u.where),
         action = {
             IconButton(onClick = onToggle) {

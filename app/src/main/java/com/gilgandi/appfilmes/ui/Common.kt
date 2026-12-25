@@ -207,6 +207,23 @@ fun Title.scoresShort(): String = listOfNotNull(
     tomatoMeter?.let { "Rotten $it%" },
 ).joinToString(" · ")
 
+/** Para decidir sem abrir: duração, classificação e países ("1h52 · 14 anos · Coreia do Sul"). O que não foi informado não aparece. */
+fun Title.facts(): String = listOfNotNull(
+    lengthText(),
+    ageLabel,
+    // O rótulo "Nacional" já diz o país.
+    productionCountries.takeIf { !national }?.take(2)
+        ?.joinToString { Locale("", it).getDisplayCountry(PT_BR) }?.ifBlank { null },
+).joinToString(" · ")
+
+/** Duração do filme, ou quantos episódios a temporada tem e a duração de cada um. */
+private fun Title.lengthText(): String? {
+    val time = runtime?.takeIf { it > 0 }?.let(::formatRuntime)
+    if (kind == Kind.MOVIE) return time
+    val count = episodes?.let { if (it == 1) "1 episódio" else "$it episódios" }
+    return if (count != null && time != null) "$count de $time" else count ?: time?.let { "$it por episódio" }
+}
+
 @Composable
 fun Centered(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { content() }
@@ -218,7 +235,7 @@ fun MovieRow(
     title: String,
     tags: List<Tag>,
     lines: List<String>,
-    overview: String?,
+    overview: String? = null, // jogos
     platforms: List<Brand> = emptyList(),
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,

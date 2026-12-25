@@ -17,6 +17,7 @@ O botão no alto troca entre **Filmes e séries** e **Jogos**.
   Filmes, Séries e Episódios novos ficam em seções próprias, com filtros por gênero e "Em português" (dublado ou nacional).
   A data é a da chegada à **primeira** plataforma, contando aluguel e compra; entrar em outra depois não a muda.
   Os filtros continuam na próxima vez que o app abrir.
+  O cartão mostra notas, gêneros, duração (ou episódios), classificação e país, quando informados; a sinopse fica nos detalhes.
 - **Custo:** junto dos filtros, quanto custa ter tudo o que está na lista: a combinação mais barata de assinaturas por um
   mês, mais a compra do que só existe nas lojas. Também mostra o valor alugando e o de comprar tudo o que está à venda.
   Usa o plano mensal mais barato sem anúncios de cada plataforma; canal do Prime Video soma o Prime. O que não tem

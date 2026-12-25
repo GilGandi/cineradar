@@ -125,7 +125,6 @@ private fun PickDialog(vm: MainViewModel, onDismiss: () -> Unit, onOpen: (Title)
                         ).joinToString(" · "),
                         picked.scoresShort().ifBlank { null },
                     ),
-                    overview = null,
                     platforms = picked.platforms,
                     onClick = { onOpen(picked) },
                 )
