@@ -349,7 +349,7 @@ object AudioRules {
      */
     private fun awaitsNews(t: Title, now: Long): Boolean {
         if (t.kind == Kind.SEASON && (t.season ?: 1) > 1) return false
-        val arrived = t.addedAt ?: return false
+        val arrived = t.reachedStreamingAt ?: t.addedAt ?: return false
         return arrived >= Instant.ofEpochMilli(now - NEWS_DELAY).atZone(ZoneOffset.UTC).toLocalDate().toString()
     }
 

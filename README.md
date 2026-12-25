@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.1.0**
+Versão atual: **2.3.0**
 
 ## O que faz
 
@@ -16,6 +16,7 @@ O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogo
   comprar, hoje, nos últimos 7 dias ou nos últimos 30 dias (sempre contando hoje, não o mês do calendário). Só conta o que estreou nos últimos 12 meses.
   Filmes, Séries e Episódios novos ficam em seções próprias, com filtros por gênero e "Em português" (dublado ou nacional).
   A data é a da chegada à **primeira** plataforma, contando aluguel e compra; entrar em outra depois não a muda.
+  A exceção é o filme que só dava para alugar ou comprar: ele volta à lista no dia em que chega ao primeiro streaming, como "Chegou ao streaming".
   Os filtros continuam na próxima vez que o app abrir.
   O cartão mostra notas, gêneros, duração (ou episódios), classificação e país, quando informados; a sinopse fica nos detalhes.
 - **Custo:** junto dos filtros, quanto custa ter tudo o que está na lista: a combinação mais barata de assinaturas por um
@@ -100,7 +101,7 @@ O workflow `lancamentos.yml` roda a cada 2 horas e salva no ramo `dados`:
 - `embreve.json`: estreias com dia marcado;
 - `planos.json`: o plano mensal mais barato sem anúncios de cada plataforma, para o custo, consultado uma vez por mês;
 - `dublagens.json`: títulos da Netflix que a Dublagem Wiki confirma como dublados;
-- `chegadas.json`: a primeira data de chegada de cada título, guardada por 400 dias. Se o JustWatch mudar a data depois,
+- `chegadas.json`: a primeira data de chegada de cada título e, dos filmes, a primeira num streaming, guardada por 400 dias. Se o JustWatch mudar a data depois,
   vale a que já estava guardada.
 
 Cada execução baixa só ontem e hoje; uma vez por dia confere notas, áudio e ofertas da lista, e uma vez por semana os 30 dias.

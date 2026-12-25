@@ -98,6 +98,7 @@ object TagColors {
     val national = Color(0xFF00883A) // verde-bandeira
     val seasons = Color(0xFF1E5FB3) // azul
     val paid = Color(0xFF8D3B2F) // tijolo
+    val streaming = Color(0xFF0E7C86) // azul-petróleo
     val rank = Color(0xFF1F2937) // grafite
     val pass = Color(0xFF107C10) // verde do Xbox
     val leaving = Color(0xFFB3261E) // vermelho
