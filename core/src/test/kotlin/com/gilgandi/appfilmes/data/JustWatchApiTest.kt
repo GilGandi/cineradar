@@ -98,6 +98,13 @@ class JustWatchApiTest {
         assertEquals("sem nome em português, fica o que há", "Revenge", movie("Revenge", "English text", "Revenge", "Revenge"))
     }
 
+    @Test fun `nome brasileiro conferido a mao vence o de Portugal`() {
+        assertEquals("Missão Cruzada 2", title(
+            """{"id":"tm3048252","objectType":"MOVIE","content":{"title":"Mission: Cross 2","shortDescription":"English text"},
+            "portugal":{"title":"Um Agente de Trazer Por Casa 2"},"english":{"title":"Mission: Cross 2","shortDescription":"English text"}}""",
+        ))
+    }
+
     @Test fun `nome que o Brasil usa em ingles nao vira o de Portugal`() {
         assertEquals("Friends", movie("Friends", "Sinopse brasileira", "Amigos", "Friends"))
         assertEquals("sem alfabeto latino não serve", "Bye Bye, Earth", movie("Bye Bye, Earth", "English text", "ばいばい、アース", "Bye Bye, Earth"))

@@ -127,7 +127,8 @@ class JustWatchApi(
         val day = releases.minOfOrNull { it.first } ?: return null
         val title = parseTitle(node, emptyList(), addedAt = null) ?: return null
         val dubbed = (node.a("audio") + node.o("show").a("audio")).any { "pt" in langs(it.obj() ?: return@any false, "audioLanguages") }
-        return Upcoming(title, day, releases.filter { it.first == day }.mapNotNull { it.second }.distinctBy { it.packageId }, dubbed)
+        val where = releases.filter { it.first == day }.mapNotNull { it.second }.distinctBy { it.packageId }
+        return Upcoming(if (where.any { it.isNetflix }) title.worldNamed() else title, day, where, dubbed)
     }
 
     /** Dados atuais de vários títulos de uma vez (usado pelo coletor). */
@@ -403,13 +404,17 @@ class JustWatchApi(
         val showContent = show.o("content")
         val main = if (kind == Kind.SEASON) showContent ?: content else content
         val (codes, names) = parseGenres(main)
+        val named = if (main === showContent) show else node
+        val brazilian = BRAZILIAN_TITLES[if (kind == Kind.SEASON) show.s("id") else id]
+        val local = localTitle(named)
         val national = isNational(main.a("productionCountries").mapNotNull { (it as? JsonPrimitive)?.contentOrNull }, main.s("originalTitle"))
         return Title(
             jwId = id,
             showJwId = if (kind == Kind.SEASON) show.s("id") else null,
             kind = kind,
             // Em produção brasileira o nome certo é o original: o JustWatch às vezes só tem o "pt-BR" em inglês.
-            title = main.s("originalTitle")?.takeIf { national && !isEpisodeName(it) } ?: localTitle(if (main === showContent) show else node) ?: content.s("title") ?: "(sem título)",
+            title = brazilian ?: main.s("originalTitle")?.takeIf { national && !isEpisodeName(it) } ?: local ?: content.s("title") ?: "(sem título)",
+            worldTitle = named.o("content").s("title")?.trim()?.takeIf { !national && brazilian == null && local != null && it != local && !isEpisodeName(it) },
             // O JustWatch às vezes manda "Episode 1" como título original: ignora.
             originalTitle = main.s("originalTitle")?.takeUnless(::isEpisodeName),
             overview = overview(node) ?: overview(show),
@@ -433,7 +438,7 @@ class JustWatchApi(
             episodes = node.i("totalEpisodeCount")?.takeIf { it > 0 },
             offers = offers,
             addedAt = addedAt,
-        )
+        ).let { if (it.onNetflix) it.worldNamed() else it }
     }
 
     // ---------------- HTTP ----------------
@@ -502,6 +507,15 @@ class JustWatchApi(
         const val COUNTRY = "BR"
         const val LANGUAGE = "pt-BR" // só "pt" traz títulos e sinopses de Portugal
         const val CHART_SIZE = 100
+
+        /**
+         * Nome no Brasil conferido à mão, para quem não lê a página da Netflix. O normal é o app achar sozinho
+         * (AudioRules.named). Ao mudar, aumente ReleaseFetcher.TITLE_RULES, para a lista ser conferida de novo.
+         */
+        private val BRAZILIAN_TITLES = mapOf(
+            "tm3048252" to "Missão Cruzada 2", // Mission: Cross 2
+            "tm3048460" to "Dando o Troco", // Zemsta
+        )
         private val BUSY = setOf(429, 502, 503, 504)
         private val EXACT_DAY = setOf("DATE", "TODAY", "TOMORROW")
         private val CINEMA_SITES = setOf("adc") // AdoroCinema: datas dos cinemas do Brasil

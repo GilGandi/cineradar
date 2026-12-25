@@ -31,7 +31,7 @@ object NetflixPageRules {
     private val PAGE = Regex("^https?://((?:[a-z0-9-]+\\.)*netflix\\.com(?=[/?#]|$))", RegexOption.IGNORE_CASE)
 
     /**
-     * Devolve, em JSON, os textos que vêm depois de cada título "Áudio" e "Legendas" da página: [[áudio...], [legendas...], [resumo]].
+     * Devolve, em JSON, os textos que vêm depois de cada título "Áudio" e "Legendas" da página: [[áudio...], [legendas...], [resumo, nome no Brasil]].
      * Procura pelo texto, não pelos nomes internos da página, que mudam. Lê a página aberta e também o HTML como a Netflix o
      * enviou, porque a versão de celular pode esconder "Mais detalhes" depois de carregar. O resumo diz o que a página mostrava.
      */
@@ -71,10 +71,13 @@ object NetflixPageRules {
           var heads = Array.prototype.map.call(document.querySelectorAll('h1,h2,h3'), function (h) { return h.textContent.trim(); });
           var seen = location.pathname + ' | ' + document.title + ' | ' + open.length + ' e ' + sent.nodes.length + ' textos (' + sent.state + ') | ' +
             (heads.length ? heads : open).slice(0, 15).join('; ');
+          var h1 = document.querySelector('h1'), name = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+          // Só na página do Brasil, e só se o nome da aba ("Confira X | Site oficial da Netflix") disser o mesmo.
+          if (location.pathname.indexOf('/br/title/') !== 0 || document.title.replace(/\s+/g, ' ').indexOf(name + ' |') < 0) name = '';
           return JSON.stringify([
             after(open, 'áudio').concat(after(sent.nodes, 'áudio')),
             after(open, 'legendas').concat(after(sent.nodes, 'legendas')),
-            [seen.slice(0, 500)]
+            [seen.slice(0, 500), name]
           ]);
         })()
     """.trimIndent()
@@ -83,6 +86,9 @@ object NetflixPageRules {
 
     /** O que a página mostrava, para explicar por que não se achou o áudio. */
     fun seen(result: String): String? = decode(result)?.last()?.firstOrNull()
+
+    /** Nome do título no Brasil. */
+    fun name(result: String): String? = decode(result)?.last()?.getOrNull(1)?.takeIf { it.isNotBlank() && it != "Netflix" }
 
     /** Lê o que [SCRIPT] devolveu. Nulo = a página não tem a lista de áudio (por exemplo, antes da estreia). */
     fun parse(result: String): Languages? {
@@ -128,26 +134,30 @@ object NetflixPageRules {
 
     /**
      * Ler a página de [t]? Sozinho, o app só lê as dos lançamentos do dia ([today]), uma vez cada. Quando a pessoa abre um
-     * título sem áudio ([asked]), lê a dele, no máximo a cada algumas horas. [last] = a última leitura.
+     * título sem áudio ou sem o nome brasileiro ([asked]), lê a dele, no máximo a cada algumas horas. [last] = a última leitura.
      */
     fun needs(t: Title, last: AudioEntry?, today: String, now: Long, asked: Boolean): Boolean {
-        if (!unknown(t)) return false
+        if (!unknown(t) && !unnamed(t)) return false
         if (!asked && t.newsAt != today) return false
-        return last == null || now - last.at > AGAIN
+        return last == null || unnamed(t) && last.title == null || now - last.at > AGAIN
     }
 
     /**
      * Ler a página de um lançamento dos últimos [RECENT_DAYS] dias, antes de [today]? Só se ela nunca foi lida: a de quem
-     * continua sem áudio só é relida quando a pessoa abre o título.
+     * continua sem áudio só é relida quando a pessoa abre o título. Para achar o nome brasileiro vale a lista inteira.
      */
     fun needsRecent(t: Title, last: AudioEntry?, today: String): Boolean {
         val news = t.newsAt ?: return false
+        if (news < today && unnamed(t) && last?.title == null) return true
         return last == null && unknown(t) && news < today && news >= LocalDate.parse(today).minusDays(RECENT_DAYS).toString()
     }
 
     /** Está na Netflix e ninguém informou o áudio. */
     private fun unknown(t: Title): Boolean =
         !t.national && t.offers.any { it.isNetflix && it.audio.isEmpty() } && t.offers.none { "pt" in it.audio }
+
+    /** Está na Netflix, e o JustWatch não sabe o nome dela no Brasil. */
+    private fun unnamed(t: Title): Boolean = t.worldTitle != null && t.onNetflix
 
     private const val RECENT_DAYS = 7L
     private const val AGAIN = 6 * 60 * 60 * 1000L
