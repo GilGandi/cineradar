@@ -64,8 +64,8 @@ Não precisa de chave. Uso pessoal.
 O JustWatch não informa o áudio da Netflix. Ele vem de três fontes:
 
 **Página do título na Netflix**, aberta no aparelho, sem conta, num navegador invisível, na versão para computador (a de celular
-desvia para o aplicativo dela). Por conta própria o app só lê os lançamentos do dia que a
-wiki não confirma, uma página por vez, com pausa; título aberto e sem áudio também é lido. Se a Netflix recusar, o app para até o dia seguinte.
+desvia para o aplicativo dela). Por conta própria o app só lê os lançamentos sem áudio conhecido:
+os do dia e, até 10 páginas por dia, os dos 7 dias anteriores, uma vez cada. É uma página por vez, com pausa; título aberto e sem áudio também é lido. Se a Netflix recusar, o app para até o dia seguinte.
 Os termos de uso e o `robots.txt` dela não permitem leitura automática: por isso o uso é mínimo, e pode deixar de funcionar.
 
 **[Dublagem Wiki](https://dublagem.fandom.com)** (CC BY-SA), escrita por fãs. O coletor procura nela os lançamentos, as estreias futuras

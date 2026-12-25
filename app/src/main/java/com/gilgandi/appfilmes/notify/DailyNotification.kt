@@ -41,6 +41,7 @@ import com.gilgandi.appfilmes.notify.DailyNotification.Option
 import com.gilgandi.appfilmes.ui.formatIsoDate
 import com.gilgandi.appfilmes.ui.formatPrice
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -323,8 +324,14 @@ class DailyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         if (items.isNotEmpty()) DailyNotification.show(context, items)
 
         store.done(today, dataUntil, items.map { it.jwId } + news.map { it.key })
+        // Adianta a leitura dos lançamentos anteriores, com o aviso já dado. O que não couber fica para depois.
+        withTimeoutOrNull(RECENT_MS) { audio.readRecent(data.releases.items) }
         DailyNotification.schedule(context)
         return Result.success()
+    }
+
+    private companion object {
+        const val RECENT_MS = 2 * 60 * 1000L
     }
 
     /** Avisos de jogos. A lista é relida antes, porque as datas mudam; se falhar, os lembretes usam a guardada e o Game Pass espera. */

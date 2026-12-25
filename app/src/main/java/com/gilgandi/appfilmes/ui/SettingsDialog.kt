@@ -66,7 +66,7 @@ fun SettingsDialog(state: UiState, vm: MainViewModel, onDismiss: () -> Unit, onA
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Áudio da Netflix", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 if (state.audioKey.isEmpty()) Text(
-                    "O JustWatch não informa o áudio da Netflix. A Dublagem Wiki confirma ${state.wikiCount} dublados. O app lê no site dela os lançamentos do dia. Com uma chave grátis da Streaming Availability, o app descobre muitos outros.",
+                    "O JustWatch não informa o áudio da Netflix. A Dublagem Wiki confirma ${state.wikiCount} dublados. O app lê no site da Netflix os lançamentos do dia e, aos poucos, os da última semana. Com uma chave grátis da Streaming Availability, o app descobre muitos outros.",
                     style = MaterialTheme.typography.bodySmall,
                 ) else AudioUsage(state)
                 state.audioError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }

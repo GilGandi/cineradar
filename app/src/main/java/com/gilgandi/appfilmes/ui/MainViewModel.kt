@@ -277,6 +277,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---------------- Áudio da Netflix ----------------
 
     private var audioJob: Job? = null
+    private var recentJob: Job? = null
 
     /** Põe o áudio já conhecido da Netflix em tudo o que está na tela. */
     private fun UiState.withAudio(): UiState {
@@ -321,6 +322,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 failure = audio.update(titles, s.upcoming) { _state.update { it.withAudio() } }
             } while (failure == null && _state.value.chart?.entries.orEmpty().any { it.title.jwId !in done })
             _state.update { it.withAudio().copy(audioLoading = false, audioError = (site ?: failure)?.message) }
+            readRecent()
+        }
+    }
+
+    /** Por último, e sem segurar as outras buscas, as páginas da Netflix dos lançamentos dos últimos dias. */
+    private fun readRecent() {
+        if (recentJob?.isActive == true) return
+        recentJob = viewModelScope.launch {
+            val failure = audio.readRecent(_state.value.all) { _state.update { it.withAudio() } } ?: return@launch
+            _state.update { it.copy(audioError = failure.message) }
         }
     }
 

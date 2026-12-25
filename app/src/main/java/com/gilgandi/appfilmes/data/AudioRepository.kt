@@ -12,7 +12,7 @@ import java.time.LocalDate
 
 /**
  * Áudio da Netflix, que o JustWatch não informa: vem da Dublagem Wiki, pelo coletor, da
- * página da Netflix, nos lançamentos do dia, e da Streaming Availability, com a
+ * página da Netflix, nos lançamentos do dia e dos últimos dias, e da Streaming Availability, com a
  * chave que a pessoa colocou em Configurações. A chave e as respostas ficam nos dados do app, que as atualizações preservam.
  */
 class AudioRepository(context: Context) {
@@ -90,28 +90,59 @@ class AudioRepository(context: Context) {
      */
     suspend fun readSite(titles: List<Title>, asked: Boolean = false, onProgress: () -> Unit = {}): ApiException? {
         val today = LocalDate.now().toString()
-        fun pending() = titles.map(::apply).filter { NetflixPageRules.needs(it, site(it), today, System.currentTimeMillis(), asked) }
-            .mapNotNull(AudioRules::netflixId).distinct().take(MAX_PAGES)
-        if (refusedOn == today || pending().isEmpty()) return null
-        return siteLock.withLock {
-            var failure: ApiException? = null
-            for ((i, id) in pending().withIndex()) { // de novo: outra tela pode ter acabado de ler
-                if (i > 0) delay(SITE_PAUSE_MS)
+        return readPages(today, onProgress) {
+            titles.map(::apply).filter { NetflixPageRules.needs(it, site(it), today, System.currentTimeMillis(), asked) }
+                .mapNotNull(AudioRules::netflixId).distinct().take(MAX_PAGES)
+        }
+    }
+
+    /** O mesmo com os lançamentos dos últimos dias, dos mais novos aos mais antigos, até [MAX_RECENT] páginas por dia. */
+    suspend fun readRecent(titles: List<Title>, onProgress: () -> Unit = {}): ApiException? {
+        val today = LocalDate.now().toString()
+        return readPages(today, onProgress, skips = 1, onRead = { recentRead = today to readOn(today) + 1 }) {
+            titles.sortedByDescending { it.newsAt ?: "" }.map(::apply).filter { NetflixPageRules.needsRecent(it, site(it), today) }
+                .mapNotNull(AudioRules::netflixId).distinct().take((MAX_RECENT - readOn(today)).coerceAtLeast(0))
+        }
+    }
+
+    /** Dia e quantas páginas de lançamentos anteriores foram pedidas nele. */
+    private var recentRead: Pair<String, Int>
+        get() = prefs.get(RECENT, "").split('|').let { it[0] to (it.getOrNull(1)?.toIntOrNull() ?: 0) }
+        set(v) = prefs.put(RECENT, "${v.first}|${v.second}")
+
+    private fun readOn(day: String): Int = recentRead.let { (last, n) -> if (last == day) n else 0 }
+
+    /**
+     * Lê as páginas de [pending], conferido de novo a cada uma. [onRead] é chamado antes de cada pedido à Netflix.
+     * [skips] = quantas páginas que não abriram podem ser puladas antes de desistir.
+     */
+    private suspend fun readPages(
+        today: String, onProgress: () -> Unit, skips: Int = 0, onRead: () -> Unit = {}, pending: () -> List<String>,
+    ): ApiException? {
+        val failed = mutableSetOf<String>()
+        fun next() = if (refusedOn == today) null else pending().firstOrNull { it !in failed }
+        repeat(MAX_PAGES) { i ->
+            if (next() == null) return null
+            if (i > 0) delay(SITE_PAUSE_MS)
+            // Uma página por vez, mas um título aberto não espera a lista inteira.
+            siteLock.withLock {
+                val id = next() ?: return null // outra tela pode ter acabado de ler
+                onRead()
                 try {
                     val languages = page.read(id)
                     if (languages == null) prefs.put(SEEN, "$id: ${page.seen}")
                     store(mapOf(SITE + id to AudioEntry(System.currentTimeMillis(), languages ?: Languages())))
-                    onProgress()
                 } catch (e: NetflixRefusedException) {
                     refusedOn = today
-                    return@withLock e
+                    return e
                 } catch (e: ApiException) {
-                    failure = e
-                    break
+                    failed += id
+                    if (failed.size > skips) return e
                 }
             }
-            failure
+            onProgress()
         }
+        return null
     }
 
     /**
@@ -216,6 +247,8 @@ class AudioRepository(context: Context) {
         const val SEEN = "netflix_pagina"
         const val REFUSED = "netflix_recusou"
         const val MAX_PAGES = 25 // por vez
+        const val RECENT = "netflix_recentes"
+        const val MAX_RECENT = 10 // por dia, fora os lançamentos do dia
         const val SITE_PAUSE_MS = 3_000L
         const val MAX_FAILURES = 3 // seguidas
         const val BATCH = 10
