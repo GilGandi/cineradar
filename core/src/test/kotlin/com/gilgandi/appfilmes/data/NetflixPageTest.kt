@@ -89,4 +89,23 @@ class NetflixPageTest {
         assertFalse(needs(AudioRules.applyWiki(t, "Filme")))
         assertFalse(needs(t.copy(offers = t.offers.map { it.copy(audio = listOf("en")) })))
     }
+
+    @Test fun `nome brasileiro vem da pagina da Netflix`() {
+        val t = Title("tm1", kind = Kind.MOVIE, title = "Revenge", worldTitle = "Revenge", releaseDate = "2026-12-01", addedAt = "2026-12-01",
+            offers = listOf(Offer("nfx", "Netflix", url = "https://www.netflix.com/title/1", monetization = "FLATRATE", audio = listOf("pt"))))
+        val name = NetflixPageRules.name(Json.encodeToString(listOf(emptyList(), emptyList(), listOf("resumo", "Dando o Troco"))))
+        assertEquals("Dando o Troco", name)
+        assertNull(NetflixPageRules.name(Json.encodeToString(listOf(emptyList(), emptyList(), listOf("resumo", "")))))
+        val read = AudioEntry(1, title = name)
+        assertEquals("Dando o Troco", AudioRules.named(t, read).title)
+        assertEquals("Revenge", AudioRules.named(t, AudioEntry(1, title = "")).title)
+        assertEquals("Outro", AudioRules.named(t.copy(title = "Outro", worldTitle = null), read).title) // o JustWatch já sabe o nome
+        // Lê mesmo com o áudio conhecido, uma vez só; uma leitura antiga, sem o nome, não conta.
+        assertTrue(NetflixPageRules.needsRecent(t, null, "2026-12-25"))
+        assertTrue(NetflixPageRules.needsRecent(t, AudioEntry(1), "2026-12-25"))
+        assertFalse(NetflixPageRules.needsRecent(t, AudioEntry(1, title = ""), "2026-12-25"))
+        assertFalse(NetflixPageRules.needsRecent(AudioRules.named(t, read), read, "2026-12-25"))
+        assertTrue(NetflixPageRules.needs(t, null, "2026-12-25", 2, asked = true))
+        assertFalse(NetflixPageRules.needs(t, null, "2026-12-25", 2, asked = false))
+    }
 }

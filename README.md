@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.3.0**
+Versão atual: **2.3.1**
 
 ## O que faz
 
@@ -57,6 +57,8 @@ O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogo
 Quase tudo vem da API GraphQL que o site [justwatch.com](https://www.justwatch.com/br) usa (`apis.justwatch.com/graphql`).
 **Não é oficial**: pode mudar sem aviso. Se algum campo deixar de existir, o app tenta de novo com uma consulta mínima.
 Os textos são pedidos em `pt-BR`; `pt` traz títulos e sinopses de Portugal, usados só quando falta a tradução brasileira.
+Na Netflix, que costuma usar outro nome em Portugal, o título fica com o nome internacional até o app ler o brasileiro na página dela
+(a mesma leitura do áudio, com os mesmos limites). `BRAZILIAN_TITLES` (`JustWatchApi.kt`) guarda os poucos conferidos à mão.
 As notas também vêm do JustWatch: título recém-lançado ou pouco conhecido fica sem nota até ele publicar uma.
 Não precisa de chave. Uso pessoal.
 

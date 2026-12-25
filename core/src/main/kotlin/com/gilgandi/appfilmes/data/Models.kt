@@ -37,6 +37,7 @@ data class Title(
     val kind: Kind,
     val title: String,
     val originalTitle: String? = null,
+    val worldTitle: String? = null, // nome internacional, só quando o JustWatch não tem o brasileiro
     val overview: String? = null,
     val posterUrl: String? = null,
     val year: Int? = null,
@@ -85,6 +86,12 @@ data class Title(
             "6", "10", "12", "14", "16", "18" -> "$cert anos"
             else -> null
         }
+
+    /**
+     * A Netflix escolhe um nome para o Brasil e outro para Portugal. Sem o brasileiro, o internacional é mais seguro que o
+     * de Portugal, até o app ler o nome na página dela.
+     */
+    internal fun worldNamed(): Title = worldTitle?.let { copy(title = it) } ?: this
 
     /** Produção brasileira: o áudio original já é em português. */
     val national: Boolean get() = isNational(productionCountries, originalTitle)

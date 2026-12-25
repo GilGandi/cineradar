@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.gilgandi.appfilmes.MainActivity
 import com.gilgandi.appfilmes.R
+import com.gilgandi.appfilmes.data.AudioRepository
 import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.ReleasesRepository
 import com.gilgandi.appfilmes.data.Title
@@ -52,7 +53,7 @@ class NewsWidget : AppWidgetProvider() {
                 ?.let { it.key to it.value.sortedWith(ReleaseFeed.arrivalOrder) }
 
         private fun draw(context: Context, manager: AppWidgetManager, ids: IntArray) {
-            val views = views(context, ReleasesRepository(context).readCache()?.releases?.items.orEmpty())
+            val views = views(context, ReleasesRepository(context).readCache()?.releases?.items.orEmpty().map(AudioRepository(context)::apply))
             ids.forEach { manager.updateAppWidget(it, views) }
         }
 

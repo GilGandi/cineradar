@@ -40,6 +40,8 @@ data class AudioEntry(
     /** Só no que veio da lista de novidades: código no serviço e quantas temporadas a série tem. */
     val showId: String? = null,
     val seasonCount: Int? = null,
+    /** Nome no Brasil, só no que veio da página da Netflix. Vazio = a página não o mostrou. Nulo = não foi lido. */
+    val title: String? = null,
 ) {
     val isEmpty: Boolean get() = all.audio.isEmpty() && seasons.isEmpty()
 
@@ -313,6 +315,10 @@ object AudioRules {
             if (it.isNetflix && it.audio.isEmpty()) it.copy(audio = known.audio, subtitles = known.subtitles) else it
         })
     }
+
+    /** Põe o nome que a Netflix usa no Brasil ([page] = a leitura da página dela) no título que o JustWatch não traduziu. */
+    fun named(t: Title, page: AudioEntry?): Title =
+        if (t.worldTitle == null || page?.title.isNullOrBlank()) t else t.copy(title = page!!.title!!, worldTitle = null)
 
     /** Sem resposta do serviço, vale a página da Dublagem Wiki ([page]). */
     fun applyWiki(t: Title, page: String?): Title {

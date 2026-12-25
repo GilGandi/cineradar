@@ -70,7 +70,7 @@ class AudioRepository(context: Context) {
         return if (own == null || own.isEmpty || listed.at > own.at) listed else own
     }
 
-    fun apply(t: Title): Title = AudioRules.applyWiki(AudioRules.apply(t, entry(t)), wiki()[t.detailsId])
+    fun apply(t: Title): Title = AudioRules.applyWiki(AudioRules.apply(AudioRules.named(t, site(t)), entry(t)), wiki()[t.detailsId])
     fun apply(u: Upcoming): Upcoming = AudioRules.apply(u, entries()[u.title.detailsId])
 
     /** Páginas da Netflix lidas nos últimos dias: com a lista de áudio e sem ela. */
@@ -131,7 +131,7 @@ class AudioRepository(context: Context) {
                 try {
                     val languages = page.read(id)
                     if (languages == null) prefs.put(SEEN, "$id: ${page.seen}")
-                    store(mapOf(SITE + id to AudioEntry(System.currentTimeMillis(), languages ?: Languages())))
+                    store(mapOf(SITE + id to AudioEntry(System.currentTimeMillis(), languages ?: Languages(), title = page.name)))
                 } catch (e: NetflixRefusedException) {
                     refusedOn = today
                     return e

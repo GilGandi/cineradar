@@ -26,10 +26,15 @@ class NetflixPage(private val context: Context) {
     var seen = ""
         private set
 
+    /** O nome do título no Brasil, segundo a última página. Vazio = ela não mostrou. */
+    var name = ""
+        private set
+
     /** Nulo = a página abriu, mas não informa o áudio. */
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun read(netflixId: String): Languages? = withContext(Dispatchers.Main) {
         seen = ""
+        name = ""
         var refused: Int? = null
         var failure: String? = null
         var detour: String? = null
@@ -77,6 +82,7 @@ class NetflixPage(private val context: Context) {
                 refused?.let { throw NetflixRefusedException(it) }
                 failure?.let { throw UnstableException("A página da Netflix não abriu: $it.") }
                 val result = web.run(NetflixPageRules.SCRIPT)
+                NetflixPageRules.name(result)?.let { name = it }
                 NetflixPageRules.parse(result)?.let { return@withContext it }
                 NetflixPageRules.seen(result)?.let { seen = it }
             }
