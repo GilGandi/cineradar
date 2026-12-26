@@ -95,6 +95,7 @@ object TagColors {
     val dubbed = Color(0xFF2E7D32) // verde
     val maybeDubbed = Color(0xFF55665A) // cinza-esverdeado: previsão
     val subtitled = Color(0xFF9A6700) // âmbar
+    val foreign = Color(0xFF6B4E57) // vinho acinzentado
     val national = Color(0xFF00883A) // verde-bandeira
     val seasons = Color(0xFF1E5FB3) // azul
     val paid = Color(0xFF8D3B2F) // tijolo
@@ -123,11 +124,13 @@ fun Title.tags(): List<Tag> = listOfNotNull(
     if (paidOnly) Tag("Aluguel ou compra", TagColors.paid) else null,
 )
 
-/** Nacional (produção brasileira), Dublado ou Legendado. */
+/** Nacional (produção brasileira), Dublado, Legendado ou, quando se sabe que falta, sem dublagem e sem legenda. */
 fun Title.audioTag(): Tag? = when {
     national -> Tag("Nacional", TagColors.national)
     dubbed -> Tag("Dublado", TagColors.dubbed)
     subtitled -> Tag("Legendado", TagColors.subtitled)
+    noPortuguese -> Tag("Sem português", TagColors.foreign)
+    undubbed -> Tag("Sem dublagem", TagColors.foreign)
     else -> null
 }
 
