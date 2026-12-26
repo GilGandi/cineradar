@@ -71,6 +71,12 @@ class NetflixAudioTest {
         assertEquals(page, AudioRules.best(movie(), page, cut, null))
         assertEquals(page, AudioRules.best(movie(), page, null, cut))
         assertEquals(page.copy(at = now), AudioRules.best(movie(), null, page.copy(at = now), cut.copy(at = now + day)))
+        // A mesma lista, lida até o fim na página da Netflix: não há mesmo português.
+        val read = cut.copy(settled = true)
+        val none = AudioRules.apply(movie(), AudioRules.best(movie(), read, cut.copy(at = now + day), null))
+        assertEquals(listOf("es", "ta", "te"), none.offers.first { it.isNetflix }.audio)
+        assertTrue(none.languagesKnown)
+        assertFalse(none.dubbed || none.subtitled)
         // O serviço diz que só há legenda, e a página do filme mostra a dublagem.
         val sub = AudioEntry(now, Languages(listOf("en"), listOf("pt")))
         assertEquals(page, AudioRules.best(movie(), page, sub, null))

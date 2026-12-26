@@ -48,14 +48,16 @@ data class AudioEntry(
     val seasonCount: Int? = null,
     /** Nome no Brasil, só no que veio da página da Netflix. Vazio = a página não o mostrou. Nulo = não foi lido. */
     val title: String? = null,
+    /** Leitura da página da Netflix que esperou a lista terminar de carregar: sem português nela, o título não tem mesmo. */
+    val settled: Boolean = false,
 ) {
     val isEmpty: Boolean get() = all.audio.isEmpty() && seasons.isEmpty()
 
     /** Os idiomas de [t]. Nulo = não se sabe (por exemplo, temporada que ela ainda não listou). */
-    fun of(t: Title): Languages? = listed(t)?.takeIf { it.audio.isNotEmpty() && !it.partial }
+    fun of(t: Title): Languages? = listed(t)?.takeIf { it.audio.isNotEmpty() && (settled || !it.partial) }
 
     /** Não diz nada de útil sobre [t]: está vazia ou veio pela metade. */
-    fun blank(t: Title): Boolean = isEmpty || listed(t)?.partial == true
+    fun blank(t: Title): Boolean = isEmpty || !settled && listed(t)?.partial == true
 
     private fun listed(t: Title): Languages? = if (t.kind == Kind.SEASON && seasons.isNotEmpty()) seasons[t.season] else all
 }

@@ -125,7 +125,7 @@ class AudioRepository(context: Context) {
                 try {
                     val languages = page.read(id)
                     if (languages == null) prefs.put(SEEN, "$id: ${page.seen}")
-                    store(mapOf(SITE + id to AudioEntry(System.currentTimeMillis(), languages ?: Languages(), title = page.name)))
+                    store(mapOf(SITE + id to AudioEntry(System.currentTimeMillis(), languages ?: Languages(), title = page.name, settled = true)))
                 } catch (e: NetflixRefusedException) {
                     refusedOn = today
                     return e
