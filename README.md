@@ -76,7 +76,8 @@ e os populares da Netflix, uma vez por dia cada título, e publica `dublagens.js
 o ano e o título original ou o país batem. Não achar não prova nada. Não precisa de chave.
 
 **[Streaming Availability](https://www.movieofthenight.com/about/api)**, com a chave que a pessoa cola em Configurações (do site deles ou
-da RapidAPI). Se ela souber o áudio, vale o dela.
+da RapidAPI). Se ela souber o áudio, vale o dela, menos quando a lista vem sem português nem no áudio nem nas legendas: aí está
+incompleta e é ignorada. Filme que ela diz não ser dublado é conferido na página da Netflix ao ser aberto.
 
 - **A chave** fica nos dados do app, no aparelho: nunca vai para o repositório nem para o GitHub Actions, e as atualizações a preservam.
 - **O uso** mostrado é o que o serviço manda nos cabeçalhos de cada resposta (`x-quota-*` no site deles, `x-ratelimit-*` na RapidAPI). O app não faz conta própria.

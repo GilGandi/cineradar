@@ -83,8 +83,11 @@ class NetflixPage(private val context: Context) {
                 failure?.let { throw UnstableException("A página da Netflix não abriu: $it.") }
                 val result = web.run(NetflixPageRules.SCRIPT)
                 NetflixPageRules.name(result)?.let { name = it }
-                NetflixPageRules.parse(result)?.let { return@withContext it }
-                NetflixPageRules.seen(result)?.let { seen = it }
+                val languages = NetflixPageRules.parse(result)
+                if (languages != null && !languages.partial) return@withContext languages
+                // Pela metade: a página pode ainda estar carregando. Se não completar, é como se não informasse.
+                val cut = languages?.let { "incompleto: ${it.audio.joinToString(" ")} / ${it.subtitles.joinToString(" ")} | " }.orEmpty()
+                NetflixPageRules.seen(result)?.let { seen = cut + it }
             }
             // Em branco não quer dizer "sem áudio": a página nem abriu.
             if (seen.isEmpty() || seen.startsWith("blank")) {

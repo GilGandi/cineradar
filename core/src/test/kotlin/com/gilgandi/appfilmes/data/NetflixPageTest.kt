@@ -20,6 +20,16 @@ class NetflixPageTest {
         assertEquals(listOf("de", "en", "pt"), l.subtitles)
     }
 
+    @Test fun `junta as listas quando uma esta pela metade`() {
+        val l = page(
+            listOf("Espanhol, Tâmil, Télugo\nLegendas", "Alemão, Inglês [original], Português\nLegendas"),
+            listOf("Árabe, Catalão\nElenco", "Alemão, Português\nElenco"),
+        )!!
+        assertEquals(listOf("es", "ta", "te", "de", "en", "pt"), l.audio)
+        assertFalse(l.partial)
+        assertTrue(page(listOf("Espanhol, Tâmil\nLegendas"), listOf("Árabe, Catalão\nElenco"))!!.partial)
+    }
+
     @Test fun `cada idioma pode vir num texto separado`() {
         assertEquals(listOf("ja", "pt"), page(listOf("Japonês\n[original]\n,\nPortuguês (Brasil)\nLegendas"))?.audio)
     }
@@ -75,6 +85,13 @@ class NetflixPageTest {
         assertFalse(needs(AudioRules.applyWiki(t, "Filme")))
         assertFalse(needs(t, AudioEntry(98 * hour), asked = true))
         assertTrue(needs(t, AudioEntry(90 * hour)))
+        assertTrue(needs(t, AudioEntry(99 * hour, Languages(listOf("es"), listOf("ar"))), asked = true)) // guardada pela metade
+        // Sem dublagem, segundo o serviço: confere na página só quando a pessoa abre o filme.
+        val sub = t.copy(offers = t.offers.map { it.copy(audio = listOf("en"), subtitles = listOf("pt")) })
+        assertFalse(needs(sub))
+        assertTrue(needs(sub, asked = true))
+        assertFalse(needs(sub, AudioEntry(50 * hour), asked = true))
+        assertFalse(needs(sub.copy(kind = Kind.SEASON), asked = true))
     }
 
     @Test fun `lancamentos da ultima semana sao lidos uma vez so`() {

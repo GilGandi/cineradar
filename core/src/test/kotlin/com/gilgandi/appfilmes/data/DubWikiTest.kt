@@ -71,7 +71,7 @@ class DubWikiTest {
         assertFalse(AudioRules.applyWiki(t, null).dubbed)
         // O áudio que o serviço informou vale mais, e fora da Netflix vale o JustWatch.
         assertFalse(AudioRules.applyWiki(t.copy(offers = listOf(netflix.copy(audio = listOf("en")))), "Dia Ruim").dubbed)
-        val prime = Offer(packageId = "prv", name = "Amazon Prime Video", monetization = "FLATRATE", audio = listOf("en"))
+        val prime = Offer(packageId = "prv", name = "Amazon Prime Video", monetization = "FLATRATE", audio = listOf("en"), subtitles = listOf("pt"))
         assertTrue(AudioRules.applyWiki(t.copy(offers = listOf(prime)), "Dia Ruim").subtitled)
     }
 }
