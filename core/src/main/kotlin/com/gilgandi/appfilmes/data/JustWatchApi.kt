@@ -291,21 +291,16 @@ class JustWatchApi(
 
     // ---------------- Detalhes ----------------
 
-    data class Credit(val name: String, val role: String?, val character: String?)
-
     data class Details(
         val title: Title,
         val backdropUrl: String?,
         val runtime: Int?,
         val ageCertification: String?,
-        val credits: List<Credit>,
         val trailerUrl: String?,
         val seasons: List<SeasonInfo>,
         val fullPath: String?,
     ) {
         val justWatchUrl: String? get() = fullPath?.let { "https://www.justwatch.com$it" }
-        val directors: List<String> get() = credits.filter { it.role == "DIRECTOR" }.map { it.name }
-        val cast: List<Credit> get() = credits.filter { it.role == "ACTOR" }
     }
 
     data class SeasonInfo(val number: Int, val date: String?, val episodes: Int?)
@@ -328,10 +323,6 @@ class JustWatchApi(
             backdropUrl = content.a("backdrops").firstOrNull()?.obj().s("backdropUrl")?.let(::image),
             runtime = title.runtime,
             ageCertification = content.s("ageCertification"),
-            credits = content.a("credits").mapNotNull { c ->
-                val o = c.obj() ?: return@mapNotNull null
-                Credit(o.s("name") ?: return@mapNotNull null, o.s("role"), o.s("characterName"))
-            },
             trailerUrl = yt?.let { "https://www.youtube.com/watch?v=${it.s("externalId")}" },
             seasons = node.a("seasons").mapNotNull { s ->
                 val c = s.obj().o("content") ?: return@mapNotNull null
@@ -726,7 +717,7 @@ class JustWatchApi(
                     ${contentFields(rich)}
                     backdrops(profile: S1920, format: JPG) { backdropUrl }
                     ... on MovieOrShowContent { ageCertification }
-                    ${if (rich) "... on MovieOrShowContent { credits { role name characterName } }\n clips { provider externalId }" else ""}
+                    ${if (rich) "clips { provider externalId }" else ""}
                   }
                   ${otherLanguages(rich)}
                   offers(country: ${'$'}country, platform: WEB) { ...Off }
