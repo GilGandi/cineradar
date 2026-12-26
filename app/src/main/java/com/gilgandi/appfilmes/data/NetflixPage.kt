@@ -77,6 +77,8 @@ class NetflixPage(private val context: Context) {
             web.layout(0, 0, WIDTH, HEIGHT)
             web.onResume()
             web.loadUrl(NetflixPageRules.url(netflixId))
+            var last: Languages? = null
+            var same = 0
             repeat(TRIES) {
                 delay(STEP_MS)
                 refused?.let { throw NetflixRefusedException(it) }
@@ -85,10 +87,13 @@ class NetflixPage(private val context: Context) {
                 NetflixPageRules.name(result)?.let { name = it }
                 val languages = NetflixPageRules.parse(result)
                 if (languages != null && !languages.partial) return@withContext languages
-                // Pela metade: a página pode ainda estar carregando. Se não completar, é como se não informasse.
-                val cut = languages?.let { "incompleto: ${it.audio.joinToString(" ")} / ${it.subtitles.joinToString(" ")} | " }.orEmpty()
-                NetflixPageRules.seen(result)?.let { seen = cut + it }
+                // Sem português: a página pode ainda estar carregando. Se a lista não muda mais, é porque ele não existe.
+                same = if (languages != null && languages == last) same + 1 else 0
+                last = languages ?: last
+                if (same >= SETTLED) return@withContext last
+                NetflixPageRules.seen(result)?.let { seen = it }
             }
+            last?.let { return@withContext it }
             // Em branco não quer dizer "sem áudio": a página nem abriu.
             if (seen.isEmpty() || seen.startsWith("blank")) {
                 throw UnstableException("A página da Netflix ficou em branco" + (detour?.let { ": desviou para ${it.take(200)}" } ?: "") + ".")
@@ -111,5 +116,6 @@ class NetflixPage(private val context: Context) {
         const val HEIGHT = 8000
         const val STEP_MS = 700L
         const val TRIES = 25
+        const val SETTLED = 7 // leituras iguais seguidas, uns 5 segundos
     }
 }

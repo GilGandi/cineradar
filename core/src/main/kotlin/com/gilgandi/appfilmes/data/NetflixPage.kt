@@ -141,10 +141,10 @@ object NetflixPageRules {
      * na página ao ser aberto, uma vez por semana. [last] = a última leitura.
      */
     fun needs(t: Title, last: AudioEntry?, today: String, now: Long, asked: Boolean): Boolean {
-        if (asked && undubbed(t) && (last == null || last.pageCut(t) || now - last.at > WEEK)) return true
+        if (asked && undubbed(t) && (last == null || last.outdated(t) || now - last.at > WEEK)) return true
         if (!unknown(t) && !unnamed(t)) return false
         if (!asked && t.newsAt != today) return false
-        return last == null || last.pageCut(t) || unnamed(t) && last.title == null || now - last.at > AGAIN
+        return last == null || last.outdated(t) || unnamed(t) && last.title == null || now - last.at > AGAIN
     }
 
     /**
@@ -154,7 +154,7 @@ object NetflixPageRules {
     fun needsRecent(t: Title, last: AudioEntry?, today: String): Boolean {
         val news = t.newsAt ?: return false
         if (news < today && unnamed(t) && last?.title == null) return true
-        return (last == null || last.pageCut(t)) && unknown(t) && news < today && news >= LocalDate.parse(today).minusDays(RECENT_DAYS).toString()
+        return (last == null || last.outdated(t)) && unknown(t) && news < today && news >= LocalDate.parse(today).minusDays(RECENT_DAYS).toString()
     }
 
     /** Está na Netflix e ninguém informou o áudio. */
@@ -165,8 +165,8 @@ object NetflixPageRules {
     private fun undubbed(t: Title): Boolean =
         t.kind == Kind.MOVIE && !t.national && t.onNetflix && !unknown(t) && t.offers.none { "pt" in it.audio }
 
-    /** Leitura pela metade, guardada por uma versão antiga: hoje ela não é guardada. */
-    private fun AudioEntry.pageCut(t: Title): Boolean = !isEmpty && blank(t)
+    /** Leitura sem resposta de uma versão antiga, que descartava as listas sem português: vale ler de novo. */
+    private fun AudioEntry.outdated(t: Title): Boolean = !settled && blank(t)
 
     /** Está na Netflix, e o JustWatch não sabe o nome dela no Brasil. */
     private fun unnamed(t: Title): Boolean = t.worldTitle != null && t.onNetflix

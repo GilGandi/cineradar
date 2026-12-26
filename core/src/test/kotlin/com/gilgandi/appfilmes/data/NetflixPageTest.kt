@@ -83,14 +83,15 @@ class NetflixPageTest {
         assertFalse(needs(t.copy(addedAt = "2026-12-23")))
         assertTrue(needs(t.copy(addedAt = "2026-12-23"), asked = true))
         assertFalse(needs(AudioRules.applyWiki(t, "Filme")))
-        assertFalse(needs(t, AudioEntry(98 * hour), asked = true))
+        assertFalse(needs(t, AudioEntry(98 * hour, settled = true), asked = true))
+        assertTrue(needs(t, AudioEntry(98 * hour), asked = true)) // versão antiga
         assertTrue(needs(t, AudioEntry(90 * hour)))
         assertTrue(needs(t, AudioEntry(99 * hour, Languages(listOf("es"), listOf("ar"))), asked = true)) // guardada pela metade
         // Sem dublagem, segundo o serviço: confere na página só quando a pessoa abre o filme.
         val sub = t.copy(offers = t.offers.map { it.copy(audio = listOf("en"), subtitles = listOf("pt")) })
         assertFalse(needs(sub))
         assertTrue(needs(sub, asked = true))
-        assertFalse(needs(sub, AudioEntry(50 * hour), asked = true))
+        assertFalse(needs(sub, AudioEntry(50 * hour, settled = true), asked = true))
         assertFalse(needs(sub.copy(kind = Kind.SEASON), asked = true))
     }
 
@@ -102,7 +103,8 @@ class NetflixPageTest {
         assertFalse(needs(t.copy(addedAt = "2026-12-16")))
         assertFalse(needs(t.copy(addedAt = "2026-12-24"))) // os do dia têm regra própria
         assertFalse(needs(t.copy(addedAt = null)))
-        assertFalse(needs(t, AudioEntry(0)))
+        assertFalse(needs(t, AudioEntry(0, settled = true)))
+        assertTrue(needs(t, AudioEntry(0))) // versão antiga
         assertFalse(needs(AudioRules.applyWiki(t, "Filme")))
         assertFalse(needs(t.copy(offers = t.offers.map { it.copy(audio = listOf("en")) })))
     }
