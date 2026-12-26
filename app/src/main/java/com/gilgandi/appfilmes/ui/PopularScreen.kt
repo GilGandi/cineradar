@@ -1,9 +1,8 @@
 package com.gilgandi.appfilmes.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
@@ -12,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.gilgandi.appfilmes.data.ChartEntry
 import com.gilgandi.appfilmes.data.SearchType
 import java.text.SimpleDateFormat
 import java.time.LocalDate
@@ -21,12 +19,12 @@ import java.util.Date
 /** "Populares no Brasil": o ranking do JustWatch, de filmes ou de séries. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PopularTab(state: UiState, vm: MainViewModel, listState: LazyListState) {
+fun PopularTab(state: UiState, vm: MainViewModel, listState: LazyGridState) {
     val visible = state.popular
     val hidden = state.chart?.entries.orEmpty().size - visible.size
     PullToRefreshBox(isRefreshing = state.chartLoading, onRefresh = { vm.loadChart(force = true) }, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item(key = "topo") {
+        CoverGrid(listState) {
+            wide("topo") {
                 Column {
                     PeriodPicker(state.chartPeriod, vm::selectChartPeriod, LocalDate.now())
                     ChipRow {
@@ -43,31 +41,11 @@ fun PopularTab(state: UiState, vm: MainViewModel, listState: LazyListState) {
                     PopularStatus(state, hidden)
                 }
             }
-            if (visible.isEmpty()) item(key = "vazio") { PopularEmpty(state, vm) }
+            if (visible.isEmpty()) wide("vazio") { PopularEmpty(state, vm) }
             items(visible, key = { it.title.jwId }) { e ->
-                val t = e.title
-                TitleCard(
-                    t,
-                    showAdded = false,
-                    saved = state.isSaved(t.detailsId),
-                    onToggleSave = { vm.toggleSave(t) },
-                    extra = e.trend(),
-                    lead = Tag("${e.rank}º", TagColors.rank),
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                ) { vm.open(t) }
+                TitleCover(e.title, kind = Tag("${e.rank}º", TagColors.rank)) { vm.open(e.title) }
             }
         }
-    }
-}
-
-/** O que mudou desde o ranking anterior. */
-private fun ChartEntry.trend(): String? {
-    fun places(n: Int) = if (n == 1) "1 posição" else "$n posições"
-    return when {
-        new -> "Entrou no ranking"
-        change > 0 -> "▲ Subiu ${places(change)}"
-        change < 0 -> "▼ Caiu ${places(-change)}"
-        else -> null
     }
 }
 

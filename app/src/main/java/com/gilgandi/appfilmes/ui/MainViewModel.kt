@@ -665,7 +665,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         it.copy(watched = on, seen = if (on && it.seen.isNotEmpty()) it.episodes else it.seen)
     }
 
-    fun removeSaved(id: String) {
+    private fun removeSaved(id: String) {
         val list = _state.value.saved
         val idx = list.indexOfFirst { it.title.jwId == id }.takeIf { it >= 0 } ?: return
         updateSaved { l -> l.filterNot { it.title.jwId == id } }

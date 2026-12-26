@@ -11,7 +11,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -59,6 +61,8 @@ fun DetailsScreen(
     onToggleSave: () -> Unit = {},
     onToggleWatched: () -> Unit = {},
     onRetry: () -> Unit = {},
+    reminder: Boolean? = null, // nulo = não é uma estreia futura
+    onRemind: () -> Unit = {},
     progress: SavedItem? = null,
     onSeen: (season: Int, count: Int) -> Unit = { _, _ -> },
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
@@ -186,6 +190,13 @@ fun DetailsScreen(
                         Spacer(Modifier.width(4.dp))
                         Text(if (saved) "Salvo" else "Salvar")
                     }
+                    reminder?.let { on ->
+                        FilledTonalButton(onClick = onRemind) {
+                            Icon(if (on) Icons.Filled.Notifications else Icons.Outlined.Notifications, null)
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (on) "Lembrete ligado" else "Lembrar")
+                        }
+                    }
                     if (saved) {
                         FilledTonalButton(onClick = onToggleWatched) {
                             if (watched) { Icon(Icons.Filled.Check, null); Spacer(Modifier.width(4.dp)) }
@@ -251,7 +262,7 @@ fun DetailsScreen(
                     androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(ds.similar.size) { i ->
                             val s = ds.similar[i]
-                            Box(Modifier.width(112.dp)) { PosterCard(s) { onOpen(s) } }
+                            Box(Modifier.width(132.dp)) { TitleCover(s) { onOpen(s) } }
                         }
                     }
                 }

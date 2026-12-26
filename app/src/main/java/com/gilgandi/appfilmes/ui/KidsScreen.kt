@@ -134,7 +134,7 @@ fun KidsTitlesScreen(state: UiState, vm: MainViewModel, position: KidsPosition) 
                 item(t, listOfNotNull(t.newsAt?.let { shortDay(it, today) }, where(t)).joinToString(" · "))
             }),
             KidsShelf("Em breve", soon.filter { !only || it.portugueseAudio }.map { u ->
-                val tag = if (u.title.national) u.title.audioTag() else if (u.dubbed) Tag("Deve ter dublagem", TagColors.maybeDubbed) else null
+                val tag = if (u.title.national) u.title.audioTag() else if (u.dubbed) Tag("Talvez dublado", TagColors.maybeDubbed) else null
                 item(u.title, shortDay(u.day, today) + " · " + (u.where.firstOrNull()?.name ?: "Cinemas"), tag)
             }),
             KidsShelf("Filmes mais populares", movies.shown().map { item(it, where(it)) }),
@@ -164,8 +164,7 @@ fun KidsGamesScreen(state: GamesState, vm: GamesViewModel, position: KidsPositio
 
     fun item(g: Game, line: String?) = KidsItem(
         g.id, g.title, g.posterAt(240), g.posterAt(720), g.age?.let { if (it == "L") "Livre" else "$it anos" },
-        // O rótulo inteiro não cabe no cartão estreito.
-        g.languageTag().takeIf { !g.languageUnknown }?.let { if (it.color == TagColors.menus) it.copy(text = "Só menus") else it }, line,
+        g.coverLanguage(), line,
     ) { vm.open(g) }
     fun price(g: Game) = when {
         g.passes.isNotEmpty() -> "Game Pass ${g.passes.first().label}"
@@ -350,18 +349,12 @@ private fun Shelf(shelf: KidsShelf, row: LazyListState) = Column {
     Spacer(Modifier.height(8.dp))
     LazyRow(state = row, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(shelf.items, key = { it.id }) { item ->
-            Column(Modifier.width(132.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick = item.onClick)) {
-                Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).background(MaterialTheme.colorScheme.primaryContainer)) {
-                    AsyncImage(model = item.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    Box(Modifier.align(Alignment.TopStart).padding(8.dp)) { AgeBadge(item.age) }
-                    item.language?.let { Box(Modifier.align(Alignment.BottomStart).padding(8.dp)) { TagChip(it, small = true) } }
-                }
-                Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                    // Duas linhas sempre: os cartões da fila ficam da mesma altura.
-                    Text(item.title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(item.line.orEmpty(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            CoverCard(
+                item.poster, item.title, Modifier.width(132.dp), color = MaterialTheme.colorScheme.surface,
+                top = { AgeBadge(item.age) },
+                bottom = { item.language?.let { TagChip(it, small = true) } },
+                onClick = item.onClick,
+            ) { CoverLine(item.line.orEmpty()) }
         }
     }
 }

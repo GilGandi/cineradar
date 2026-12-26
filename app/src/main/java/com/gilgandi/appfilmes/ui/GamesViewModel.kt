@@ -396,12 +396,6 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(saved = list) }
     }
 
-    /** Desfaz o "Remover", no mesmo lugar. */
-    fun restore(item: SavedGame, index: Int) {
-        val list = repo.updateSaved { all -> if (all.any { it.game.id == item.game.id }) all else all.toMutableList().apply { add(index.coerceIn(0, size), item) } }
-        _state.update { it.copy(saved = list) }
-    }
-
     fun togglePlayed(id: String) {
         val list = repo.updateSaved { all -> all.map { if (it.game.id == id) it.copy(played = !it.played) else it } }
         _state.update { it.copy(saved = list) }

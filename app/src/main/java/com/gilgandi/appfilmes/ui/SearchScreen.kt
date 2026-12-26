@@ -2,10 +2,8 @@ package com.gilgandi.appfilmes.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -133,19 +131,11 @@ fun SearchTab(state: UiState, vm: MainViewModel, gridState: LazyGridState) {
         }
 
         val heading = if (f.isEmpty) f.sort.heading else null
-        LazyVerticalGrid(
-            state = gridState,
-            columns = GridCells.Adaptive(minSize = 108.dp),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            // Lista antiga fica apagada enquanto a nova carrega.
-            modifier = Modifier.fillMaxSize().alpha(if (state.refreshing) 0.35f else 1f),
-            userScrollEnabled = !state.refreshing,
-        ) {
+        // Lista antiga fica apagada enquanto a nova carrega.
+        CoverGrid(gridState, Modifier.alpha(if (state.refreshing) 0.35f else 1f), enabled = !state.refreshing) {
             heading?.let {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                wide("titulo") {
+                    Text(it, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
                 }
             }
             when {
@@ -166,7 +156,7 @@ fun SearchTab(state: UiState, vm: MainViewModel, gridState: LazyGridState) {
                     }
                 }
                 else -> {
-                    items(state.results, key = { it.jwId }) { t -> PosterCard(t) { vm.open(t) } }
+                    items(state.results, key = { it.jwId }) { t -> TitleCover(t) { vm.open(t) } }
                     if (state.searching && !state.refreshing) item(span = { GridItemSpan(maxLineSpan) }) {
                         Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     }

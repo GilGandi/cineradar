@@ -4,11 +4,14 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.5.1**
+Versão atual: **2.7.0**
 
 ## O que faz
 
 O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogos**, em verde. A cor vale para a tela inteira.
+
+Todas as listas são grades de capas com pouco texto: título, data e gênero, e os rótulos em cima da capa (`Cover.kt`). O resto,
+e também salvar, marcar como visto e pedir lembrete, fica nos detalhes. Nas promoções, a capa mostra o preço e o desconto.
 
 ### Espaço infantil
 
@@ -26,18 +29,17 @@ tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos pa
   comprar, hoje, nos últimos 7 dias ou nos últimos 30 dias (sempre contando hoje, não o mês do calendário). Só conta o que estreou nos últimos 12 meses.
   Filmes, Séries e Episódios novos ficam em seções próprias, com filtros por gênero e "Em português" (dublado ou nacional).
   A data é a da chegada à **primeira** plataforma, contando aluguel e compra; entrar em outra depois não a muda.
-  A exceção é o filme que só dava para alugar ou comprar: ele volta à lista no dia em que chega ao primeiro streaming, como "Chegou ao streaming".
+  A exceção é o filme que só dava para alugar ou comprar: ele volta à lista no dia em que chega ao primeiro streaming, com o rótulo "No streaming".
   Os filtros continuam na próxima vez que o app abrir.
-  O cartão mostra notas, gêneros, duração (ou episódios), classificação e país, quando informados; a sinopse fica nos detalhes.
 - **Custo:** junto dos filtros, quanto custa ter tudo o que está na lista: a combinação mais barata de assinaturas por um
   mês, mais a compra do que só existe nas lojas. Também mostra o valor alugando e o de comprar tudo o que está à venda.
   Usa o plano mensal mais barato sem anúncios de cada plataforma; canal do Prime Video soma o Prime. O que não tem
   preço informado fica fora da soma e é avisado. "Atualizar preços agora" consulta sem esperar a consulta mensal.
 - **Em breve:** estreias com dia marcado no streaming e nos cinemas, com lembrete. "Em português" (ligado de início) mostra só
   produções brasileiras, títulos que já têm áudio em português e temporadas novas de séries já dubladas. O JustWatch não informa
-  a dublagem antes da estreia: o rótulo é "Deve ter dublagem", o resto fica de fora e o app diz quantos são.
+  a dublagem antes da estreia: o rótulo é "Talvez dublado", o resto fica de fora e o app diz quantos são.
 - **Populares:** os 100 filmes ou séries mais populares no Brasil hoje, nos últimos 7 ou nos últimos 30 dias, pelo ranking do
-  JustWatch, com quem subiu, caiu ou entrou. "Em português" esconde o resto sem mudar o lugar de cada um. O ranking mede o
+  JustWatch. "Em português" esconde o resto sem mudar o lugar de cada um. O ranking mede o
   interesse de quem usa o JustWatch, não a audiência das plataformas.
 - **Buscar:** pelo título ou explorando por tipo, gêneros (todos juntos ou qualquer um), áudio em português, ano de
   lançamento, número de temporadas, nota e ordenação. "Ocultar infantis" só vale ao explorar: quem digita um nome vê tudo.
@@ -60,7 +62,7 @@ tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos pa
 - **Idioma:** Dublado, Legendado ou Menus em português, só quando a loja ou a Dublagem Wiki informa. Dá para filtrar por
   "Dublado" ou "Em português" (dublado, legendado ou com menus) em todas as listas, menos Salvos. O resto aparece como
   "Idioma não informado", e o filtro diz quantos ficaram de fora.
-- Edições do mesmo jogo ficam num cartão só. Passes de temporada e expansões ficam de fora.
+- Edições do mesmo jogo ficam numa capa só; as outras aparecem nos detalhes. Passes de temporada e expansões ficam de fora.
 
 ## Fonte de dados
 
