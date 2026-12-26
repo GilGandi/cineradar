@@ -3,12 +3,12 @@ package com.gilgandi.appfilmes.data
 import com.gilgandi.appfilmes.games.Game
 import java.time.LocalDate
 
-/** Regras do Espaço infantil, sem rede. */
+/** Regras do Espaço infantil e das telas de gênero, sem rede. */
 object KidsRules {
     /** Um destaque por dia da semana: a cada dia a tela abre em outro. */
     const val HIGHLIGHTS = 7
 
-    /** Jogos com atletas de verdade, como os de Fórmula 1, continuam nas filas, mas não são um desenho para destacar. */
+    /** Jogos com atletas de verdade, como os de Fórmula 1, continuam nas filas, mas não são um desenho para destacar no infantil. */
     private const val SPORTS = "Esportes"
 
     /** Um filme, uma série, um filme…, só com imagem grande e áudio em português: quem ainda não lê precisa dele. */
@@ -18,9 +18,12 @@ object KidsRules {
         return rotate((0 until HIGHLIGHTS).flatMap { listOfNotNull(m.getOrNull(it), s.getOrNull(it)) }.take(HIGHLIGHTS), today)
     }
 
+    /** Os mais fiéis ao gênero na frente: o JustWatch dá quatro ou mais a muitos títulos, e a comédia vira detalhe. */
+    fun typical(list: List<Title>): List<Title> = list.partition { it.genreCodes.size <= 3 }.let { (few, many) -> few + many }
+
     /** Dublados primeiro, depois os mais avaliados. */
-    fun highlights(games: List<Game>, today: LocalDate): List<Game> = rotate(
-        games.filter { it.poster != null && !it.upcoming && it.inPortuguese && SPORTS !in it.genres }
+    fun highlights(games: List<Game>, today: LocalDate, sports: Boolean = false): List<Game> = rotate(
+        games.filter { it.poster != null && !it.upcoming && it.inPortuguese && (sports || SPORTS !in it.genres) }
             .sortedWith(compareByDescending<Game> { it.dubbed }.thenByDescending { it.votes }).take(HIGHLIGHTS),
         today,
     )

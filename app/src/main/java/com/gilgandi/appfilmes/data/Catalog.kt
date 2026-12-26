@@ -159,31 +159,32 @@ class ChartsRepository(private val jw: JustWatchApi, private val context: Contex
     }
 }
 
-// ---------------- Espaço infantil ----------------
+// ---------------- Espaço infantil e gêneros ----------------
 
-/** Desenhos infantis mais populares. A última cópia fica no aparelho e continua valendo sem internet. */
+/** Os mais populares de um gênero, ou os desenhos infantis. */
 @kotlinx.serialization.Serializable
-data class KidsTitles(val movies: List<Title>, val shows: List<Title>)
+data class SpaceTitles(val movies: List<Title>, val shows: List<Title>)
 
-class KidsRepository(private val jw: JustWatchApi, private val context: Context) {
-    private val file = File(context.filesDir, "infantil.json")
+/** A última cópia de cada tela fica no aparelho e continua valendo sem internet. [genre] nulo = infantil. */
+class SpacesRepository(private val jw: JustWatchApi, private val context: Context) {
+    private fun file(genre: String?) = File(context.filesDir, if (genre == null) "infantil.json" else "genero-$genre.json")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    suspend fun cached(): KidsTitles? = withContext(Dispatchers.IO) {
-        runCatching { json.decodeFromString(KidsTitles.serializer(), file.readText()) }.getOrNull()
+    suspend fun cached(genre: String?): SpaceTitles? = withContext(Dispatchers.IO) {
+        runCatching { json.decodeFromString(SpaceTitles.serializer(), file(genre).readText()) }.getOrNull()
     }
 
-    fun isFresh(): Boolean = file.lastModified().let { System.currentTimeMillis() - it < TTL_MS && !context.beforeUpdate(it) }
+    fun isFresh(genre: String?): Boolean = file(genre).lastModified().let { System.currentTimeMillis() - it < TTL_MS && !context.beforeUpdate(it) }
 
-    suspend fun load(): KidsTitles = coroutineScope {
-        val (movies, shows) = listOf("MOVIE", "SHOW").map { async { jw.kids(it) } }.awaitAll()
-        if (movies.isEmpty() && shows.isEmpty()) throw ApiException("O JustWatch não mandou os desenhos. Tente de novo mais tarde.")
-        KidsTitles(movies, shows).also {
+    suspend fun load(genre: String?): SpaceTitles = coroutineScope {
+        val (movies, shows) = listOf("MOVIE", "SHOW").map { async { if (genre == null) jw.kids(it) else jw.popular(it, genre) } }.awaitAll()
+        if (movies.isEmpty() && shows.isEmpty()) throw ApiException("O JustWatch não mandou os títulos. Tente de novo mais tarde.")
+        SpaceTitles(movies, shows).also {
             withContext(Dispatchers.IO) {
                 runCatching {
-                    val tmp = File(file.path + ".tmp")
-                    tmp.writeText(json.encodeToString(KidsTitles.serializer(), it))
-                    tmp.renameTo(file)
+                    val tmp = File(file(genre).path + ".tmp")
+                    tmp.writeText(json.encodeToString(SpaceTitles.serializer(), it))
+                    tmp.renameTo(file(genre))
                 }
             }
         }

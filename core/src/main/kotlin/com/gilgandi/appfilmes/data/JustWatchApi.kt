@@ -215,10 +215,13 @@ class JustWatchApi(
         SearchPage(titles, edges.size >= pageSize)
     }
 
-    // ---------------- Espaço infantil ----------------
+    // ---------------- Espaço infantil e gêneros ----------------
 
-    /** Os desenhos infantis mais populares no Brasil, com a imagem larga. [objectType]: MOVIE ou SHOW. */
-    suspend fun kids(objectType: String): List<Title> = withFallback { rich ->
+    /** Os desenhos infantis mais populares no Brasil. [objectType]: MOVIE ou SHOW. */
+    suspend fun kids(objectType: String): List<Title> = popular(objectType, "ani", KIDS_CERTIFICATIONS).filter { it.forKids }
+
+    /** Os 100 mais populares de um gênero que dá para ver em casa, com a imagem larga. */
+    suspend fun popular(objectType: String, genre: String, certifications: List<String> = emptyList()): List<Title> = withFallback { rich ->
         val vars = buildJsonObject {
             put("country", COUNTRY)
             put("language", LANGUAGE)
@@ -227,14 +230,14 @@ class JustWatchApi(
             if (rich) put("sortBy", "POPULAR")
             put("filter", buildJsonObject {
                 put("objectTypes", JsonArray(listOf(JsonPrimitive(objectType))))
-                put("genres", JsonArray(listOf(JsonPrimitive("ani"))))
-                put("ageCertifications", JsonArray(KIDS_CERTIFICATIONS.map { JsonPrimitive(it) }))
+                put("genres", JsonArray(listOf(JsonPrimitive(genre))))
+                if (certifications.isNotEmpty()) put("ageCertifications", JsonArray(certifications.map { JsonPrimitive(it) }))
             })
         }
         post("GetSearchTitles", searchQuery(rich, BACKDROP), vars).o("popularTitles").a("edges").mapNotNull { e ->
             val node = e.obj().o("node") ?: return@mapNotNull null
             parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
-        }.filter { it.forKids && it.available }
+        }.filter { it.available }
     }
 
     // ---------------- Populares ----------------

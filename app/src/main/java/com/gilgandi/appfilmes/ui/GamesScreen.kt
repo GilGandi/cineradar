@@ -58,7 +58,8 @@ import java.util.Date
 fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, snackbar: SnackbarHostState) {
     val state by vm.state.collectAsStateWithLifecycle()
     val lists = GameTab.entries.associateWith { rememberLazyListState() }
-    val kidsPosition = rememberKidsPosition()
+    val spacePositions = remember { SpacePositions() }
+    val tiles = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val message: (String) -> Unit = { msg -> scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) } }
@@ -88,9 +89,9 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
         }
         return
     }
-    if (state.kidsOpen) {
-        BackHandler(onBack = vm::closeKids)
-        KidsGamesScreen(state, vm, kidsPosition)
+    state.space?.let { space ->
+        BackHandler(onBack = vm::closeSpace)
+        key(space) { SpaceGamesScreen(GenreThemes.find(GenreThemes.games, space), state, vm, spacePositions) }
         return
     }
     BackHandler(enabled = state.tab != GameTab.NEW) { vm.selectTab(GameTab.NEW) }
@@ -131,7 +132,7 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
         PullToRefreshBox(isRefreshing = state.loading, onRefresh = { vm.load(force = true) }, modifier = Modifier.padding(padding).fillMaxSize()) {
             val list = lists.getValue(state.tab)
             when (state.tab) {
-                GameTab.NEW -> NewGames(state, vm, list)
+                GameTab.NEW -> NewGames(state, vm, list, tiles)
                 GameTab.SOON -> SoonGames(state, vm, list, remind)
                 GameTab.SALES -> SaleGames(state, vm, list)
                 GameTab.SEARCH -> SearchGames(state, vm, list)
@@ -165,12 +166,12 @@ internal fun <T> computed(vararg keys: Any?, block: () -> T): T? {
 // ---------------- Abas ----------------
 
 @Composable
-private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyListState) {
+private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyListState, tiles: LazyListState) {
     val today = LocalDate.now()
     val counts = computed(state.games, state.period, today) { GameSection.entries.associateWith { state.inSection(it, today).size } }
     val shown = computed(state.games, state.section, state.period, state.language, state.known, today) { state.releases(today) } ?: return
     GameList(list) {
-        item(key = "infantil") { KidsBanner("Jogos para crianças, com classificação e idioma", vm::openKids) }
+        item(key = "generos") { SpaceTiles(GenreThemes.games, tiles, vm::openSpace) }
         item(key = "topo") {
             Column {
                 if (state.section != GameSection.LEAVING) PeriodPicker(state.period, vm::selectPeriod, today)
