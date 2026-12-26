@@ -56,6 +56,7 @@ import java.util.Date
 fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, snackbar: SnackbarHostState) {
     val state by vm.state.collectAsStateWithLifecycle()
     val lists = GameTab.entries.associateWith { rememberLazyGridState() }
+    val passList = rememberLazyGridState()
     val kidsPosition = rememberKidsPosition()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -78,6 +79,7 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
     ToTopOnChange(lists.getValue(GameTab.SOON), listOf(state.soonPass, state.soonLanguage))
     ToTopOnChange(lists.getValue(GameTab.SALES), state.sales)
     ToTopOnChange(lists.getValue(GameTab.SEARCH), state.search)
+    ToTopOnChange(passList, state.pass)
 
     state.open?.let { open ->
         BackHandler(onBack = vm::close)
@@ -89,6 +91,11 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
     if (state.kidsOpen) {
         BackHandler(onBack = vm::closeKids)
         KidsGamesScreen(state, vm, kidsPosition)
+        return
+    }
+    if (state.passOpen) {
+        BackHandler(onBack = vm::closePass)
+        GamePassScreen(state, vm, passList)
         return
     }
     BackHandler(enabled = state.tab != GameTab.NEW) { vm.selectTab(GameTab.NEW) }
@@ -164,6 +171,7 @@ private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyGridState)
     val shown = computed(state.games, state.section, state.language, state.known, today) { state.releases(today) } ?: return
     CoverGrid(list) {
         wide("infantil") { KidsBanner("Jogos para crianças, com classificação e idioma", vm::openKids) }
+        wide("gamepass") { PassBanner(state, vm::openPass) }
         wide("topo") {
             Column {
                 ChipRow {
@@ -247,7 +255,7 @@ private fun SaleGames(state: GamesState, vm: GamesViewModel, list: LazyGridState
     val shown = computed(state.games, state.sales, today) { state.onSale(today) } ?: return
     val genres = remember(state.games) { state.genres }
     CoverGrid(list) {
-        wide("topo") { Filters(state.sales, genres, listOf(GameSort.VOTES, GameSort.DISCOUNT, GameSort.CHEAP, GameSort.ENDING, GameSort.RATING), passes = false, vm::updateSales) }
+        wide("topo") { Filters(state.sales, genres, listOf(GameSort.VOTES, GameSort.DISCOUNT, GameSort.CHEAP, GameSort.ENDING, GameSort.RATING), passes = false, update = vm::updateSales) }
         wide("estado") {
             Status(state) {
                 if (shown.groups.isNotEmpty()) Note(count(shown.groups.size) + " em promoção. Entram os mais procurados de cada gênero e faixa de preço.")
@@ -265,29 +273,16 @@ private fun SaleGames(state: GamesState, vm: GamesViewModel, list: LazyGridState
 private fun SearchGames(state: GamesState, vm: GamesViewModel, list: LazyGridState) {
     val f = state.search
     val byPrice = f.maxPrice != null || f.sort == GameSort.CHEAP || f.sort == GameSort.DISCOUNT
-    val focus = LocalFocusManager.current
     val context = LocalContext.current
     val shown = computed(state.games, f) { state.found() }
     val store = state.store
     val more = computed(state.games, f, store) { state.foundInStore() }
     val genres = remember(state.games) { state.genres }
     Column(Modifier.fillMaxSize()) {
-        TextField(
-            value = f.query,
-            onValueChange = { q -> vm.updateSearch { it.copy(query = q) } },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            singleLine = true,
-            shape = RoundedCornerShape(28.dp),
-            leadingIcon = { Icon(Icons.Filled.Search, null) },
-            trailingIcon = { if (f.query.isNotEmpty()) IconButton(onClick = { vm.updateSearch { it.copy(query = "") } }) { Icon(Icons.Filled.Clear, "Limpar") } },
-            placeholder = { Text("Buscar jogos de Xbox") },
-            colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-        )
+        SearchField(f.query, "Buscar jogos de Xbox") { q -> vm.updateSearch { it.copy(query = q) } }
         if (shown == null) return@Column
         CoverGrid(list) {
-            wide("topo") { Filters(f, genres, listOf(GameSort.VOTES, GameSort.RATING, GameSort.NEWEST, GameSort.DISCOUNT, GameSort.CHEAP), passes = true, vm::updateSearch) }
+            wide("topo") { Filters(f, genres, listOf(GameSort.VOTES, GameSort.RATING, GameSort.NEWEST, GameSort.DISCOUNT, GameSort.CHEAP), passes = true, update = vm::updateSearch) }
             wide("estado") {
                 Status(state) {
                     if (shown.groups.isNotEmpty()) Note(count(shown.groups.size) + if (f.query.isBlank() && !f.active) " acompanhados: novos, em breve, em promoção, do Game Pass e os mais procurados. Digite um nome para buscar na loja inteira." else " na lista do app.")
@@ -354,16 +349,34 @@ private fun SavedGames(state: GamesState, vm: GamesViewModel, list: LazyGridStat
 
 // ---------------- Peças ----------------
 
-/** [price] mostra o preço na capa: é o que se procura nas promoções. */
-private fun LazyGridScope.games(groups: List<GameGroup>, vm: GamesViewModel, price: Boolean = false, date: (Game) -> String? = Game::coverDate) =
-    items(groups, key = { it.main.id }) { g -> GameCard(g.main, date(g.main), price) { vm.open(g.main) } }
+@Composable
+internal fun SearchField(query: String, placeholder: String, onChange: (String) -> Unit) {
+    val focus = LocalFocusManager.current
+    TextField(
+        value = query,
+        onValueChange = onChange,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        singleLine = true,
+        shape = RoundedCornerShape(28.dp),
+        leadingIcon = { Icon(Icons.Filled.Search, null) },
+        trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Filled.Clear, "Limpar") } },
+        placeholder = { Text(placeholder) },
+        colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+    )
+}
 
-fun Game.coverDate(): String = formatIsoDate(released) ?: if (upcoming) "Sem data" else ""
+/** [price] mostra o preço na capa: é o que se procura nas promoções. [plan] troca "Game Pass" pelo plano mais barato que tem o jogo. */
+internal fun LazyGridScope.games(groups: List<GameGroup>, vm: GamesViewModel, price: Boolean = false, plan: Boolean = false, date: (Game) -> String? = Game::coverDate) =
+    items(groups, key = { it.main.id }) { g -> GameCard(g.main, date(g.main), price, plan = plan) { vm.open(g.main) } }
 
-private fun count(n: Int) = if (n == 1) "1 jogo" else String.format(PT_BR, "%,d jogos", n)
+internal fun Game.coverDate(): String = formatIsoDate(released) ?: if (upcoming) "Sem data" else ""
+
+internal fun count(n: Int) = if (n == 1) "1 jogo" else String.format(PT_BR, "%,d jogos", n)
 
 @Composable
-private fun Note(text: String, error: Boolean = false) = Text(
+internal fun Note(text: String, error: Boolean = false) = Text(
     text,
     style = MaterialTheme.typography.labelMedium,
     color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -371,12 +384,12 @@ private fun Note(text: String, error: Boolean = false) = Text(
 
 /** Quantos o filtro de idioma deixou de fora sem saber o idioma. */
 @Composable
-private fun Unknown(n: Int) {
+internal fun Unknown(n: Int) {
     if (n > 0) Note((if (n == 1) "1 jogo ficou de fora" else "$n jogos ficaram de fora") + ": idioma não informado.")
 }
 
 @Composable
-private fun Status(state: GamesState, more: @Composable () -> Unit = {}) = Column(Modifier.padding(horizontal = 16.dp)) {
+internal fun Status(state: GamesState, more: @Composable () -> Unit = {}) = Column(Modifier.padding(horizontal = 16.dp)) {
     state.loadedAt?.let {
         val late = System.currentTimeMillis() - it > LATE_MS
         Note("Lista atualizada em " + SimpleDateFormat("dd/MM 'às' HH:mm", PT_BR).format(Date(it)) + if (late) ". O GitHub está atrasado." else "", error = late)
@@ -389,7 +402,7 @@ private fun Status(state: GamesState, more: @Composable () -> Unit = {}) = Colum
 private const val LATE_MS = 36 * 60 * 60 * 1000L // uma lista nova por dia
 
 @Composable
-private fun Empty(state: GamesState, text: String, clear: (() -> Unit)? = null) = Column(
+internal fun Empty(state: GamesState, text: String, clear: (() -> Unit)? = null) = Column(
     Modifier.fillMaxWidth().padding(24.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -429,15 +442,15 @@ private fun <T> MenuChip(label: String, active: Boolean, options: List<Pair<T, S
 }
 
 @Composable
-private fun Filters(f: GameFilters, genres: List<String>, sorts: List<GameSort>, passes: Boolean, update: ((GameFilters) -> GameFilters) -> Unit) = Column {
+internal fun Filters(f: GameFilters, genres: List<String>, sorts: List<GameSort>, passes: Boolean, prices: Boolean = true, update: ((GameFilters) -> GameFilters) -> Unit) = Column {
     ChipRow {
         MenuChip("Ordem: ${f.sort.label.lowercase()}", active = false, sorts.map { it to it.label }) { s -> update { it.copy(sort = s) } }
-        MenuChip(f.maxPrice?.let { "Até R$ $it" } ?: "Preço", f.maxPrice != null, listOf<Pair<Int?, String>>(null to "Qualquer preço") + PRICES.map { it to "Até R$ $it" }) { p -> update { it.copy(maxPrice = p) } }
+        if (prices) MenuChip(f.maxPrice?.let { "Até R$ $it" } ?: "Preço", f.maxPrice != null, listOf<Pair<Int?, String>>(null to "Qualquer preço") + PRICES.map { it to "Até R$ $it" }) { p -> update { it.copy(maxPrice = p) } }
         MenuChip(f.genre ?: "Gênero", f.genre != null, listOf<Pair<String?, String>>(null to "Todos os gêneros") + genres.map { it to it }) { g -> update { it.copy(genre = g) } }
     }
     ChipRow {
         LanguageChips(f.language) { l -> update { it.copy(language = l) } }
-        if (passes) MenuChip(f.pass?.let { "Game Pass ${it.label}" } ?: "Game Pass", f.pass != null, listOf<Pair<Pass?, String>>(null to "Tanto faz") + Pass.entries.map { it to "No ${it.label}" }) { p -> update { it.copy(pass = p) } }
+        if (passes) MenuChip(f.pass?.let { "Game Pass ${it.label}" } ?: "Plano do Game Pass", f.pass != null, listOf<Pair<Pass?, String>>(null to "Tanto faz") + Pass.entries.map { it to "No ${it.label}" }) { p -> update { it.copy(pass = p) } }
         CheckChip("Nota 4 ou mais", f.wellRated) { update { it.copy(wellRated = !it.wellRated) } }
         CheckChip("Roda no Xbox One", f.xboxOne) { update { it.copy(xboxOne = !it.xboxOne) } }
     }
@@ -469,15 +482,15 @@ fun Game.languageTag(): Tag? = when {
 /** Na busca, a promoção sempre aparece, mesmo que seja só de outra edição do jogo. [price] mostra também o preço cheio. */
 @Composable
 private fun FoundCard(g: GameGroup, price: Boolean, onClick: () -> Unit) =
-    GameCard(g.main, g.main.coverDate(), price || g.main.discount > 0, g.editionDiscount, onClick)
+    GameCard(g.main, g.main.coverDate(), price || g.main.discount > 0, g.editionDiscount, onClick = onClick)
 
 @Composable
-fun GameCard(g: Game, date: String?, price: Boolean = false, editionDiscount: Int = 0, onClick: () -> Unit) = GameCover(
+internal fun GameCard(g: Game, date: String?, price: Boolean = false, editionDiscount: Int = 0, plan: Boolean = false, onClick: () -> Unit) = GameCover(
     g.posterAt(320), g.title, g.genres, date,
     top = listOfNotNull(
         when {
             g.leaving -> Tag("Sai do Game Pass", TagColors.leaving)
-            g.passes.isNotEmpty() -> Tag("Game Pass", TagColors.pass)
+            g.passes.isNotEmpty() -> Tag(if (plan) g.passes.first().label else "Game Pass", TagColors.pass)
             g.passSoon -> Tag("Vai ao Game Pass", TagColors.pass)
             else -> null
         },

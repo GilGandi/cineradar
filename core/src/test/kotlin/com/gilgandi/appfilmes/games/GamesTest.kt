@@ -134,6 +134,20 @@ class GamesTest {
     }
 
     @Test
+    fun catalogoDoGamePassTemTudoMenosQuemJaSaiu() {
+        val pass = listOf(Pass.ULTIMATE)
+        val games = listOf(
+            Game("antigo", "Sem data de entrada", passes = pass),
+            Game("fora", "Fora do Game Pass"),
+            Game("vem", "Só anunciado", passSoon = true),
+            Game("hoje", "Último dia é hoje", passes = pass, leaving = true, leavesOn = "2026-12-26"),
+            Game("ontem", "Saiu ontem", passes = pass, leaving = true, leavesOn = "2026-12-25"),
+            Game("sai", "Sai sem dia", passes = pass, leaving = true),
+        )
+        assertEquals(listOf("antigo", "hoje", "sai"), GameRules.inPass(games, LocalDate.parse("2026-12-26")).map { it.id })
+    }
+
+    @Test
     fun avisaUmaVezOQueEntrouNoGamePass() {
         fun g(id: String, title: String, since: String?, vararg p: Pass, votes: Int = 0) = Game(id, title, passSince = since, passes = p.toList(), votes = votes)
         val games = listOf(
