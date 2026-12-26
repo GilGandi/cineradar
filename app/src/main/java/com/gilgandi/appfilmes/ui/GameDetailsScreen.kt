@@ -3,6 +3,7 @@ package com.gilgandi.appfilmes.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -46,6 +47,12 @@ fun GameDetailsScreen(open: OpenGame, state: GamesState, vm: GamesViewModel, onR
     val g = open.game
     val d = open.details
     val item = state.saved.find { it.game.id == g.id }
+    // As imagens que ampliam ao toque: a capa e, depois dela, as do jogo.
+    val cover = g.posterAt(300)?.let { Picture(it, g.posterAt(1080)!!, "Capa de ${g.title}") }
+    val shots = d?.screenshots.orEmpty().map { Picture("$it?w=720&h=405", "$it?w=1920&h=1080", "Imagem do jogo") }
+    val pictures = listOfNotNull(cover) + shots
+    var zoom by rememberSaveable { mutableStateOf<Int?>(null) }
+    zoom?.takeIf { it in pictures.indices }?.let { ImageViewer(pictures, it) { zoom = null } }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -66,8 +73,8 @@ fun GameDetailsScreen(open: OpenGame, state: GamesState, vm: GamesViewModel, onR
             }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Row {
-                    g.posterAt(300)?.let { poster ->
-                        AsyncImage(poster, g.title, Modifier.width(100.dp).height(150.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Crop)
+                    cover?.let { p ->
+                        AsyncImage(p.small, p.label, Modifier.width(100.dp).height(150.dp).clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "Ampliar") { zoom = 0 }, contentScale = ContentScale.Crop)
                         Spacer(Modifier.width(14.dp))
                     }
                     Column(Modifier.weight(1f)) {
@@ -171,12 +178,12 @@ fun GameDetailsScreen(open: OpenGame, state: GamesState, vm: GamesViewModel, onR
                 }
             }
 
-            d?.screenshots?.takeIf { it.isNotEmpty() }?.let { shots ->
+            if (shots.isNotEmpty()) {
                 LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(shots) { url ->
+                    items(shots) { p ->
                         AsyncImage(
-                            "$url?w=720&h=405", "Imagem do jogo",
-                            Modifier.width(280.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)),
+                            p.small, p.label,
+                            Modifier.width(280.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "Ampliar") { zoom = pictures.indexOf(p) },
                             contentScale = ContentScale.Crop,
                         )
                     }

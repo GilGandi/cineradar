@@ -1,6 +1,7 @@
 package com.gilgandi.appfilmes.ui
 
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -73,6 +74,12 @@ fun DetailsScreen(
     val t = d?.title ?: ds.preview
     val preview = ds.preview
     val name = t?.title ?: ""
+    // As imagens que ampliam ao toque: a larga e a capa.
+    val backdrop = d?.backdropUrl?.let { Picture(it, it, "Imagem de $name") }
+    val cover = t?.posterUrl?.let { Picture(it, it.replace("/s332/", "/s718/"), "Capa de $name") }
+    val pictures = listOfNotNull(backdrop, cover)
+    var zoom by rememberSaveable { mutableStateOf<Int?>(null) }
+    zoom?.takeIf { it in pictures.indices }?.let { ImageViewer(pictures, it) { zoom = null } }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -94,22 +101,22 @@ fun DetailsScreen(
                     TextButton(onClick = onRetry, enabled = !ds.loading) { Text("Tentar de novo") }
                 }
             }
-            d?.backdropUrl?.let { url ->
+            backdrop?.let { p ->
                 AsyncImage(
-                    model = url,
-                    contentDescription = null,
+                    model = p.small,
+                    contentDescription = p.label,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clickable(onClickLabel = "Ampliar") { zoom = 0 },
                 )
             }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Row {
-                    t?.posterUrl?.let { poster ->
+                    cover?.let { p ->
                         AsyncImage(
-                            model = poster,
-                            contentDescription = name,
+                            model = p.small,
+                            contentDescription = p.label,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.width(100.dp).height(150.dp).clip(RoundedCornerShape(8.dp)),
+                            modifier = Modifier.width(100.dp).height(150.dp).clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "Ampliar") { zoom = pictures.lastIndex },
                         )
                         Spacer(Modifier.width(14.dp))
                     }
@@ -210,6 +217,13 @@ fun DetailsScreen(
                     }
                 }
 
+                t?.overview?.let {
+                    Spacer(Modifier.height(16.dp))
+                    Text("Sinopse", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, style = MaterialTheme.typography.bodyMedium)
+                }
+
                 // Onde assistir, com áudio e legendas
                 Spacer(Modifier.height(16.dp))
                 Text("Onde assistir no Brasil", style = MaterialTheme.typography.titleMedium)
@@ -232,27 +246,6 @@ fun DetailsScreen(
                 }
 
                 if (d != null && d.seasons.isNotEmpty()) Seasons(d.seasons, progress, preview?.season, onSeen)
-
-                t?.overview?.let {
-                    Spacer(Modifier.height(16.dp))
-                    Text("Sinopse", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text(it, style = MaterialTheme.typography.bodyMedium)
-                }
-
-                d?.directors?.takeIf { it.isNotEmpty() }?.let {
-                    Spacer(Modifier.height(12.dp))
-                    Text("Direção", style = MaterialTheme.typography.labelLarge)
-                    Text(it.joinToString(), style = MaterialTheme.typography.bodySmall)
-                }
-                d?.cast?.takeIf { it.isNotEmpty() }?.let { cast ->
-                    Spacer(Modifier.height(8.dp))
-                    Text("Elenco", style = MaterialTheme.typography.labelLarge)
-                    Text(
-                        cast.take(12).joinToString { c -> c.name + (c.character?.let { " ($it)" } ?: "") },
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
 
                 // Parecidos (recomendações do JustWatch)
                 if (ds.similar.isNotEmpty()) {

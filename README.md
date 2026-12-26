@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.7.2**
+Versão atual: **2.8.0**
 
 ## O que faz
 
@@ -43,7 +43,7 @@ tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos pa
   interesse de quem usa o JustWatch, não a audiência das plataformas.
 - **Buscar:** pelo título ou explorando por tipo, gêneros (todos juntos ou qualquer um), áudio em português, ano de
   lançamento, número de temporadas, nota e ordenação. "Ocultar infantis" só vale ao explorar: quem digita um nome vê tudo.
-- **Detalhes:** onde assistir com áudio, legendas, planos e preços; notas, sinopse, elenco, trailer, parecidos e compartilhar.
+- **Detalhes:** onde assistir com áudio, legendas, planos e preços; notas, sinopse, trailer, parecidos e compartilhar. Nas duas áreas, tocar numa imagem a amplia (`ImageViewer.kt`).
 - **Salvos:** para ver e assistidos, acompanhamento de séries por episódio, sorteio "O que ver hoje?" e sugestões "Para você".
 - **Backup:** salvos, assistidos, áudio descoberto, chave e ajustes entram no backup do Google do Android, se ele estiver ligado.
 - **Notificação diária** (padrão: 19h): filmes e séries dublados que estrearam nos últimos 6 meses; jogos que entraram no Game
