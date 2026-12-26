@@ -59,11 +59,11 @@ enum class Section(val label: String) {
 /** O que a aba Salvos mostra. */
 enum class SavedView { TO_WATCH, WATCHED, FOR_YOU }
 
-/** Período mostrado nos lançamentos, contando hoje. */
-enum class Period(val label: String, val days: Int, val text: String, val chartSpan: String) {
-    DAY("Hoje", 1, "hoje", "DAILY"),
-    WEEK("7 dias", 7, "nos últimos 7 dias", "WEEKLY"),
-    MONTH("${ReleaseFeed.DAYS} dias", ReleaseFeed.DAYS, "nos últimos ${ReleaseFeed.DAYS} dias", "MONTHLY");
+/** Período do ranking dos populares, contando hoje. */
+enum class Period(val label: String, val days: Int, val chartSpan: String) {
+    DAY("Hoje", 1, "DAILY"),
+    WEEK("7 dias", 7, "WEEKLY"),
+    MONTH("30 dias", 30, "MONTHLY");
 
     /** As datas que o período cobre: "Últimos 30 dias, de 24/11 a 23/12". */
     fun range(today: LocalDate): String {
@@ -86,7 +86,6 @@ data class UiState(
     // Lançamentos (cache diário) e filtros locais
     val all: List<Title> = emptyList(),
     val loadedAt: Long? = null,
-    val period: Period = Period.DAY,
     val genre: String? = null,
     val section: Section = Section.ARRIVALS,
     val dubbedOnly: Boolean = false,
@@ -143,24 +142,24 @@ data class UiState(
     val audioLoading: Boolean = false,
     val audioError: String? = null,
 ) {
-    private val released: List<Title> get() = ReleaseFeed.since(all, period.days, LocalDate.now())
+    private val released: List<Title> get() = ReleaseFeed.since(all, ReleaseFeed.DAYS, LocalDate.now())
 
-    /** Do período, antes de separar por seção e gênero. */
-    private val inPeriod: List<Title> get() = released.filter { !dubbedOnly || it.portugueseAudio }
+    /** Dos últimos 30 dias, antes de separar por seção e gênero. */
+    private val recent: List<Title> get() = released.filter { !dubbedOnly || it.portugueseAudio }
 
     private fun wanted(t: Title) = section.has(t) && (genre == null || genre in t.genres)
 
-    fun count(s: Section): Int = inPeriod.count(s::has)
+    fun count(s: Section): Int = recent.count(s::has)
 
     /** Gêneros da seção, dos mais comuns aos mais raros. O escolhido continua ali mesmo sem títulos. */
     val genres: List<String>
-        get() = inPeriod.filter(section::has)
+        get() = recent.filter(section::has)
             .flatMap { it.genres }.groupingBy { it }.eachCount()
             .entries.sortedByDescending { it.value }.map { it.key }
             .let { if (genre != null && genre !in it) listOf(genre) + it else it }
 
     val visible: List<Title>
-        get() = (if (highlighted.isNotEmpty()) all.filter { it.jwId in highlighted } else inPeriod.filter(::wanted))
+        get() = (if (highlighted.isNotEmpty()) all.filter { it.jwId in highlighted } else recent.filter(::wanted))
             .sortedWith(ReleaseFeed.arrivalOrder)
 
     val plans: List<Plan> get() = prices?.plans.orEmpty()
@@ -171,11 +170,6 @@ data class UiState(
     /** Quantos o "Só dublados" escondeu porque a plataforma não informa o áudio. */
     val unknownAudio: Int
         get() = if (!dubbedOnly) 0 else released.count { wanted(it) && !it.portugueseAudio && !it.languagesKnown }
-
-    /** Último dia com algo na seção, para quando o período escolhido está vazio. */
-    val lastDay: Pair<String, Int>?
-        get() = all.filter { wanted(it) && (!dubbedOnly || it.portugueseAudio) }
-            .groupBy { it.newsAt ?: "" }.maxByOrNull { it.key }?.let { it.key to it.value.size }
 
     /** O ranking com o filtro de áudio. Cada título mantém o lugar que tem na lista inteira. */
     val popular: List<ChartEntry> get() = chart?.entries.orEmpty().filter { !chartPortuguese || it.title.portugueseAudio }
@@ -214,7 +208,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(
                 saved = savedRepo.load(),
-                period = Period.entries.saved("periodo"),
                 section = Section.entries.saved("secao"),
                 genre = prefs.get("genero", "").ifEmpty { null },
                 dubbedOnly = prefs.get("dublados", "") == "sim",
@@ -234,11 +227,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun selectTab(tab: Tab) {
         _state.update { it.copy(tab = tab) }
         if (tab == Tab.POPULAR) loadChart()
-    }
-
-    fun selectPeriod(p: Period) {
-        _state.update { it.copy(period = p, highlighted = emptySet()) }
-        prefs.put("periodo", p.name)
     }
 
     fun selectSection(s: Section) {

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gilgandi.appfilmes.games.Game
 import com.gilgandi.appfilmes.games.GameGroup
+import com.gilgandi.appfilmes.games.GameRules
 import com.gilgandi.appfilmes.games.Pass
 import com.gilgandi.appfilmes.games.Portuguese
 import com.gilgandi.appfilmes.notify.DailyNotification
@@ -73,7 +74,7 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
     }
 
     // Filtro mudou: a lista volta ao topo. Voltar dos detalhes não conta.
-    ToTopOnChange(lists.getValue(GameTab.NEW), listOf(state.section, state.period, state.language, state.known))
+    ToTopOnChange(lists.getValue(GameTab.NEW), listOf(state.section, state.language, state.known))
     ToTopOnChange(lists.getValue(GameTab.SOON), listOf(state.soonPass, state.soonLanguage))
     ToTopOnChange(lists.getValue(GameTab.SALES), state.sales)
     ToTopOnChange(lists.getValue(GameTab.SEARCH), state.search)
@@ -159,13 +160,12 @@ internal fun <T> computed(vararg keys: Any?, block: () -> T): T? {
 @Composable
 private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyGridState) {
     val today = LocalDate.now()
-    val counts = computed(state.games, state.period, today) { GameSection.entries.associateWith { state.inSection(it, today).size } }
-    val shown = computed(state.games, state.section, state.period, state.language, state.known, today) { state.releases(today) } ?: return
+    val counts = computed(state.games, today) { GameSection.entries.associateWith { state.inSection(it, today).size } }
+    val shown = computed(state.games, state.section, state.language, state.known, today) { state.releases(today) } ?: return
     CoverGrid(list) {
         wide("infantil") { KidsBanner("Jogos para crianças, com classificação e idioma", vm::openKids) }
         wide("topo") {
             Column {
-                if (state.section != GameSection.LEAVING) PeriodPicker(state.period, vm::selectPeriod, today)
                 ChipRow {
                     GameSection.entries.forEach { s ->
                         FilterChip(selected = state.section == s, onClick = { vm.selectSection(s) }, label = { Text(s.label + (counts?.get(s)?.let { " · $it" } ?: "")) })
@@ -186,7 +186,7 @@ private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyGridState)
             }
         }
         if (shown.groups.isEmpty()) wide("vazio") {
-            Empty(state, if (state.section == GameSection.LEAVING) "Nenhum jogo anunciado para sair do Game Pass." else "Nada ${state.period.text} com esses filtros.")
+            Empty(state, if (state.section == GameSection.LEAVING) "Nenhum jogo anunciado para sair do Game Pass." else "Nada nos últimos ${GameRules.DAYS} dias com esses filtros.")
         }
         val day: (Game) -> String? = when (state.section) {
             GameSection.RELEASES -> { g -> g.released }
@@ -196,7 +196,7 @@ private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyGridState)
         shown.groups.groupBy { day(it.main) }.forEach { (d, groups) ->
             val label = d?.let { dayLabel(it, today) }
             if (state.section == GameSection.LEAVING) wide("dia-$d") { DayTitle(if (label == null) "Sem dia informado" else "Último dia: ${label.lowercase()}") }
-            else if (state.period != Period.DAY && label != null) wide("dia-$d") { DayTitle(label) }
+            else if (label != null) wide("dia-$d") { DayTitle(label) }
             games(groups, vm) { null }
         }
     }

@@ -12,32 +12,31 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gilgandi.appfilmes.data.Costs
+import com.gilgandi.appfilmes.data.ReleaseFeed
 import java.text.SimpleDateFormat
-import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
 /** Quanto custa ter tudo o que a aba Estreias mostra com os filtros escolhidos. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CostSheet(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Period) -> Unit, onRefresh: () -> Unit, onDismiss: () -> Unit) {
+fun CostSheet(state: UiState, costs: Costs, onRefresh: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        CostContent(state, costs, today, onPeriod, onRefresh)
+        CostContent(state, costs, onRefresh)
     }
 }
 
 @Composable
-fun CostContent(state: UiState, costs: Costs, today: LocalDate, onPeriod: (Period) -> Unit, onRefresh: () -> Unit) {
+fun CostContent(state: UiState, costs: Costs, onRefresh: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PeriodPicker(state.period, onPeriod, today)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val n = costs.subscribed + costs.store + costs.free
             Column {
                 val filters = listOfNotNull(state.section.label, "em português".takeIf { state.dubbedOnly }, state.genre)
-                Text("Para ter tudo · ${filters.joinToString()}", style = MaterialTheme.typography.titleSmall)
+                Text("Para ter tudo dos últimos ${ReleaseFeed.DAYS} dias · ${filters.joinToString()}", style = MaterialTheme.typography.titleSmall)
                 Text(formatPrice(costs.total), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                 Note(titles(n) + if (costs.subscriptions.isEmpty()) "" else ", com um mês de cada assinatura, sem anúncios")
             }

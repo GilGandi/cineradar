@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gilgandi.appfilmes.BuildConfig
 import com.gilgandi.appfilmes.data.Costs
 import com.gilgandi.appfilmes.data.Prefs
+import com.gilgandi.appfilmes.data.ReleaseFeed
 import com.gilgandi.appfilmes.data.Upcoming
 import com.gilgandi.appfilmes.notify.DailyNotification
 import kotlinx.coroutines.launch
@@ -101,7 +102,7 @@ private fun MainScreen(
 
     // Filtro mudou: a lista volta ao topo (antes ficava no meio da lista nova).
     // Só quando muda de verdade: voltar dos detalhes não conta.
-    val newKey = listOf(state.period, state.section, state.genre, state.dubbedOnly, state.highlighted)
+    val newKey = listOf(state.section, state.genre, state.dubbedOnly, state.highlighted)
     var lastNewKey by remember { mutableStateOf(newKey) }
     LaunchedEffect(newKey) {
         if (newKey != lastNewKey && newListState.firstVisibleItemIndex > 0) newListState.scrollToItem(0)
@@ -286,11 +287,10 @@ fun PeriodPicker(selected: Period, onSelect: (Period) -> Unit, today: LocalDate)
     )
 }
 
-/** Período, custo, seção e gênero. Rola junto com a lista: deitado, fixo, ocuparia a tela toda. */
+/** Custo, seção e gênero. Rola junto com a lista: deitado, fixo, ocuparia a tela toda. */
 @Composable
-private fun NewFilters(state: UiState, vm: MainViewModel, costs: Costs, today: LocalDate, onCosts: () -> Unit) {
+private fun NewFilters(state: UiState, vm: MainViewModel, costs: Costs, onCosts: () -> Unit) {
     Column {
-        PeriodPicker(state.period, vm::selectPeriod, today)
         val main = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer)
         ChipRow {
             Section.entries.forEach { s ->
@@ -331,10 +331,10 @@ private fun NewFilters(state: UiState, vm: MainViewModel, costs: Costs, today: L
 @Composable
 private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyGridState, onAllowNotifications: () -> Unit) {
     val today = LocalDate.now()
-    val visible = remember(state.all, state.period, state.section, state.genre, state.dubbedOnly, state.highlighted, today) { state.visible }
+    val visible = remember(state.all, state.section, state.genre, state.dubbedOnly, state.highlighted, today) { state.visible }
     val costs = remember(visible, state.prices) { state.costs }
     var showCosts by rememberSaveable { mutableStateOf(false) }
-    if (showCosts) CostSheet(state, costs, today, onPeriod = vm::selectPeriod, onRefresh = vm::refreshPrices, onDismiss = { showCosts = false })
+    if (showCosts) CostSheet(state, costs, onRefresh = vm::refreshPrices, onDismiss = { showCosts = false })
     val days = remember(visible) { visible.groupBy { it.newsAt ?: "" }.toList() }
     PullToRefreshBox(isRefreshing = state.loading, onRefresh = { vm.load(force = true) }, modifier = Modifier.fillMaxSize()) {
         CoverGrid(listState) {
@@ -345,14 +345,13 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyGridState, 
                         Text("Da notificação · ${visible.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         TextButton(onClick = vm::clearHighlight) { Text("Ver tudo") }
                     }
-                } else NewFilters(state, vm, costs, today, onCosts = { showCosts = true })
+                } else NewFilters(state, vm, costs, onCosts = { showCosts = true })
             }
             wide("estado") { NewStatus(state) }
             if (state.highlighted.isEmpty()) wide("avisos") { NotificationCard(onAllowNotifications) }
-            if (visible.isEmpty()) wide("vazio") { NewEmpty(state, vm, today) }
+            if (visible.isEmpty()) wide("vazio") { NewEmpty(state, vm) }
             days.forEach { (day, list) ->
-                // Com "Hoje" escolhido, o título do dia só repetiria o botão.
-                if (state.period != Period.DAY || state.highlighted.isNotEmpty()) wide("dia-$day") { DayTitle(dayLabel(day, today)) }
+                wide("dia-$day") { DayTitle(dayLabel(day, today)) }
                 items(list, key = { it.jwId }) { t ->
                     TitleCover(t, date = null, lead = t.reachedStreamingAt?.let { Tag("No streaming", TagColors.streaming) }) { vm.open(t) }
                 }
@@ -413,27 +412,17 @@ private fun NotificationCard(onAllow: () -> Unit) {
 }
 
 @Composable
-private fun NewEmpty(state: UiState, vm: MainViewModel, today: LocalDate) = Column(
+private fun NewEmpty(state: UiState, vm: MainViewModel) = Column(
     Modifier.fillMaxWidth().padding(24.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(8.dp),
 ) {
-    val last = state.lastDay
     when {
         state.all.isEmpty() -> Text(if (state.loading) "Carregando os lançamentos…" else "Nenhum lançamento guardado. Puxe para baixo para tentar de novo.")
         state.highlighted.isNotEmpty() -> Text("Esses títulos já saíram da lista.")
         else -> {
             val what = if (state.section == Section.EPISODES) "Nenhum episódio novo" else "Nenhuma estreia"
-            Text("$what ${state.period.text}" + if (state.filtered) " com esses filtros." else if (state.period == Period.DAY) " até agora." else ".")
-            if (last != null && state.period != Period.MONTH) {
-                val (day, n) = last
-                Text(
-                    "Última novidade: ${dayLabel(day, today).lowercase()}, com $n ${if (n == 1) "título" else "títulos"}.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                val wider = if (day >= today.minusDays(6).toString()) Period.WEEK else Period.MONTH
-                Button(onClick = { vm.selectPeriod(wider) }) { Text("Ver os ${wider.text.removePrefix("nos ")}") }
-            }
+            Text("$what nos últimos ${ReleaseFeed.DAYS} dias" + if (state.filtered) " com esses filtros." else ".")
             if (state.filtered) TextButton(onClick = vm::clearNewFilters) { Text("Tirar filtros") }
         }
     }

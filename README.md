@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.7.1**
+Versão atual: **2.7.2**
 
 ## O que faz
 
@@ -26,7 +26,7 @@ tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos pa
 ### Filmes e séries
 
 - **Estreias:** filmes, séries novas e temporadas novas que chegaram a qualquer streaming no Brasil, ou para alugar ou
-  comprar, hoje, nos últimos 7 dias ou nos últimos 30 dias (sempre contando hoje, não o mês do calendário). Só conta o que estreou nos últimos 12 meses.
+  comprar nos últimos 30 dias, contando hoje, separados por dia. Só conta o que estreou nos últimos 12 meses.
   Filmes, Séries e Episódios novos ficam em seções próprias, com filtros por gênero e "Em português" (dublado ou nacional).
   A data é a da chegada à **primeira** plataforma, contando aluguel e compra; entrar em outra depois não a muda.
   A exceção é o filme que só dava para alugar ou comprar: ele volta à lista no dia em que chega ao primeiro streaming, com o rótulo "No streaming".
@@ -52,7 +52,7 @@ tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos pa
 
 ### Jogos
 
-- **Estreias:** lançamentos e o que entrou no Game Pass hoje, em 7 ou em 30 dias, e o que está para sair dele, com o último dia.
+- **Estreias:** lançamentos e o que entrou no Game Pass nos últimos 30 dias, separados por dia, e o que está para sair dele, com o último dia.
 - **Em breve:** jogos anunciados, com lembrete. Sem data de verdade na loja, aparece "Sem data".
 - **Promoções:** preço antigo e atual, desconto e último dia inteiro da promoção no horário do Brasil. Ordena por número de
   avaliações, desconto, preço, fim ou nota; filtra por preço, gênero, idioma, nota e console.
