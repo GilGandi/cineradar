@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger
 data class StorePage(val games: List<StoreGame>, val total: Int, val filters: Map<String, List<String>>)
 
 /** Um jogo como a loja o devolveu. */
-data class StoreGame(val game: Game, val details: GameDetails, val onConsole: Boolean = true)
+data class StoreGame(val game: Game, val details: GameDetails, val onConsole: Boolean = true, val isGame: Boolean = true)
 
 /**
  * Loja Xbox do Brasil. Nada aqui é um serviço oficial para aplicativos: são os dados que as próprias páginas
@@ -216,7 +216,7 @@ object XboxParser {
             size = (p["maxInstallSize"] as? JsonPrimitive)?.content?.toLongOrNull()?.takeIf { it > 0 },
             read = page,
         )
-        return StoreGame(game, details, onConsole = "XboxOne" in on || "XboxSeriesX" in on)
+        return StoreGame(game, details, onConsole = "XboxOne" in on || "XboxSeriesX" in on, isGame = isGame(p.s("productKind")))
     }
 
     /**
@@ -288,8 +288,11 @@ object XboxParser {
             publisher = text.s("PublisherName"),
             screenshots = images.filter { it.s("ImagePurpose") == "Screenshot" }.mapNotNull { it.s("Uri")?.let(::https) }.distinct().take(MAX_SCREENSHOTS),
         )
-        return StoreGame(game, details)
+        return StoreGame(game, details, isGame = isGame(p.s("ProductKind")))
     }
+
+    /** Passe de temporada e expansão são "Durable"; as listas do Game Pass os trazem no meio dos jogos. */
+    private fun isGame(kind: String?) = kind == null || kind.equals("Game", true)
 
     private fun https(uri: String) = if (uri.startsWith("//")) "https:$uri" else uri
 

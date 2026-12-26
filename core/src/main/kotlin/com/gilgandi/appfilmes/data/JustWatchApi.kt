@@ -381,14 +381,18 @@ class JustWatchApi(
 
     /**
      * Título no Brasil. O inglês pode ser o nome usado aqui ("Friends", que em Portugal é "Amigos") ou só falta de
-     * tradução. Se a sinopse brasileira também falta, é falta de tradução: aí vale o título em "pt".
+     * tradução. Se a sinopse brasileira também falta, é falta de tradução: aí vale o título em "pt". O mesmo quando ele é o
+     * original: "La Casa de Papel", e não "Money Heist".
      */
     private fun localTitle(node: JsonObject?): String? {
         val br = node.o("content").s("title")?.trim()
         val pt = node.o("portugal").s("title")?.trim()?.takeUnless { isEpisodeName(it) || !isLatin(it) } ?: return br
-        val missing = br == null || isEpisodeName(br) || (untranslated(node) && br == node.o("english").s("title")?.trim())
+        val missing = br == null || isEpisodeName(br) ||
+            (br == node.o("english").s("title")?.trim() && (untranslated(node) || pt.equals(node.originalTitle(), ignoreCase = true)))
         return if (missing && !pt.equals(br, ignoreCase = true)) pt else br
     }
+
+    private fun JsonObject?.originalTitle(): String? = o("content").s("originalTitle")?.trim()
 
     internal fun parseTitle(node: JsonObject, offers: List<Offer>, addedAt: String?): Title? {
         val id = node.s("id") ?: return null
@@ -414,7 +418,7 @@ class JustWatchApi(
             kind = kind,
             // Em produção brasileira o nome certo é o original: o JustWatch às vezes só tem o "pt-BR" em inglês.
             title = brazilian ?: main.s("originalTitle")?.takeIf { national && !isEpisodeName(it) } ?: local ?: content.s("title") ?: "(sem título)",
-            worldTitle = named.o("content").s("title")?.trim()?.takeIf { !national && brazilian == null && local != null && it != local && !isEpisodeName(it) },
+            worldTitle = named.o("content").s("title")?.trim()?.takeIf { !national && brazilian == null && local != null && it != local && !isEpisodeName(it) && !local.equals(named.originalTitle(), ignoreCase = true) },
             // O JustWatch às vezes manda "Episode 1" como título original: ignora.
             originalTitle = main.s("originalTitle")?.takeUnless(::isEpisodeName),
             overview = overview(node) ?: overview(show),

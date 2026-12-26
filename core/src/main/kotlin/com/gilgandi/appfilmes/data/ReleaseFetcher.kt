@@ -89,7 +89,7 @@ class ReleaseFetcher(private val jw: JustWatchApi) {
         const val CACHE_VERSION = 10
 
         /** Muda quando muda a escolha do nome do título (JustWatchApi.localTitle). */
-        const val TITLE_RULES = 2
+        const val TITLE_RULES = 3
 
         /** Quedas de preço só interessam nestes dias, e deles depende o aviso diário. */
         private const val RECENT_DAYS = 3

@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.3.1**
+Versão atual: **2.4.1**
 
 ## O que faz
 
@@ -50,7 +50,7 @@ O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogo
 - **Idioma:** Dublado, Legendado ou Menus em português, só quando a loja ou a Dublagem Wiki informa. Dá para filtrar por
   "Dublado" ou "Em português" (dublado, legendado ou com menus) em todas as listas, menos Salvos. O resto aparece como
   "Idioma não informado", e o filtro diz quantos ficaram de fora.
-- Edições do mesmo jogo ficam num cartão só.
+- Edições do mesmo jogo ficam num cartão só. Passes de temporada e expansões ficam de fora.
 
 ## Fonte de dados
 
@@ -140,6 +140,7 @@ Os dados são da loja do Xbox no Brasil (`xbox.com/pt-BR`, `catalog.gamepass.com
 API oficial**: pode mudar sem aviso. A loja só entrega 25 jogos por consulta, então as listas são pedidas em fatias; entram
 os mais procurados de cada gênero e faixa de preço, em promoção ou não, e não a loja toda. O idioma vem da página de cada jogo, até 2 mil por
 execução. Se uma parte falhar, vale a anterior e o app avisa.
+A nota e o número de avaliações são os da fonte que tem mais avaliações, quase sempre o catálogo; a página da loja pode mostrar menos.
 
 Para rodar à mão: `./gradlew :core:jogos --args="/caminho/da/pasta"`.
 

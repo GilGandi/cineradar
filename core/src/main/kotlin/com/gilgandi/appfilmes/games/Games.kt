@@ -93,7 +93,7 @@ data class GamesFile(
 ) {
     companion object {
         const val VERSION = 1
-        const val RULES = 1
+        const val RULES = 2
     }
 }
 
@@ -162,7 +162,7 @@ object GameRules {
         PREFIX.find(s)?.let { s = s.removeRange(it.range) }
         while (true) {
             val m = SUFFIXES.firstNotNullOfOrNull { it.find(s) }?.takeIf { it.range.first > 0 } ?: return s
-            s = s.substring(0, m.range.first).trim()
+            s = s.substring(0, m.range.first).trim(*SEPARATORS)
         }
     }
 
@@ -171,15 +171,30 @@ object GameRules {
 
     private val MARKS = Regex("[™®©℠]")
     private val SPACES = Regex("\\s+")
-    private const val NAMES = "deluxe|premium|ultimate|gold|standard|complete|definitive|definitiva|legendary|padrão|platinum"
+    private val SEPARATORS = charArrayOf(' ', '-', '–', '—', ':', '|')
+    private const val NAMES = "deluxe|premium|ultimate|gold|standard|complete|definitive|definitiva|legendary|padrão|platinum|suprema"
+
+    /** Traço ou dois-pontos entre o nome e a edição. O hífen só conta depois de um espaço: "Cross-Gen" é uma palavra. */
+    private const val SEPARATOR = "(?:\\s+-|\\s*[–—:])\\s*"
+    private const val EDITION = "(?:edition|edição|version|pre-order|pré-venda)"
+
+    /** O resto do nome, até o próximo separador. */
+    private const val REST = "(?:(?!\\s-|[–—:]).)*"
     private val PREFIX = Regex("^(?:edição (?:$NAMES|de luxo|completa|digital(?: deluxe)?) d[eoa] |pré-venda d[eoa] )", RegexOption.IGNORE_CASE)
     private val SUFFIXES = listOf(
         // O console no fim do nome.
-        Regex("\\s*(?:[-–|]\\s*|para (?:o )?|for )?\\(?xbox (?:one|series)[^()]*\\)?$", RegexOption.IGNORE_CASE),
-        // Depois de traço ou dois-pontos: "- Hamburg Edition", ": Edição Digital Deluxe".
-        Regex("\\s*[-–:]\\s*(?:[^-–:]*\\b(?:edition|edição|version|pre-order|pré-venda)\\b[^-–:]*|(?:digital )?(?:$NAMES))$", RegexOption.IGNORE_CASE),
-        // Sem separador, só as edições de nome conhecido.
-        Regex("\\s+(?:edição |digital )?(?:$NAMES)(?: digital)?(?: edition| edição| version)?$", RegexOption.IGNORE_CASE),
+        Regex("\\s*(?:[-–|]\\s*|para (?:o )?|for |versão )?\\(?xbox (?:one|series)[^()]*\\)?$", RegexOption.IGNORE_CASE),
+        // Depois de traço ou dois-pontos, só palavras de edição: ": Edição Digital Deluxe", ": The Complete Edition".
+        Regex("$SEPARATOR(?:the )?(?:\\b(?:$NAMES|digital|edition|edição|version|de luxo)\\b\\s*)+$", RegexOption.IGNORE_CASE),
+        // Depois de um traço solto, com nome próprio: "- Hamburg Edition".
+        Regex("\\s[-–—]\\s+$REST\\b$EDITION\\b$REST$", RegexOption.IGNORE_CASE),
+        // Sem separador, só as edições de nome conhecido. Antes da regra dos dois-pontos: em "Mega Man: Dual Override
+        // Deluxe Edition", o que vem depois deles ainda é o nome do jogo.
+        Regex("\\s+(?:edição )?(?:digital )?(?:$NAMES)(?: digital)?(?: edition| edição| version)?$", RegexOption.IGNORE_CASE),
+        Regex("\\s+(?:special|(?<!\\d(?:st|nd|rd|th)\\s|-year\\s)anniversary) edition$", RegexOption.IGNORE_CASE), // "Rune Factory 4 Special" é outro jogo
         Regex("\\s+edição (?:$NAMES|de luxo|completa|digital)(?: deluxe)?$", RegexOption.IGNORE_CASE),
+        Regex("\\s+edição(?: [^\\s–—:()]+){1,6}$", RegexOption.IGNORE_CASE), // "Edição Galáctica"
+        // Depois de dois-pontos, com nome próprio: ": Season Edition".
+        Regex("\\s*:\\s*$REST\\b$EDITION\\b$REST$", RegexOption.IGNORE_CASE),
     )
 }

@@ -89,6 +89,21 @@ class GamesTest {
         )
         same.forEach { assertEquals(it, "tropico 7", GameRules.baseTitle(it)) }
         listOf("Tropico 6", "Halo: Campaign Evolved", "Ori: The Collection", "Gold", "Forza Horizon 5").forEach { assertEquals(it.lowercase(), GameRules.baseTitle(it)) }
+        mapOf(
+            "Mega Man: Dual Override Deluxe Edition" to "mega man: dual override", // o que vem depois dos dois-pontos é o nome
+            "Dying Light: The Beast Definitive Edition" to "dying light: the beast",
+            "DRAGON QUEST MONSTERS: The Withered World — EDIÇÃO DIGITAL DELUXE" to "dragon quest monsters: the withered world",
+            "Monster Hunter Wilds — Edição Gold" to "monster hunter wilds",
+            "Sonic Frontiers Edição Digital Deluxe" to "sonic frontiers",
+            "Tony Hawk's™ Pro Skater™ 3 + 4 - Edição Cross-Gen" to "tony hawk's pro skater 3 + 4",
+            "Goat Simulator 3: Xbox One Edition" to "goat simulator 3",
+            "Cities - Hamburg Edition" to "cities",
+            "Foo: The Complete Edition" to "foo",
+            "Century: Age of Ashes - Rimeblood Premium Edition" to "century: age of ashes",
+            "The Elder Scrolls V: Skyrim Anniversary Edition" to "the elder scrolls v: skyrim",
+            "LEGO® Star Wars™: A Saga Skywalker Edição Galáctica" to "lego star wars: a saga skywalker",
+            "Rune Factory 4 Special" to "rune factory 4 special", // outro jogo, não uma edição
+        ).forEach { (title, base) -> assertEquals(title, base, GameRules.baseTitle(title)) }
         val groups = GameRules.group(same.take(4).mapIndexed { i, t -> Game("$i", t, price = 100.0 - i) }.reversed() + Game("x", "Tropico 6"))
         assertEquals(listOf("0", "x"), groups.map { it.main.id })
         assertEquals(3, groups.first().others.size)
@@ -127,6 +142,8 @@ class GamesTest {
         assertTrue(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), 2005))
         assertFalse(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), 2023)) // a refilmagem é outra dublagem
         assertFalse(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), null))
+        assertTrue(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), 2023, edition = true)) // relançado anos depois
+        assertFalse(DubWikiRules.confirmsGame(WikiPage("Resident Evil 4", text), 2001, edition = true))
         assertFalse(DubWikiRules.confirmsGame(WikiPage("Halo", text.replace("Jogos Eletrônicos", "Séries")), 2005))
         assertFalse(DubWikiRules.confirmsGame(WikiPage("Siege", text.replace("Keywords", "")), 2005))
     }
@@ -140,6 +157,21 @@ class GamesTest {
         assertEquals("2026-12-25", up.seen)
         assertEquals(30.0, GameCollector.remember(up, Game("a", "a", price = 30.0), "2026-12-26").lowest!!, 0.0)
         assertNull(GameCollector.remember(null, Game("a", "a", price = 0.0), "2026-12-24").lowest)
+    }
+
+    @Test
+    fun passeDeTemporadaNaoEJogo() {
+        assertTrue(XboxParser.catalog(CATALOG).single().isGame)
+        assertFalse(XboxParser.catalog(CATALOG.replaceFirst("\"ProductId\"", "\"ProductKind\":\"Durable\",\"ProductId\"")).single().isGame)
+    }
+
+    @Test
+    fun valeANotaDeQuemTemMaisAvaliacoes() {
+        val store = Game("a", "Gears 5", rating = 4.6, votes = 25_317)
+        val catalog = Game("a", "Gears 5", rating = 4.4, votes = 369_821)
+        assertEquals(catalog, GameCollector.bestRated(listOf(store, catalog)))
+        assertEquals(store, GameCollector.bestRated(listOf(store, catalog.copy(rating = null, votes = 0))))
+        assertNull(GameCollector.bestRated(emptyList()))
     }
 
     @Test
