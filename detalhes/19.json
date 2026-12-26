@@ -948,10 +948,10 @@
   "screenshots": [
    "https://store-images.s-microsoft.com/image/apps.32839.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.a7d90ae3-6ce4-431b-b03b-2da46b44e6ae",
    "https://store-images.s-microsoft.com/image/apps.22681.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.ebccb78d-66e6-4433-b615-efa23f4087ca",
-   "https://store-images.s-microsoft.com/image/apps.16438.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.b7f6e560-23b9-43b3-935c-8a2ba84c9fbc",
    "https://store-images.s-microsoft.com/image/apps.51798.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.f39ac78a-6673-47eb-9649-521248db5939",
    "https://store-images.s-microsoft.com/image/apps.61662.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.0f0d7da9-ba66-46f0-a187-9c8b3c47842c",
-   "https://store-images.s-microsoft.com/image/apps.35322.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.8a723a74-7d79-47a5-ac89-de0d78b93ca2"
+   "https://store-images.s-microsoft.com/image/apps.35322.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.8a723a74-7d79-47a5-ac89-de0d78b93ca2",
+   "https://store-images.s-microsoft.com/image/apps.21603.14390891359136030.45c89f48-8600-4c7e-8018-890e2fdfb962.14c92599-d7f6-4d5e-9496-fb0044a7aefe"
   ],
   "features": [
    "Xbox Play Anywhere"
@@ -997,6 +997,23 @@
    "Otimizado para o Xbox Series X|S"
   ],
   "size": 5871226880,
+  "read": true
+ },
+ "9NZB7TNH73QT": {
+  "description": "Includes the pre-order bonus until January 14 3:00 UTC.\n\nDigital Pre-order Bonus: Jabberwock Souvenir Set\nContent: \n・100 Monocoins that can be used in-game on/at MonoMono Yachine \n・Three collectible items for your personal gallery\nSpin the capsule toy machines in the tropical paradise and collect a whole bunch of presents!\n\n-----\n\nDigital Deluxe Edition includes Danganronpa 2×2 game, materials created for this title, and access to the Photo Studio feature.\n\nDigital Deluxe Edition: \n・Main game\n・Digital Deluxe App\n*Please note that the Digital Deluxe App contains spoilers. We strongly recommend viewing it after completing the game.\n\n\nDigital Deluxe App\nEnjoy new illustrations and songs created for Danganronpa 2×2, as well as special, exclusive content.\n\n- Photo Studio\nA mode that lets you create your own photos by combining your choice of backgrounds, characters, expressions, and stickers.\n- Artwork Gallery\nA mode for viewing illustrations such as character design sketches and concept art.\n- Sound Gallery\nThe new sound gallery, featuring remixes of your favorite tracks from series veteran Masafumi Takada!\n- Character Gallery\nA mode where you can view the character sprites and different facial expressions, and voice clips. It also includes some facial expressions that were not used in the main game.\n- Special Trial Version\n\nA mode that allows you to play a version featuring an original storyline—previously available only as a playable demo at events.",
+  "publisher": "Spike Chunsoft Co., Ltd.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.9399.14479324989854166.47e8c9ff-789b-4288-8079-8fd181e616ba.e3dec489-68dd-4107-bd4e-6a89e53127e5",
+   "https://store-images.s-microsoft.com/image/apps.58252.14479324989854166.47e8c9ff-789b-4288-8079-8fd181e616ba.ea898d11-4dd3-4a89-b58a-bab97c4921c9",
+   "https://store-images.s-microsoft.com/image/apps.52011.14479324989854166.47e8c9ff-789b-4288-8079-8fd181e616ba.e175b0a6-d08c-4cae-ac1a-8da8531971e8",
+   "https://store-images.s-microsoft.com/image/apps.23834.14479324989854166.47e8c9ff-789b-4288-8079-8fd181e616ba.adac473d-836f-458a-87be-c5a56c837803",
+   "https://store-images.s-microsoft.com/image/apps.29596.14479324989854166.47e8c9ff-789b-4288-8079-8fd181e616ba.08570359-eb67-42ee-bea4-ae6593010702",
+   "https://store-images.s-microsoft.com/image/apps.19616.14479324989854166.47e8c9ff-789b-4288-8079-8fd181e616ba.75b1a2f4-066e-4ce0-85ec-f7978dc7205a"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 25257177088,
   "read": true
  },
  "9NZMNCX5RM20": {
