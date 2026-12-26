@@ -102,7 +102,6 @@ data class GamesState(
     val loading: Boolean = false,
     val error: String? = null,
     val section: GameSection = GameSection.RELEASES,
-    val period: Period = Period.WEEK,
     val language: GameLanguage = GameLanguage.ANY, // Estreias
     val known: Boolean = false, // Estreias: só com avaliações ou no Game Pass
     val soonPass: Boolean = false, // Em breve: só o que vai para o Game Pass
@@ -123,8 +122,8 @@ data class GamesState(
     data class Shown(val groups: List<GameGroup>, val unknownLanguage: Int = 0, val hidden: Int = 0)
 
     fun inSection(s: GameSection, today: LocalDate): List<Game> = when (s) {
-        GameSection.RELEASES -> GameRules.releasedSince(games, period.days, today).sortedWith(compareByDescending<Game> { it.released }.thenByDescending { it.votes })
-        GameSection.PASS -> GameRules.joinedPassSince(games, period.days, today).sortedWith(compareByDescending<Game> { it.passSince }.thenByDescending { it.votes })
+        GameSection.RELEASES -> GameRules.releasedSince(games, GameRules.DAYS, today).sortedWith(compareByDescending<Game> { it.released }.thenByDescending { it.votes })
+        GameSection.PASS -> GameRules.joinedPassSince(games, GameRules.DAYS, today).sortedWith(compareByDescending<Game> { it.passSince }.thenByDescending { it.votes })
         GameSection.LEAVING -> games.filter { it.leaving && (it.leavesOn == null || it.leavesOn!! >= today.toString()) }.sortedWith(compareBy<Game> { it.leavesOn ?: "9" }.thenByDescending { it.votes })
     }
 
@@ -186,7 +185,6 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
                 saved = repo.saved(),
                 reminders = prefs.gameReminders,
                 section = GameSection.entries.find { s -> s.name == prefs.get("jogos_secao", "") } ?: GameSection.RELEASES,
-                period = Period.entries.find { p -> p.name == prefs.get("jogos_periodo", "") } ?: Period.WEEK,
                 language = prefs.get("jogos_idioma", "").let { v ->
                     // Até a 1.11 só havia "Em português".
                     GameLanguage.entries.find { l -> l.name == v } ?: if (prefs.get("jogos_portugues", "") == "sim") GameLanguage.PORTUGUESE else GameLanguage.ANY
@@ -249,11 +247,6 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     fun selectSection(s: GameSection) {
         _state.update { it.copy(section = s) }
         prefs.put("jogos_secao", s.name)
-    }
-
-    fun selectPeriod(p: Period) {
-        _state.update { it.copy(period = p) }
-        prefs.put("jogos_periodo", p.name)
     }
 
     fun selectLanguage(l: GameLanguage) {
@@ -350,7 +343,7 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     /** Da notificação do Game Pass: abre a lista do que entrou, sem mudar os filtros guardados. */
     fun showPass() {
         setActive(true)
-        _state.update { it.copy(tab = GameTab.NEW, kidsOpen = false, section = GameSection.PASS, period = Period.WEEK, language = GameLanguage.ANY, stack = emptyList()) }
+        _state.update { it.copy(tab = GameTab.NEW, kidsOpen = false, section = GameSection.PASS, language = GameLanguage.ANY, stack = emptyList()) }
     }
 
     fun retryDetails() {
