@@ -90,11 +90,14 @@ object NetflixPageRules {
     /** Nome do título no Brasil. */
     fun name(result: String): String? = decode(result)?.last()?.getOrNull(1)?.takeIf { it.isNotBlank() && it != "Netflix" }
 
-    /** Lê o que [SCRIPT] devolveu. Nulo = a página não tem a lista de áudio (por exemplo, antes da estreia). */
+    /**
+     * Lê o que [SCRIPT] devolveu. Nulo = a página não tem a lista de áudio (por exemplo, antes da estreia). Se a lista
+     * aparece mais de uma vez, junta todas: uma delas pode estar pela metade.
+     */
     fun parse(result: String): Languages? {
         val (audio, subtitles) = decode(result) ?: return null
-        val spoken = audio.map(::languages).firstOrNull { it.isNotEmpty() } ?: return null
-        return Languages(spoken, subtitles.map(::languages).firstOrNull { it.isNotEmpty() }.orEmpty())
+        val spoken = audio.flatMap(::languages).distinct().ifEmpty { return null }
+        return Languages(spoken, subtitles.flatMap(::languages).distinct())
     }
 
     /**
@@ -134,12 +137,14 @@ object NetflixPageRules {
 
     /**
      * Ler a página de [t]? Sozinho, o app só lê as dos lançamentos do dia ([today]), uma vez cada. Quando a pessoa abre um
-     * título sem áudio ou sem o nome brasileiro ([asked]), lê a dele, no máximo a cada algumas horas. [last] = a última leitura.
+     * título sem áudio ou sem o nome brasileiro ([asked]), lê a dele, no máximo a cada algumas horas. Um filme que o serviço diz não ser dublado também é conferido
+     * na página ao ser aberto, uma vez por semana. [last] = a última leitura.
      */
     fun needs(t: Title, last: AudioEntry?, today: String, now: Long, asked: Boolean): Boolean {
+        if (asked && undubbed(t) && (last == null || last.pageCut(t) || now - last.at > WEEK)) return true
         if (!unknown(t) && !unnamed(t)) return false
         if (!asked && t.newsAt != today) return false
-        return last == null || unnamed(t) && last.title == null || now - last.at > AGAIN
+        return last == null || last.pageCut(t) || unnamed(t) && last.title == null || now - last.at > AGAIN
     }
 
     /**
@@ -149,16 +154,24 @@ object NetflixPageRules {
     fun needsRecent(t: Title, last: AudioEntry?, today: String): Boolean {
         val news = t.newsAt ?: return false
         if (news < today && unnamed(t) && last?.title == null) return true
-        return last == null && unknown(t) && news < today && news >= LocalDate.parse(today).minusDays(RECENT_DAYS).toString()
+        return (last == null || last.pageCut(t)) && unknown(t) && news < today && news >= LocalDate.parse(today).minusDays(RECENT_DAYS).toString()
     }
 
     /** Está na Netflix e ninguém informou o áudio. */
     private fun unknown(t: Title): Boolean =
         !t.national && t.offers.any { it.isNetflix && it.audio.isEmpty() } && t.offers.none { "pt" in it.audio }
 
+    /** Filme com o áudio da Netflix conhecido, sem o português. A página de uma série não separa as temporadas. */
+    private fun undubbed(t: Title): Boolean =
+        t.kind == Kind.MOVIE && !t.national && t.onNetflix && !unknown(t) && t.offers.none { "pt" in it.audio }
+
+    /** Leitura pela metade, guardada por uma versão antiga: hoje ela não é guardada. */
+    private fun AudioEntry.pageCut(t: Title): Boolean = !isEmpty && blank(t)
+
     /** Está na Netflix, e o JustWatch não sabe o nome dela no Brasil. */
     private fun unnamed(t: Title): Boolean = t.worldTitle != null && t.onNetflix
 
     private const val RECENT_DAYS = 7L
     private const val AGAIN = 6 * 60 * 60 * 1000L
+    private const val WEEK = 7 * 24 * 60 * 60 * 1000L
 }

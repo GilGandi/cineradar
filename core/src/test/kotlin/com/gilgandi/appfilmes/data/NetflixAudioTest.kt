@@ -57,7 +57,24 @@ class NetflixAudioTest {
         val prime = Offer(packageId = "prv", name = "Amazon Prime Video", monetization = "FLATRATE", audio = listOf("en"))
         val t = AudioRules.apply(movie(netflix(), prime), AudioEntry(now))
         assertFalse(t.dubbed || t.subtitled)
-        assertTrue(movie(prime).subtitled)
+        assertTrue(movie(prime.copy(subtitles = listOf("pt"))).subtitled)
+        assertFalse(movie(prime).subtitled) // sem legenda em português não é "Legendado"
+        assertFalse(movie(prime.copy(subtitles = listOf("en", "es"))).subtitled)
+    }
+
+    @Test fun `lista pela metade nao diz que falta dublagem`() {
+        val cut = AudioEntry(now, Languages(listOf("es", "ta", "te"), listOf("ar", "ca", "cs", "da")))
+        val page = AudioEntry(now - day, Languages(listOf("de", "en", "fr", "it", "pt"), listOf("de", "en", "fr", "it", "pt")))
+        val t = AudioRules.apply(movie(), cut)
+        assertTrue(t.offers.all { it.audio.isEmpty() })
+        assertFalse(t.subtitled || t.languagesKnown)
+        assertEquals(page, AudioRules.best(movie(), page, cut, null))
+        assertEquals(page, AudioRules.best(movie(), page, null, cut))
+        assertEquals(page.copy(at = now), AudioRules.best(movie(), null, page.copy(at = now), cut.copy(at = now + day)))
+        // O serviço diz que só há legenda, e a página do filme mostra a dublagem.
+        val sub = AudioEntry(now, Languages(listOf("en"), listOf("pt")))
+        assertEquals(page, AudioRules.best(movie(), page, sub, null))
+        assertEquals(sub, AudioRules.best(movie(), page.copy(all = Languages(listOf("en"), listOf("pt"))), sub, null))
     }
 
     @Test fun `so gasta requisicao com o que pode mudar`() {

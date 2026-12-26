@@ -62,13 +62,7 @@ class AudioRepository(context: Context) {
 
     private fun site(t: Title): AudioEntry? = AudioRules.netflixId(t)?.let { entries()[SITE + it] }
 
-    /** O que se sabe de [t]: a página dele na Netflix, a resposta dele no serviço ou, se for mais nova, a da lista de novidades. */
-    private fun entry(t: Title): AudioEntry? {
-        val own = entries()[t.detailsId]
-        site(t)?.takeIf { !it.isEmpty && (own == null || own.isEmpty || it.at > own.at) }?.let { return it }
-        val listed = listed(t)?.takeIf { AudioRules.covers(it, t) } ?: return own
-        return if (own == null || own.isEmpty || listed.at > own.at) listed else own
-    }
+    private fun entry(t: Title): AudioEntry? = AudioRules.best(t, site(t), entries()[t.detailsId], listed(t))
 
     fun apply(t: Title): Title = AudioRules.applyWiki(AudioRules.apply(AudioRules.named(t, site(t)), entry(t)), wiki()[t.detailsId])
     fun apply(u: Upcoming): Upcoming = AudioRules.apply(u, entries()[u.title.detailsId])

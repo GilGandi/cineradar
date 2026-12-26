@@ -105,12 +105,14 @@ data class Title(
     val portugueseAudio: Boolean get() = national || dubbed
 
     /**
-     * Legendado: alguma plataforma informou áudio ou legendas, e não há dublagem.
-     * Sem nenhuma informação de idioma, fica sem rótulo.
+     * Legendado: alguma plataforma informou legenda em português, e não há dublagem.
+     * Sem essa legenda, ou sem informação de idioma, fica sem rótulo.
      */
-    val subtitled: Boolean
-        get() = !national && !dubbed && offers.any { it.audio.isNotEmpty() || it.subtitles.isNotEmpty() } &&
-            offers.none { it.isNetflix && it.audio.isEmpty() } // a Netflix pode ter a dublagem que a outra não tem
+    val subtitled: Boolean get() = !national && !dubbed && languagesKnown && offers.any { "pt" in it.subtitles }
+
+    /** Alguma plataforma informou os idiomas, e a Netflix não pode ter uma dublagem que as outras não têm. */
+    val languagesKnown: Boolean
+        get() = offers.any { it.audio.isNotEmpty() || it.subtitles.isNotEmpty() } && offers.none { it.isNetflix && it.audio.isEmpty() }
 
     /** Plataformas de streaming, com os canais e planos de cada uma juntos. */
     val platforms: List<Brand> get() = brands(streaming)

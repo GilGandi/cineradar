@@ -162,7 +162,7 @@ data class UiState(
 
     /** Quantos o "Só dublados" escondeu porque a plataforma não informa o áudio. */
     val unknownAudio: Int
-        get() = if (!dubbedOnly) 0 else released.count { wanted(it) && !it.portugueseAudio && !it.subtitled }
+        get() = if (!dubbedOnly) 0 else released.count { wanted(it) && !it.portugueseAudio && !it.languagesKnown }
 
     /** Último dia com algo na seção, para quando o período escolhido está vazio. */
     val lastDay: Pair<String, Int>?

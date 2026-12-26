@@ -19,7 +19,13 @@ import java.util.concurrent.TimeUnit
 
 /** Idiomas de um título ou de uma temporada, em códigos de 2 letras. */
 @Serializable
-data class Languages(val audio: List<String> = emptyList(), val subtitles: List<String> = emptyList())
+data class Languages(val audio: List<String> = emptyList(), val subtitles: List<String> = emptyList()) {
+    /**
+     * Lista pela metade: tem legendas, mas nada em português. No Brasil a Netflix sempre tem ao menos a legenda, então
+     * faltam idiomas, e não dá para dizer que o título não é dublado.
+     */
+    val partial: Boolean get() = subtitles.isNotEmpty() && "pt" !in audio && "pt" !in subtitles
+}
 
 /** Por que um título ficou sem áudio. */
 @Serializable
@@ -46,8 +52,12 @@ data class AudioEntry(
     val isEmpty: Boolean get() = all.audio.isEmpty() && seasons.isEmpty()
 
     /** Os idiomas de [t]. Nulo = não se sabe (por exemplo, temporada que ela ainda não listou). */
-    fun of(t: Title): Languages? =
-        (if (t.kind == Kind.SEASON && seasons.isNotEmpty()) seasons[t.season] else all)?.takeIf { it.audio.isNotEmpty() }
+    fun of(t: Title): Languages? = listed(t)?.takeIf { it.audio.isNotEmpty() && !it.partial }
+
+    /** Não diz nada de útil sobre [t]: está vazia ou veio pela metade. */
+    fun blank(t: Title): Boolean = isEmpty || listed(t)?.partial == true
+
+    private fun listed(t: Title): Languages? = if (t.kind == Kind.SEASON && seasons.isNotEmpty()) seasons[t.season] else all
 }
 
 /** Uso do plano, como o próprio serviço informa em cada resposta. O app nunca conta por conta própria. */
@@ -305,6 +315,23 @@ object AudioRules {
     internal fun sameNetflixPage(show: JsonObject, t: Title): Boolean {
         val id = netflixId(t) ?: return false
         return netflix(show).any { netflixId(it.s("link")) == id }
+    }
+
+    /**
+     * Em que acreditar sobre [t]: na página dele na Netflix ([site]), na resposta dele no serviço ([own]) ou na lista de
+     * novidades ([news]). Vale a mais nova, mas uma lista pela metade não esconde uma inteira, e o português que a página
+     * de um filme mostra vale mais que o serviço.
+     */
+    fun best(t: Title, site: AudioEntry?, own: AudioEntry?, news: AudioEntry?): AudioEntry? {
+        if (site != null && !site.blank(t) &&
+            (own == null || own.blank(t) || site.at > own.at || t.kind == Kind.MOVIE && "pt" in site.all.audio)
+        ) return site
+        val listed = news?.takeIf { covers(it, t) } ?: return own
+        return when {
+            own == null || own.isEmpty -> listed
+            own.blank(t) != listed.blank(t) -> if (own.blank(t)) listed else own
+            else -> if (listed.at > own.at) listed else own
+        }
     }
 
     /** Coloca o áudio nas ofertas da Netflix que vieram sem ele. O resto do app não precisa saber de onde veio. */
