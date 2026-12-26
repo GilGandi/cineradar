@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.6.0**
+Versão atual: **2.5.0**
 
 ## O que faz
 
@@ -12,25 +12,13 @@ O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogo
 
 ### Espaço infantil
 
-Abre pelo primeiro quadro no alto das Estreias, em cada área. No topo, sete destaques, começando por um diferente a cada dia; as cores da
+Abre pelo cartão no alto das Estreias, em cada área. No topo, sete destaques, começando por um diferente a cada dia; as cores da
 tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos para o texto sempre dar para ler).
 
 - **Filmes e séries:** animação que também é do gênero família, Livre, 6 ou 10 anos: o que chegou em 30 dias, em breve e os mais
   populares, pedidos ao JustWatch. Estreia ainda sem classificação entra com o aviso "Sem classificação".
 - **Jogos:** do gênero "Família e crianças", Livre, 6 ou 10 anos: lançamentos, em breve, Game Pass, promoções e mais avaliados.
 - **"Só em português"** vem ligado e diz quantos ficaram de fora. Não é um controle dos pais: os detalhes de um título levam a outros.
-
-### Telas de gênero
-
-Os outros quadros no alto das Estreias abrem uma tela por gênero, no mesmo leiaute: 18 de filmes e séries e 15 de jogos. Cada uma tem
-cores, desenhos, sons e uma animação de entrada (ação explode, comédia ri), em `GenreThemes.kt`. Terror, suspense, crime e ficção
-científica são sempre escuras. A animação só toca ao abrir e respeita a opção do Android que desliga animações.
-
-- **Filmes e séries:** um botão troca entre os dois. Mostra o que chegou em 30 dias, em breve, os mais populares do gênero no JustWatch
-  e, entre eles, as melhores notas. O destaque prefere títulos com até três gêneros.
-- **Jogos:** as mesmas filas do Espaço infantil. "Outros", "Ferramentas", "Cassino" e "Arena de batalha" não têm tela.
-- "Só em português" é o mesmo do Espaço infantil.
-- Os desenhos são do [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
 
 ### Filmes e séries
 

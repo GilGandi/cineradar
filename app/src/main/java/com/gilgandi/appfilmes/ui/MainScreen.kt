@@ -98,8 +98,7 @@ private fun MainScreen(
     val soonListState = rememberLazyListState()
     val popularListState = rememberLazyListState()
     val savedListState = rememberLazyListState()
-    val spacePositions = remember { SpacePositions() }
-    val tiles = rememberLazyListState()
+    val kidsPosition = rememberKidsPosition()
     val searchGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     // Rolagem de cada página de detalhes, para voltar no mesmo ponto ao sair de um "parecido".
     val detailScroll = remember { mutableMapOf<String, androidx.compose.foundation.ScrollState>() }
@@ -154,9 +153,9 @@ private fun MainScreen(
         return
     }
 
-    state.space?.let { space ->
-        BackHandler(onBack = vm::closeSpace)
-        key(space) { if (space == KIDS) KidsTitlesScreen(state, vm, spacePositions) else GenreTitlesScreen(space, state, vm, spacePositions) }
+    if (state.kidsOpen) {
+        BackHandler(onBack = vm::closeKids)
+        KidsTitlesScreen(state, vm, kidsPosition)
         return
     }
 
@@ -225,7 +224,7 @@ private fun MainScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state.tab) {
-                Tab.NEW -> NewTab(state, vm, newListState, tiles, onAllowNotifications)
+                Tab.NEW -> NewTab(state, vm, newListState, onAllowNotifications)
                 Tab.SOON -> SoonTab(state, vm, soonListState) { msg -> scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) } }
                 Tab.POPULAR -> PopularTab(state, vm, popularListState)
                 Tab.SEARCH -> SearchTab(state, vm, searchGridState)
@@ -315,7 +314,7 @@ private fun NewFilters(state: UiState, vm: MainViewModel, costs: Costs, today: L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, tiles: LazyListState, onAllowNotifications: () -> Unit) {
+private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, onAllowNotifications: () -> Unit) {
     val today = LocalDate.now()
     val visible = remember(state.all, state.period, state.section, state.genre, state.dubbedOnly, state.highlighted, today) { state.visible }
     val costs = remember(visible, state.prices) { state.costs }
@@ -324,7 +323,7 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, 
     val days = remember(visible) { visible.groupBy { it.newsAt ?: "" }.toList() }
     PullToRefreshBox(isRefreshing = state.loading, onRefresh = { vm.load(force = true) }, modifier = Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.highlighted.isEmpty()) item(key = "generos") { SpaceTiles(GenreThemes.titles, tiles, vm::openSpace) }
+            if (state.highlighted.isEmpty()) item(key = "infantil") { KidsBanner("Desenhos para crianças, com classificação e dublagem", vm::openKids) }
             item(key = "topo") {
                 if (state.highlighted.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {

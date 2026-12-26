@@ -12,8 +12,8 @@ import com.gilgandi.appfilmes.data.ChartsRepository
 import com.gilgandi.appfilmes.data.CostCalculator
 import com.gilgandi.appfilmes.data.Costs
 import com.gilgandi.appfilmes.data.JustWatchApi
-import com.gilgandi.appfilmes.data.SpaceTitles
-import com.gilgandi.appfilmes.data.SpacesRepository
+import com.gilgandi.appfilmes.data.KidsRepository
+import com.gilgandi.appfilmes.data.KidsTitles
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.Plan
 import com.gilgandi.appfilmes.data.PlansFile
@@ -106,14 +106,12 @@ data class UiState(
     val chartPortuguese: Boolean = false,
     val chartLoading: Boolean = false,
     val chartError: String? = null,
-    // Espaço infantil e telas de gênero
-    val space: String? = null, // a que está aberta: o código do gênero ou KIDS
-    val spaceVisit: Int = 0, // muda a cada vez que uma abre, para a animação de entrada
-    val spaceTitles: SpaceTitles? = null, // nulo = ainda não carregou
-    val spaceType: SearchType = SearchType.MOVIE,
-    val spacePortuguese: Boolean = true,
-    val spaceLoading: Boolean = false,
-    val spaceError: String? = null,
+    // Espaço infantil
+    val kidsOpen: Boolean = false,
+    val kids: KidsTitles? = null, // nulo = ainda não carregou
+    val kidsPortuguese: Boolean = true,
+    val kidsLoading: Boolean = false,
+    val kidsError: String? = null,
     // Busca avançada
     val filters: SearchFilters = SearchFilters(),
     val searching: Boolean = false,
@@ -193,7 +191,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = Prefs(app)
     private val engine = SearchEngine(jw, app) { audio.apply(it) }
     private val charts = ChartsRepository(jw, app)
-    private val spaces = SpacesRepository(jw, app)
+    private val kidsRepo = KidsRepository(jw, app)
     private val savedRepo = SavedRepository(app)
     private val audio = AudioRepository(app)
     // Detalhes e parecidos já abertos nesta sessão voltam na hora.
@@ -206,7 +204,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var searchJob: Job? = null
     private var loadJob: Job? = null
     private var chartJob: Job? = null
-    private var spaceJob: Job? = null
+    private var kidsJob: Job? = null
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -226,8 +224,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 chartType = if (prefs.get("populares_tipo", "") == SearchType.SHOW.name) SearchType.SHOW else SearchType.MOVIE,
                 chartPeriod = Period.entries.find { p -> p.name == prefs.get("populares_periodo", "") } ?: Period.WEEK,
                 chartPortuguese = prefs.get("populares_portugues", "") == "sim",
-                spacePortuguese = prefs.get("infantil_portugues", "sim") == "sim",
-                spaceType = if (prefs.get("genero_tipo", "") == SearchType.SHOW.name) SearchType.SHOW else SearchType.MOVIE,
+                kidsPortuguese = prefs.get("infantil_portugues", "sim") == "sim",
             )
         }
         repo.readCache()?.let(::show)
@@ -306,7 +303,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             all = all.known(),
             upcoming = upcoming.map(audio::apply),
             chart = chart?.let { c -> c.copy(entries = c.entries.map { it.copy(title = audio.apply(it.title)) }) },
-            spaceTitles = spaceTitles?.let { SpaceTitles(it.movies.known(), it.shows.known()) },
+            kids = kids?.let { KidsTitles(it.movies.known(), it.shows.known()) },
             results = results.known(),
             details = details?.known(),
             detailsStack = detailsStack.map { it.known() },
@@ -378,7 +375,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Notificação tocada: mostra os títulos que ela anunciou. */
     fun highlight(ids: Set<String>) = _state.update {
-        it.copy(tab = Tab.NEW, space = null, highlighted = ids, details = null, detailsStack = emptyList())
+        it.copy(tab = Tab.NEW, kidsOpen = false, highlighted = ids, details = null, detailsStack = emptyList())
     }
 
     fun clearHighlight() = _state.update { it.copy(highlighted = emptySet()) }
@@ -466,47 +463,36 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    // ---------------- Espaço infantil e gêneros ----------------
+    // ---------------- Espaço infantil ----------------
 
-    /** [code]: o gênero do JustWatch, ou [KIDS]. */
-    fun openSpace(code: String) {
-        _state.update { it.copy(space = code, spaceVisit = it.spaceVisit + 1, spaceTitles = null) }
-        loadSpace()
+    fun openKids() {
+        _state.update { it.copy(kidsOpen = true) }
+        loadKids()
     }
 
-    fun closeSpace() {
-        spaceJob?.cancel()
-        _state.update { it.copy(space = null, spaceTitles = null, spaceLoading = false, spaceError = null) }
-    }
+    fun closeKids() = _state.update { it.copy(kidsOpen = false) }
 
-    fun toggleSpacePortuguese() {
-        _state.update { it.copy(spacePortuguese = !it.spacePortuguese) }
-        prefs.put("infantil_portugues", if (_state.value.spacePortuguese) "sim" else "nao")
-    }
-
-    /** Filmes ou séries, nas telas de gênero. */
-    fun selectSpaceType(t: SearchType) {
-        _state.update { it.copy(spaceType = t) }
-        prefs.put("genero_tipo", t.name)
+    fun toggleKidsPortuguese() {
+        _state.update { it.copy(kidsPortuguese = !it.kidsPortuguese) }
+        prefs.put("infantil_portugues", if (_state.value.kidsPortuguese) "sim" else "nao")
     }
 
     /** Mostra a cópia do aparelho na hora e pede outra se ela for antiga ou com [force]. */
-    fun loadSpace(force: Boolean = false) {
-        val genre = (_state.value.space ?: return).takeIf { it != KIDS }
-        spaceJob?.cancel()
-        _state.update { it.copy(spaceLoading = true, spaceError = null) }
-        spaceJob = viewModelScope.launch {
+    fun loadKids(force: Boolean = false) {
+        kidsJob?.cancel()
+        _state.update { it.copy(kidsLoading = true, kidsError = null) }
+        kidsJob = viewModelScope.launch {
             try {
-                val old = _state.value.spaceTitles ?: spaces.cached(genre)
-                _state.update { it.copy(spaceTitles = old).withAudio() }
-                if (force || old == null || !spaces.isFresh(genre)) {
-                    val new = spaces.load(genre)
-                    _state.update { it.copy(spaceTitles = new).withAudio() }
+                val old = _state.value.kids ?: kidsRepo.cached()
+                _state.update { it.copy(kids = old).withAudio() }
+                if (force || old == null || !kidsRepo.isFresh()) {
+                    val new = kidsRepo.load()
+                    _state.update { it.copy(kids = new).withAudio() }
                 }
-                _state.update { it.copy(spaceLoading = false) }
+                _state.update { it.copy(kidsLoading = false) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                _state.update { it.copy(spaceLoading = false, spaceError = e.message ?: e.toString()) }
+                _state.update { it.copy(kidsLoading = false, kidsError = e.message ?: e.toString()) }
             }
         }
     }
