@@ -2,9 +2,9 @@ package com.gilgandi.appfilmes.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,12 +12,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.gilgandi.appfilmes.data.Kind
-import com.gilgandi.appfilmes.data.SavedItem
 import com.gilgandi.appfilmes.data.Title
 
 @Composable
-fun SavedTab(state: UiState, vm: MainViewModel, listState: LazyListState) {
+fun SavedTab(state: UiState, vm: MainViewModel, listState: LazyGridState) {
     val toWatch = state.saved.filter { !it.watched }
     val watched = state.saved.filter { it.watched }
     var picking by rememberSaveable { mutableStateOf(false) }
@@ -34,7 +32,7 @@ fun SavedTab(state: UiState, vm: MainViewModel, listState: LazyListState) {
             Centered {
                 Text(
                     when {
-                        state.saved.isEmpty() -> "Nada salvo ainda. Toque no coração de um filme ou série."
+                        state.saved.isEmpty() -> "Nada salvo ainda. Abra um filme ou série e toque em Salvar."
                         state.savedView == SavedView.WATCHED -> "Nenhum assistido ainda."
                         else -> "Tudo assistido!"
                     },
@@ -42,29 +40,16 @@ fun SavedTab(state: UiState, vm: MainViewModel, listState: LazyListState) {
             }
             return@Column
         }
-        LazyColumn(state = listState, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.savedView == SavedView.TO_WATCH && toWatch.size > 1) item(key = "sorteio") {
-                FilledTonalButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) { Text("O que ver hoje?") }
+        CoverGrid(listState) {
+            if (state.savedView == SavedView.TO_WATCH && toWatch.size > 1) wide("sorteio") {
+                FilledTonalButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { Text("O que ver hoje?") }
             }
             items(list, key = { it.title.jwId }) { s ->
-                Column {
-                    TitleCard(s.title, showAdded = false, extra = progressText(s)) { vm.open(s.title) }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        s.next?.let { (season, episode) ->
-                            TextButton(onClick = { vm.setSeen(s.title, season, episode) }) { Text("Vi o T$season E$episode") }
-                        }
-                        TextButton(onClick = { vm.toggleWatched(s.title.jwId) }) { Text(if (s.watched) "Quero rever" else "Já vi") }
-                        TextButton(onClick = { vm.removeSaved(s.title.jwId) }) { Text("Remover") }
-                    }
-                }
+                TitleCover(s.title, lead = s.next?.let { (season, episode) -> Tag("Ver T$season E$episode", TagColors.rank) }) { vm.open(s.title) }
             }
         }
     }
     if (picking) PickDialog(vm, onDismiss = { picking = false }) { picking = false; vm.open(it) }
-}
-
-private fun progressText(s: SavedItem): String? = s.next?.let { (season, episode) ->
-    "Próximo: T$season E$episode · " + if (s.left == 1) "falta 1 episódio" else "faltam ${s.left} episódios"
 }
 
 @Composable
@@ -80,9 +65,9 @@ private fun ForYou(state: UiState, vm: MainViewModel) {
             TextButton(onClick = vm::loadForYou) { Text("Tentar de novo") }
         }
         list.isEmpty() -> Centered { Text("Nenhuma sugestão por enquanto.") }
-        else -> LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item(key = "por-que") { Text("Parecidos com o que você salvou por último.", style = MaterialTheme.typography.bodySmall) }
-            items(list, key = { it.jwId }) { t -> TitleCard(t, showAdded = false, onToggleSave = { vm.toggleSave(t) }) { vm.open(t) } }
+        else -> CoverGrid(rememberLazyGridState()) {
+            wide("por-que") { Text("Parecidos com o que você salvou por último.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp)) }
+            items(list, key = { it.jwId }) { t -> TitleCover(t) { vm.open(t) } }
         }
     }
 }
@@ -114,20 +99,7 @@ private fun PickDialog(vm: MainViewModel, onDismiss: () -> Unit, onOpen: (Title)
                 }
                 Spacer(Modifier.height(4.dp))
                 if (picked == null) Text("Nenhum salvo que já esteja no streaming serve. Mude o tempo ou o gênero.")
-                else MovieRow(
-                    posterUrl = picked.posterUrl,
-                    title = picked.title,
-                    tags = emptyList(),
-                    lines = listOfNotNull(
-                        listOfNotNull(
-                            if (picked.kind == Kind.MOVIE) "Filme" else "Série",
-                            picked.runtime?.let { formatRuntime(it) },
-                        ).joinToString(" · "),
-                        picked.scoresShort().ifBlank { null },
-                    ),
-                    platforms = picked.platforms,
-                    onClick = { onOpen(picked) },
-                )
+                else Box(Modifier.width(150.dp).align(Alignment.CenterHorizontally)) { TitleCover(picked) { onOpen(picked) } }
             }
         },
         confirmButton = { TextButton(onClick = { picked?.let(onOpen) }, enabled = picked != null) { Text("Abrir") } },
