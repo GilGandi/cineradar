@@ -70,7 +70,7 @@ fun SoonTab(state: UiState, vm: MainViewModel, listState: LazyGridState) {
                 items(list, key = { it.title.jwId }) { u ->
                     TitleCover(
                         u.title,
-                        date = shortDate(u.day, today),
+                        date = null,
                         lead = if (u.where.isEmpty()) Tag("Nos cinemas", TagColors.paid) else null,
                         language = when {
                             u.title.national -> Tag("Nacional", TagColors.national)

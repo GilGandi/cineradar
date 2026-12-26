@@ -197,7 +197,7 @@ private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyGridState)
             val label = d?.let { dayLabel(it, today) }
             if (state.section == GameSection.LEAVING) wide("dia-$d") { DayTitle(if (label == null) "Sem dia informado" else "Último dia: ${label.lowercase()}") }
             else if (state.period != Period.DAY && label != null) wide("dia-$d") { DayTitle(label) }
-            games(groups, vm) { g -> day(g)?.let { if (state.section == GameSection.LEAVING) "Até " + formatIsoDate(it)!!.take(5) else shortDate(it, today) } }
+            games(groups, vm) { null }
         }
     }
 }
@@ -236,7 +236,7 @@ private fun SoonGames(state: GamesState, vm: GamesViewModel, list: LazyGridState
         }
         groups.groupBy { it.main.released }.forEach { (d, same) ->
             wide("dia-$d") { DayTitle(d?.let { dayLabel(it, today) } ?: "Sem data") }
-            games(same, vm) { g -> g.released?.let { shortDate(it, today) } ?: "Sem data" }
+            games(same, vm) { null }
         }
     }
 }
@@ -257,7 +257,7 @@ private fun SaleGames(state: GamesState, vm: GamesViewModel, list: LazyGridState
         if (shown.groups.isEmpty()) wide("vazio") {
             Empty(state, "Nenhuma promoção com esses filtros.", clear = if (state.sales.active) { { vm.updateSales { GameFilters(sort = it.sort) } } } else null)
         }
-        games(shown.groups, vm, price = true) { g -> g.until?.let { "Até " + formatIsoDate(it)!!.take(5) } }
+        games(shown.groups, vm, price = true) { g -> g.until?.let { "Até " + formatIsoDate(it)!!.take(5) }.orEmpty() }
     }
 }
 
@@ -358,7 +358,7 @@ private fun SavedGames(state: GamesState, vm: GamesViewModel, list: LazyGridStat
 private fun LazyGridScope.games(groups: List<GameGroup>, vm: GamesViewModel, price: Boolean = false, date: (Game) -> String? = Game::coverDate) =
     items(groups, key = { it.main.id }) { g -> GameCard(g.main, date(g.main), price) { vm.open(g.main) } }
 
-private fun Game.coverDate(): String? = formatIsoDate(released) ?: if (upcoming) "Sem data" else null
+private fun Game.coverDate(): String = formatIsoDate(released) ?: if (upcoming) "Sem data" else ""
 
 private fun count(n: Int) = if (n == 1) "1 jogo" else String.format(PT_BR, "%,d jogos", n)
 

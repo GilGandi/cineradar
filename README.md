@@ -4,13 +4,13 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.7.0**
+Versão atual: **2.7.1**
 
 ## O que faz
 
 O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogos**, em verde. A cor vale para a tela inteira.
 
-Todas as listas são grades de capas com pouco texto: título, data e gênero, e os rótulos em cima da capa (`Cover.kt`). O resto,
+Todas as listas são grades de capas com pouco texto: título, data e gênero, e os rótulos em cima da capa (`Cover.kt`). Nas listas separadas por dia, a data fica só no título do dia. O resto,
 e também salvar, marcar como visto e pedir lembrete, fica nos detalhes. Nas promoções, a capa mostra o preço e o desconto.
 
 ### Espaço infantil
