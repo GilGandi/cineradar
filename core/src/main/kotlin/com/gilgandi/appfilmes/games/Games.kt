@@ -64,6 +64,8 @@ data class Game(
 
     val dubbed: Boolean get() = portuguese == Portuguese.AUDIO || wikiPage != null
     val inPortuguese: Boolean get() = dubbed || portuguese == Portuguese.SUBTITLES || portuguese == Portuguese.MENUS
+    /** Entra no Espaço infantil. Sem classificação, fica de fora. */
+    val forKids: Boolean get() = "Família e crianças" in genres && age in setOf("L", "6", "10")
     val languageUnknown: Boolean get() = portuguese == null && wikiPage == null
 
     val storeUrl: String get() = "https://www.xbox.com/pt-BR/games/store/x/$id"

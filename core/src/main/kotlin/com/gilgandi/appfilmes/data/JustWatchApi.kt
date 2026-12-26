@@ -215,6 +215,28 @@ class JustWatchApi(
         SearchPage(titles, edges.size >= pageSize)
     }
 
+    // ---------------- Espaço infantil ----------------
+
+    /** Os desenhos infantis mais populares no Brasil, com a imagem larga. [objectType]: MOVIE ou SHOW. */
+    suspend fun kids(objectType: String): List<Title> = withFallback { rich ->
+        val vars = buildJsonObject {
+            put("country", COUNTRY)
+            put("language", LANGUAGE)
+            put("first", 100)
+            put("offset", 0)
+            if (rich) put("sortBy", "POPULAR")
+            put("filter", buildJsonObject {
+                put("objectTypes", JsonArray(listOf(JsonPrimitive(objectType))))
+                put("genres", JsonArray(listOf(JsonPrimitive("ani"))))
+                put("ageCertifications", JsonArray(KIDS_CERTIFICATIONS.map { JsonPrimitive(it) }))
+            })
+        }
+        post("GetSearchTitles", searchQuery(rich, BACKDROP), vars).o("popularTitles").a("edges").mapNotNull { e ->
+            val node = e.obj().o("node") ?: return@mapNotNull null
+            parseTitle(node, cheapest(node.a("offers").mapNotNull { it.obj()?.let(::parseOffer) }), addedAt = null)
+        }.filter { it.forKids && it.available }
+    }
+
     // ---------------- Populares ----------------
 
     /**
@@ -442,6 +464,7 @@ class JustWatchApi(
             episodes = node.i("totalEpisodeCount")?.takeIf { it > 0 },
             offers = offers,
             addedAt = addedAt,
+            backdropUrl = content.a("backdrops").firstOrNull()?.obj().s("backdropUrl")?.let(::image),
         ).let { if (it.onNetflix) it.worldNamed() else it }
     }
 
@@ -626,7 +649,11 @@ class JustWatchApi(
             "query GetTitles(${'$'}country: Country!, ${'$'}language: Language!) {\n" +
                 ids.mapIndexed { i, id -> "t$i: node(id: \"$id\") { ${nodeFields(rich)} }" }.joinToString("\n") + "\n}\n" + offerFragment(rich)
 
-        fun searchQuery(rich: Boolean) = """
+        /** Todas as formas em que o JustWatch escreve Livre, 6 e 10 anos. */
+        private val KIDS_CERTIFICATIONS = listOf("L", "AL", "Livre", "6", "A6", "10", "A10")
+        private const val BACKDROP = "backdrops(profile: S1440, format: JPG) { backdropUrl }"
+
+        fun searchQuery(rich: Boolean, extra: String = "") = """
             query GetSearchTitles(${'$'}country: Country!, ${'$'}language: Language!, ${'$'}first: Int!, ${'$'}offset: Int, ${'$'}filter: TitleFilter${if (rich) ", \$sortBy: PopularTitlesSorting!" else ""}) {
               popularTitles(country: ${'$'}country, filter: ${'$'}filter, first: ${'$'}first, offset: ${'$'}offset, sortBy: ${if (rich) "\$sortBy" else "POPULAR"}, sortRandomSeed: 0) {
                 edges {
@@ -635,6 +662,7 @@ class JustWatchApi(
                     objectType
                     content(country: ${'$'}country, language: ${'$'}language) {
                       ${contentFields(rich)}
+                      $extra
                     }
                     ... on MovieOrShow { ${otherLanguages(rich)} }
                     ... on Show { totalSeasonCount }

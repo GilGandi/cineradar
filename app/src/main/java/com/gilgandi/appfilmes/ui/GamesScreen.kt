@@ -58,6 +58,7 @@ import java.util.Date
 fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, snackbar: SnackbarHostState) {
     val state by vm.state.collectAsStateWithLifecycle()
     val lists = GameTab.entries.associateWith { rememberLazyListState() }
+    val kidsPosition = rememberKidsPosition()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val message: (String) -> Unit = { msg -> scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(msg) } }
@@ -85,6 +86,11 @@ fun GamesScreen(vm: GamesViewModel, onMovies: () -> Unit, onSettings: () -> Unit
         key(open.game.id) {
             GameDetailsScreen(open, state, vm, onRemind = { remind(open.game) }, snackbar = snackbar)
         }
+        return
+    }
+    if (state.kidsOpen) {
+        BackHandler(onBack = vm::closeKids)
+        KidsGamesScreen(state, vm, kidsPosition)
         return
     }
     BackHandler(enabled = state.tab != GameTab.NEW) { vm.selectTab(GameTab.NEW) }
@@ -151,7 +157,7 @@ private fun ToTopOnChange(list: LazyListState, value: Any) {
 
 /** Calcula fora da tela: são cerca de 2 mil jogos. Nulo só até a primeira resposta. */
 @Composable
-private fun <T> computed(vararg keys: Any?, block: () -> T): T? {
+internal fun <T> computed(vararg keys: Any?, block: () -> T): T? {
     val result by produceState<T?>(null, *keys) { value = withContext(Dispatchers.Default) { block() } }
     return result
 }
@@ -164,6 +170,7 @@ private fun NewGames(state: GamesState, vm: GamesViewModel, list: LazyListState)
     val counts = computed(state.games, state.period, today) { GameSection.entries.associateWith { state.inSection(it, today).size } }
     val shown = computed(state.games, state.section, state.period, state.language, state.known, today) { state.releases(today) } ?: return
     GameList(list) {
+        item(key = "infantil") { KidsBanner("Jogos para crianças, com classificação e idioma", vm::openKids) }
         item(key = "topo") {
             Column {
                 if (state.section != GameSection.LEAVING) PeriodPicker(state.period, vm::selectPeriod, today)

@@ -98,6 +98,7 @@ private fun MainScreen(
     val soonListState = rememberLazyListState()
     val popularListState = rememberLazyListState()
     val savedListState = rememberLazyListState()
+    val kidsPosition = rememberKidsPosition()
     val searchGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     // Rolagem de cada página de detalhes, para voltar no mesmo ponto ao sair de um "parecido".
     val detailScroll = remember { mutableMapOf<String, androidx.compose.foundation.ScrollState>() }
@@ -149,6 +150,12 @@ private fun MainScreen(
                 scroll = detailScroll.getOrPut(details.jwId) { androidx.compose.foundation.ScrollState(0) },
             )
         }
+        return
+    }
+
+    if (state.kidsOpen) {
+        BackHandler(onBack = vm::closeKids)
+        KidsTitlesScreen(state, vm, kidsPosition)
         return
     }
 
@@ -316,6 +323,7 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyListState, 
     val days = remember(visible) { visible.groupBy { it.newsAt ?: "" }.toList() }
     PullToRefreshBox(isRefreshing = state.loading, onRefresh = { vm.load(force = true) }, modifier = Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (state.highlighted.isEmpty()) item(key = "infantil") { KidsBanner("Desenhos para crianças, com classificação e dublagem", vm::openKids) }
             item(key = "topo") {
                 if (state.highlighted.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {

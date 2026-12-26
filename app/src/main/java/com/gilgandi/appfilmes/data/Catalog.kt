@@ -159,6 +159,41 @@ class ChartsRepository(private val jw: JustWatchApi, private val context: Contex
     }
 }
 
+// ---------------- Espaço infantil ----------------
+
+/** Desenhos infantis mais populares. A última cópia fica no aparelho e continua valendo sem internet. */
+@kotlinx.serialization.Serializable
+data class KidsTitles(val movies: List<Title>, val shows: List<Title>)
+
+class KidsRepository(private val jw: JustWatchApi, private val context: Context) {
+    private val file = File(context.filesDir, "infantil.json")
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+    suspend fun cached(): KidsTitles? = withContext(Dispatchers.IO) {
+        runCatching { json.decodeFromString(KidsTitles.serializer(), file.readText()) }.getOrNull()
+    }
+
+    fun isFresh(): Boolean = file.lastModified().let { System.currentTimeMillis() - it < TTL_MS && !context.beforeUpdate(it) }
+
+    suspend fun load(): KidsTitles = coroutineScope {
+        val (movies, shows) = listOf("MOVIE", "SHOW").map { async { jw.kids(it) } }.awaitAll()
+        if (movies.isEmpty() && shows.isEmpty()) throw ApiException("O JustWatch não mandou os desenhos. Tente de novo mais tarde.")
+        KidsTitles(movies, shows).also {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val tmp = File(file.path + ".tmp")
+                    tmp.writeText(json.encodeToString(KidsTitles.serializer(), it))
+                    tmp.renameTo(file)
+                }
+            }
+        }
+    }
+
+    private companion object {
+        const val TTL_MS = 12 * 60 * 60 * 1000L
+    }
+}
+
 // ---------------- Busca avançada ----------------
 
 enum class SearchType(val label: String, val objectTypes: List<String>) {
