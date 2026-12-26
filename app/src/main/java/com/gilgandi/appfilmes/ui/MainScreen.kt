@@ -354,7 +354,7 @@ private fun NewTab(state: UiState, vm: MainViewModel, listState: LazyGridState, 
                 // Com "Hoje" escolhido, o título do dia só repetiria o botão.
                 if (state.period != Period.DAY || state.highlighted.isNotEmpty()) wide("dia-$day") { DayTitle(dayLabel(day, today)) }
                 items(list, key = { it.jwId }) { t ->
-                    TitleCover(t, date = t.newsAt?.let { shortDate(it, today) }, lead = t.reachedStreamingAt?.let { Tag("No streaming", TagColors.streaming) }) { vm.open(t) }
+                    TitleCover(t, date = null, lead = t.reachedStreamingAt?.let { Tag("No streaming", TagColors.streaming) }) { vm.open(t) }
                 }
             }
         }

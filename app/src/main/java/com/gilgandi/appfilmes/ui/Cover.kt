@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.gilgandi.appfilmes.data.Kind
 import com.gilgandi.appfilmes.data.Title
-import java.time.LocalDate
 
 /** O cartão de todo o app: capa com os rótulos em cima dela e, embaixo, poucas linhas de texto. O resto fica nos detalhes. */
 @Composable
@@ -65,11 +64,11 @@ fun CoverLine(text: String, lines: Int = 1) = Text(
     overflow = TextOverflow.Ellipsis,
 )
 
-/** Título, foto, gênero e data. */
+/** Título, foto, gênero e data. Sem [date], a linha dela não existe: é o caso das listas separadas por dia. */
 @Composable
 private fun SimpleCard(poster: String?, title: String, genres: List<String>, date: String?, top: List<Tag>, bottom: List<Tag>, onClick: () -> Unit) =
     CoverCard(poster, title, top = { top.forEach { TagChip(it, small = true) } }, bottom = { bottom.forEach { TagChip(it, small = true) } }, onClick = onClick) {
-        CoverLine(date.orEmpty())
+        date?.let { CoverLine(it) }
         CoverLine(genres.take(2).joinToString(), lines = 2)
     }
 
@@ -94,12 +93,8 @@ private fun Title.kindTag(): Tag = when (kind) {
     }
 }
 
-/** A data de lançamento ou, sem ela, o ano. */
-private fun Title.coverDate(): String? = formatIsoDate(releaseDate) ?: year?.toString()
-
-/** "Hoje", "Ontem", "Amanhã", "19/12" ou, de outro ano, "19/12/2025". */
-fun shortDate(iso: String, today: LocalDate): String =
-    dayLabel(iso, today).let { if (", " in it) formatIsoDate(iso)!!.let { d -> if (iso.take(4) == today.year.toString()) d.take(5) else d } else it }
+/** A data de lançamento ou, sem ela, o ano. Sem nenhum dos dois, a linha fica vazia, para os cartões lado a lado terem a mesma altura. */
+private fun Title.coverDate(): String = formatIsoDate(releaseDate) ?: year?.toString().orEmpty()
 
 @Composable
 fun GameCover(poster: String?, title: String, genres: List<String>, date: String?, top: List<Tag>, language: Tag?, onClick: () -> Unit) =
