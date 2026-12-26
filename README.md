@@ -4,7 +4,7 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.8.1**
+Versão atual: **2.10.0**
 
 ## O que faz
 
@@ -53,6 +53,9 @@ tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos pa
 ### Jogos
 
 - **Estreias:** lançamentos e o que entrou no Game Pass nos últimos 30 dias, separados por dia, e o que está para sair dele, com o último dia.
+- **Tudo do Game Pass:** abre pelo cartão no alto das Estreias. É o catálogo inteiro para consoles, com busca por nome, plano, gênero, idioma e
+  ordem (inclusive por quem entrou por último e por nome). A capa mostra o plano mais barato que tem o jogo. Jogo grátis fica de fora:
+  o Game Pass só dá itens dentro dele. O catálogo só de PC não entra.
 - **Em breve:** jogos anunciados, com lembrete. Sem data de verdade na loja, aparece "Sem data".
 - **Promoções:** preço antigo e atual, desconto e último dia inteiro da promoção no horário do Brasil. Ordena por número de
   avaliações, desconto, preço, fim ou nota; filtra por preço, gênero, idioma, nota e console.

@@ -137,6 +137,10 @@ object GameRules {
         return games.filter { it.passes.isNotEmpty() && it.passSince != null && it.passSince in from..today.toString() }
     }
 
+    /** O catálogo inteiro do Game Pass. A lista pode ser de ontem: quem já passou do último dia não conta. */
+    fun inPass(games: List<Game>, today: LocalDate): List<Game> =
+        games.filter { it.passes.isNotEmpty() && !(it.leaving && it.leavesOn != null && it.leavesOn < today.toString()) }
+
     /** Por quantos dias a entrada no Game Pass ainda pode ser avisada: a loja às vezes informa o dia com atraso. */
     const val PASS_NOTICE_DAYS = 7
 

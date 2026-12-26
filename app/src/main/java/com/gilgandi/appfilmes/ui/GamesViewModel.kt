@@ -38,7 +38,8 @@ enum class GameTab(val title: String, val label: String) {
 enum class GameSection(val label: String) { RELEASES("Lançamentos"), PASS("Entrou no Game Pass"), LEAVING("Sai do Game Pass") }
 
 enum class GameSort(val label: String) {
-    VOTES("Mais avaliados"), DISCOUNT("Maior desconto"), CHEAP("Menor preço"), ENDING("Acaba antes"), RATING("Melhor nota"), NEWEST("Mais recentes");
+    VOTES("Mais avaliados"), DISCOUNT("Maior desconto"), CHEAP("Menor preço"), ENDING("Acaba antes"), RATING("Melhor nota"), NEWEST("Mais recentes"),
+    JOINED("Entrou por último"), NAME("Nome");
 
     val order: Comparator<Game>
         get() = when (this) {
@@ -49,6 +50,8 @@ enum class GameSort(val label: String) {
             // Nota alta com meia dúzia de avaliações não quer dizer muito.
             RATING -> compareByDescending<Game> { it.votes >= MIN_VOTES }.thenByDescending { it.rating ?: 0.0 }.thenByDescending { it.votes }
             NEWEST -> compareByDescending { it.released ?: "" }
+            JOINED -> compareByDescending<Game> { it.passSince ?: "" }.thenByDescending { it.votes } // sem data, no fim
+            NAME -> compareBy { plain(it.title) }
         }
 }
 
@@ -66,13 +69,13 @@ enum class GameLanguage(val label: String) {
     fun unknownIn(list: List<Game>): Int = if (this == ANY) 0 else list.count { it.languageUnknown }
 }
 
-/** Filtros das abas Promoções e Buscar. */
+/** Filtros das abas Promoções e Buscar e da tela do Game Pass. */
 data class GameFilters(
     val query: String = "",
     val sort: GameSort = GameSort.VOTES,
     val genre: String? = null,
     val maxPrice: Int? = null,
-    val pass: Pass? = null, // só Buscar
+    val pass: Pass? = null, // só Buscar e Game Pass
     val language: GameLanguage = GameLanguage.ANY,
     val wellRated: Boolean = false, // nota 4 ou mais
     val xboxOne: Boolean = false,
@@ -108,6 +111,8 @@ data class GamesState(
     val soonLanguage: GameLanguage = GameLanguage.ANY,
     val sales: GameFilters = GameFilters(),
     val search: GameFilters = GameFilters(),
+    val passOpen: Boolean = false, // Tudo do Game Pass
+    val pass: GameFilters = GameFilters(),
     val kidsOpen: Boolean = false, // Espaço infantil
     val kidsPortuguese: Boolean = true,
     val store: StoreResults? = null, // Buscar: o que veio da loja
@@ -140,9 +145,14 @@ data class GamesState(
 
     fun onSale(today: LocalDate): Shown = filtered(games.filter { it.onSale(today) && !it.upcoming }, sales)
 
-    fun found(): Shown {
-        val words = plain(search.query).split(' ').filter { it.isNotEmpty() }
-        return filtered(games.filter { g -> plain(g.title).let { t -> words.all { it in t } } }, search)
+    fun found(): Shown = filtered(named(games, search.query), search)
+
+    /** O catálogo inteiro do Game Pass, com os filtros da tela dele. */
+    fun inPass(today: LocalDate): Shown = filtered(named(GameRules.inPass(games, today), pass.query), pass)
+
+    private fun named(list: List<Game>, query: String): List<Game> {
+        val words = plain(query).split(' ').filter { it.isNotEmpty() }
+        return if (words.isEmpty()) list else list.filter { g -> plain(g.title).let { t -> words.all { it in t } } }
     }
 
     /** O que a loja achou e o app não acompanha, na ordem dela. */
@@ -158,7 +168,10 @@ data class GamesState(
         return Shown(GameRules.group(list.filter(f::matches).sortedWith(f.sort.order)), unknown)
     }
 
-    val genres: List<String> by lazy { games.flatMap { it.genres }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key } }
+    val genres: List<String> by lazy { genresOf(games) }
+    val passGenres: List<String> by lazy { genresOf(games.filter { it.passes.isNotEmpty() }) }
+
+    private fun genresOf(list: List<Game>) = list.flatMap { it.genres }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
 }
 
 private val ACCENTS = Regex("\\p{M}+")
@@ -262,6 +275,10 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     fun openKids() = _state.update { it.copy(kidsOpen = true) }
     fun closeKids() = _state.update { it.copy(kidsOpen = false) }
 
+    fun openPass() = _state.update { it.copy(passOpen = true) }
+    fun closePass() = _state.update { it.copy(passOpen = false) }
+    fun updatePass(change: (GameFilters) -> GameFilters) = _state.update { it.copy(pass = change(it.pass)) }
+
     fun toggleKidsPortuguese() {
         _state.update { it.copy(kidsPortuguese = !it.kidsPortuguese) }
         prefs.put("jogos_infantil_portugues", if (_state.value.kidsPortuguese) "sim" else "nao")
@@ -343,7 +360,7 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     /** Da notificação do Game Pass: abre a lista do que entrou, sem mudar os filtros guardados. */
     fun showPass() {
         setActive(true)
-        _state.update { it.copy(tab = GameTab.NEW, kidsOpen = false, section = GameSection.PASS, language = GameLanguage.ANY, stack = emptyList()) }
+        _state.update { it.copy(tab = GameTab.NEW, kidsOpen = false, passOpen = false, section = GameSection.PASS, language = GameLanguage.ANY, stack = emptyList()) }
     }
 
     fun retryDetails() {
