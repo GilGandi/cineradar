@@ -13,8 +13,8 @@ android {
         applicationId = "com.gilgandi.appfilmes"
         minSdk = 26
         targetSdk = 35
-        versionCode = 52
-        versionName = "2.4.0"
+        versionCode = 53
+        versionName = "2.4.1"
     }
 
     // Chave de assinatura fixa: sem ela cada build do CI gera uma chave nova

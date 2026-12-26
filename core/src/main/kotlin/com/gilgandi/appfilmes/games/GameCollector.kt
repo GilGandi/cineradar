@@ -61,7 +61,7 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
         }
 
         val seen = LinkedHashMap<String, StoreGame>()
-        listOfNotNull(releases?.games, future?.games, popular).flatten().filter { it.onConsole }.forEach { seen[it.game.id] = it }
+        listOfNotNull(releases?.games, future?.games, popular).flatten().filter { it.onConsole && it.isGame }.forEach { seen[it.game.id] = it }
         val before = old?.games.orEmpty().associateBy { it.id }
 
         // Quem já estava na lista e não apareceu hoje continua se ainda tiver motivo, com os dados conferidos no catálogo.
@@ -70,7 +70,8 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
                 (inPass == null && g.passes.isNotEmpty()) || (future == null && g.upcoming))
         }.map { it.id }
         val undated = future?.games.orEmpty().filter { it.game.released == null && it.game.price == null }.map { it.game.id }
-        val asked = (stay + inPass.orEmpty() + soon.orEmpty() + leaving.orEmpty() + undated).distinct()
+        // Todos, e não só quem faltou: a loja e o catálogo contam as avaliações de jeitos diferentes, e a ordem precisa de uma conta só.
+        val asked = (seen.keys + stay + inPass.orEmpty() + soon.orEmpty() + leaving.orEmpty() + undated).distinct()
         val checked = part("Catálogo") { store.catalog(asked) }.orEmpty().associateBy { it.game.id }
 
         val cheapest = essential?.games?.map { it.game.id }?.toSet()
@@ -78,6 +79,7 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
             val listed = seen[id]?.game
             val extra = checked[id]?.game
             val prev = before[id]
+            if (checked[id]?.isGame == false) return@mapNotNull null // passe de temporada ou expansão
             // A lista da loja é mais completa que o catálogo; o que faltar vem do dia anterior.
             val g = listed ?: extra?.let { e -> prev?.let { merge(it, e) } ?: e } ?: prev ?: return@mapNotNull null
             val inSoon = if (soon == null) prev?.passSoon == true else id in soon
@@ -98,7 +100,10 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
                 released == null -> id in undated && extra != null && (extra.released == null || extra.released > today.minusYears(1).toString())
                 else -> false
             }
+            val rated = bestRated(listOfNotNull(extra, listed, prev))
             g.copy(
+                rating = rated?.rating,
+                votes = rated?.votes ?: 0,
                 released = released.takeUnless { isUpcoming && it != null && it <= today.toString() },
                 upcoming = isUpcoming,
                 passes = passes,
@@ -191,7 +196,7 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
                 val texts = wiki.fetch(batch.flatMap(::wikiNames).distinct())
                 batch.forEach { g ->
                     val year = g.released?.take(4)?.toInt()
-                    val page = wikiNames(g).firstNotNullOfOrNull { n -> texts[n]?.takeIf { DubWikiRules.confirmsGame(it, year) }?.name }
+                    val page = wikiNames(g).firstNotNullOfOrNull { n -> texts[n]?.takeIf { DubWikiRules.confirmsGame(it, year, GameRules.isEdition(g.title)) }?.name }
                     memory[g.id] = memory.getValue(g.id).copy(wikiPage = page, wikiAt = day)
                 }
             }
@@ -231,6 +236,9 @@ class GameCollector(private val store: XboxStore, private val wiki: DubWiki = Du
         fun wikiNames(g: Game): List<String> = GameRules.baseName(g.title)
             .takeIf { n -> n.isNotBlank() && n.none { it in "|#<>[]{}_" } }
             ?.let { listOf(it, "$it (jogo)") }.orEmpty()
+
+        /** A nota de quem tem mais avaliações. Só o catálogo soma todas, mas ele separa os pacotes e às vezes vem vazio. */
+        fun bestRated(sources: List<Game>): Game? = sources.maxByOrNull { it.votes }
 
         /** O catálogo atualiza preço e nota, e não sabe o resto tão bem quanto a loja. */
         fun merge(prev: Game, new: Game): Game = prev.copy(

@@ -111,7 +111,16 @@ object ReleaseFeed {
     /** Dados atuais ([fresh]) dos títulos da lista: notas, áudio e ofertas. Nos [known] (já publicados antes), percebe a dublagem nova. */
     fun refresh(items: List<Title>, fresh: List<Title>, known: Set<String>, today: LocalDate): List<Title> {
         val byId = fresh.associateBy { it.jwId }
-        return items.map { t -> byId[t.jwId]?.let { combine(old = t, fresh = it, dubbedToday = today.toString().takeIf { _ -> t.jwId in known }) } ?: t }.map(::fixClaro)
+        return items.map { t -> byId[t.jwId]?.let { current(t, it, today.toString().takeIf { _ -> t.jwId in known }) } ?: t }.map(::fixClaro)
+    }
+
+    /**
+     * [fresh] é a consulta completa: plataforma que não está mais nela saiu, fora as que só o feed conhece.
+     * Sem nenhuma oferta, pode ser só uma falha do JustWatch: ficam as de antes.
+     */
+    private fun current(old: Title, fresh: Title, dubbedToday: String?): Title {
+        val merged = combine(old, fresh, dubbedToday)
+        return if (fresh.offers.isEmpty()) merged else merged.copy(offers = withListed(fresh, listOf(old)).offers)
     }
 
     /** Primeiro dia de um filme num streaming. A Claro fica de fora: lá não dá para separar o aluguel da assinatura. */
@@ -183,10 +192,13 @@ object ReleaseFeed {
         val cutoff = today.minusDays(365).toString()
         val minYear = today.year - 1
         return items.filter { t ->
-            (t.newsAt ?: "") >= oldest &&
+            (t.newsAt ?: "") >= oldest && !oldSeason(t) &&
                 if (t.releaseDate != null) t.releaseDate >= cutoff else (t.year ?: minYear) >= minYear
         }.sortedWith(arrivalOrder)
     }
+
+    /** Temporada sem data nenhuma, de uma série que já tem outra depois dela: é antiga e só mudou de plataforma. */
+    private fun oldSeason(t: Title) = t.releaseDate == null && t.year == null && t.season != null && t.season < (t.totalSeasons ?: 0)
 
     /** O que teve novidade nos últimos [days] dias, contando hoje. */
     fun since(items: List<Title>, days: Int, today: LocalDate): List<Title> {

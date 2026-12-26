@@ -11,6 +11,13 @@ class NationalTest {
         assertTrue(isNational(listOf("BR"), null))
     }
 
+    @Test fun `com tres paises ou mais, o titulo precisa parecer portugues`() {
+        val many = listOf("BR", "FR", "US", "GB")
+        listOf("Ad Astra", "Paper Tiger", "Rosebush Pruning").forEach { assertFalse(it, isNational(many, it)) }
+        listOf("O Agente Secreto", "Cidade de Deus", "Ronaldinho Gaúcho", "MasterChef Brasil").forEach { assertTrue(it, isNational(many, it)) }
+        assertTrue(isNational(listOf("BR", "FR"), "Bacurau"))
+    }
+
     @Test fun `sem pais informado nao e nacional`() {
         assertFalse(isNational(emptyList(), "Remembrance"))
         assertFalse(isNational(listOf("US"), "Poser"))

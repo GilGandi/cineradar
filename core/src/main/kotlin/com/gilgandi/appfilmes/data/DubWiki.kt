@@ -138,13 +138,13 @@ object DubWikiRules {
 
     /**
      * O mesmo para um jogo. O ano precisa bater, porque refilmagens de jogos repetem o nome ("Resident Evil 4") e nem
-     * toda versão tem a dublagem da outra.
+     * toda versão tem a dublagem da outra. Uma edição ([edition]) pode sair anos depois do jogo, com a mesma dublagem.
      */
-    fun confirmsGame(page: WikiPage, year: Int?): Boolean {
+    fun confirmsGame(page: WikiPage, year: Int?, edition: Boolean = false): Boolean {
         val text = page.text
         val isGame = CATEGORY.findAll(text).any { it.groupValues[1].trim().startsWith("Jogos", true) } || text.contains("jogo eletrônico", true)
         val years = YEAR.findAll(field(text, "ano").orEmpty()).map { it.value.toInt() }
-        return isGame && year != null && hasDub(text) && years.any { it in year - 1..year + 1 }
+        return isGame && year != null && hasDub(text) && years.any { it in year - 1..year + 1 || (edition && it < year) }
     }
 
     private fun hasDub(text: String): Boolean = field(text, "estúdio_de_dublagem")?.any { it.isLetter() } == true || VOICES.containsMatchIn(text)

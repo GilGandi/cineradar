@@ -105,6 +105,10 @@ class JustWatchApiTest {
         ))
     }
 
+    @Test fun `titulo em portugues igual ao original vale mais que o ingles`() {
+        assertEquals("La Casa de Papel", movie("Money Heist", "Sinopse brasileira", "La Casa de Papel", "Money Heist", original = "La casa de papel", country = "ES"))
+    }
+
     @Test fun `nome que o Brasil usa em ingles nao vira o de Portugal`() {
         assertEquals("Friends", movie("Friends", "Sinopse brasileira", "Amigos", "Friends"))
         assertEquals("sem alfabeto latino não serve", "Bye Bye, Earth", movie("Bye Bye, Earth", "English text", "ばいばい、アース", "Bye Bye, Earth"))

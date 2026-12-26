@@ -22,6 +22,20 @@ class ReleaseFeedTest {
     private fun feed(t: Title, date: String, new: Int? = null, total: Int? = null) =
         ReleaseFeed.fromFeed(t, t.offers, new, total, date)
 
+    @Test fun `plataforma que saiu do JustWatch sai da lista`() {
+        val old = movie("a", offer("aho", "2026-12-20"), offer("mxx", "2026-12-20"), offer("now", "2026-12-20")).copy(addedAt = "2026-12-20")
+        fun after(vararg offers: Offer) = ReleaseFeed.refresh(listOf(old), listOf(movie("a", *offers)), emptySet(), today).single()
+        assertEquals("a Claro só aparece no feed", listOf("mxx", "now"), after(offer("mxx", "2026-12-20")).offers.map { it.packageId })
+        assertEquals("sem oferta nenhuma, pode ser falha", 3, after().offers.size)
+        assertEquals("2026-12-20", after(offer("mxx", "2026-12-20")).addedAt)
+    }
+
+    @Test fun `temporada sem data com outra depois dela nao e lancamento`() {
+        fun undated(id: String, n: Int, total: Int?) = season(id, n, offer("prv", "2026-12-20")).copy(releaseDate = null, totalSeasons = total, addedAt = "2026-12-20")
+        val out = ReleaseFeed.merge(emptyList(), listOf(undated("velha", 3, 23), undated("nova", 8, 8), undated("sem total", 2, null), undated("com ano", 3, 4).copy(year = 2026)), today)
+        assertEquals(setOf("nova-8", "sem total-2", "com ano-3"), out.map { it.jwId }.toSet())
+    }
+
     @Test fun `filme que entra em outro streaming mantem a data de chegada`() {
         val nfx = offer("nfx", "2026-12-19")
         val prv = offer("prv", "2026-12-22")

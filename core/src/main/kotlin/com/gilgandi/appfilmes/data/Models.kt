@@ -81,7 +81,7 @@ data class Title(
 
     /** Classificação para mostrar: "Livre" ou "14 anos". O JustWatch também manda "A14", "AL" e códigos de outros países. */
     val ageLabel: String?
-        get() = when (val cert = ageCertification?.uppercase()?.trim()?.let { if (it.matches(SELF_RATED)) it.drop(1) else it }) {
+        get() = when (val cert = ageCertification?.uppercase()?.trim()?.let { RATED.matchEntire(it)?.groupValues?.get(1) ?: it }) {
             "L", "LIVRE" -> "Livre"
             "6", "10", "12", "14", "16", "18" -> "$cert anos"
             else -> null
@@ -145,8 +145,8 @@ data class Title(
     val detailsId: String get() = showJwId ?: jwId
 }
 
-/** Autoclassificação da plataforma: "A14", "AL". */
-private val SELF_RATED = Regex("A(L|\\d+)")
+/** Autoclassificação da plataforma ("A14", "AL") e textos que o JustWatch às vezes manda no lugar do número. */
+private val RATED = Regex("(?:A|E |NOT RECOMMENDED FOR AGES UNDER )(L|\\d+)")
 
 @Serializable
 data class DailyCache(
@@ -222,9 +222,16 @@ fun brands(offers: List<Offer>): List<Brand> = offers.distinctBy { it.packageId 
 /**
  * O JustWatch lista todos os países de uma coprodução, sem dizer qual é o principal nem o idioma original. Com o Brasil junto
  * de outros países, um título original em outra língua ("The Take", "Miraculous: Les aventures…") não é nacional.
+ * Com três países ou mais, o título precisa parecer português: "Ad Astra" e "Paper Tiger" também têm o Brasil na lista.
  */
-fun isNational(countries: List<String>, originalTitle: String?): Boolean = "BR" in countries &&
-    (countries.distinct().size == 1 || originalTitle.orEmpty().lowercase().split(NOT_LETTER).none { it in FOREIGN_WORDS })
+fun isNational(countries: List<String>, originalTitle: String?): Boolean {
+    if ("BR" !in countries) return false
+    val total = countries.distinct().size
+    if (total == 1) return true
+    val title = originalTitle.orEmpty().lowercase()
+    val words = title.split(NOT_LETTER)
+    return words.none { it in FOREIGN_WORDS } && (total == 2 || PORTUGUESE.containsMatchIn(title) || words.any { it in PORTUGUESE_WORDS })
+}
 
 private val NOT_LETTER = Regex("[^\\p{L}]+")
 
@@ -233,6 +240,13 @@ private val FOREIGN_WORDS = setOf(
     "the", "of", "and", "in", "is", "my", "you", "your", "with", "from", "to", "for", "live", "one", "love",
     "le", "les", "la", "et", "du", "des", "el", "los", "las", "del", "y", "der", "die", "und",
 )
+
+private val PORTUGUESE_WORDS = setOf(
+    "o", "a", "os", "as", "de", "do", "da", "dos", "das", "e", "em", "um", "uma", "na", "nos", "nas", "ao", "com", "brasil",
+)
+
+/** Letras e sons que quase só o português tem. */
+private val PORTUGUESE = Regex("[ãõç]|nh|lh")
 
 // ---------------- Avisos e estreias futuras ----------------
 
