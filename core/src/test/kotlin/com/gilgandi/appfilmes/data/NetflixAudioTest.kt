@@ -62,6 +62,18 @@ class NetflixAudioTest {
         assertFalse(movie(prime.copy(subtitles = listOf("en", "es"))).subtitled)
     }
 
+    @Test fun `so diz que falta portugues quando todas as plataformas informam`() {
+        val prime = Offer(packageId = "prv", name = "Amazon Prime Video", monetization = "FLATRATE", audio = listOf("ko"), subtitles = listOf("en"))
+        assertTrue(movie(prime).noPortuguese)
+        val noSubs = movie(prime.copy(subtitles = emptyList()))
+        assertTrue(noSubs.undubbed && !noSubs.noPortuguese)
+        assertFalse(movie(prime, netflix()).undubbed) // a Netflix não informou
+        assertFalse(movie(prime.copy(subtitles = listOf("pt"))).noPortuguese)
+        assertFalse(movie(prime.copy(audio = listOf("pt"))).undubbed)
+        assertFalse(movie(prime).copy(productionCountries = listOf("BR")).undubbed)
+        assertFalse(movie().copy(offers = emptyList()).undubbed)
+    }
+
     @Test fun `lista pela metade nao diz que falta dublagem`() {
         val cut = AudioEntry(now, Languages(listOf("es", "ta", "te"), listOf("ar", "ca", "cs", "da")))
         val page = AudioEntry(now - day, Languages(listOf("de", "en", "fr", "it", "pt"), listOf("de", "en", "fr", "it", "pt")))

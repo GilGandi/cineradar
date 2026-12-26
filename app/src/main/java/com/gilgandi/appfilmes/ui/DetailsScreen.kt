@@ -113,7 +113,7 @@ fun DetailsScreen(
                         val tags = (preview ?: t)?.let { p ->
                             // O título completo é mais novo que o da lista. Mas, vindo de uma temporada, ele é a série
                             // inteira: áudio e aluguel continuam sendo os da temporada, como no cartão.
-                            val fromFull = if (p.kind == Kind.SEASON) setOf(TagColors.seasons) else setOf(TagColors.seasons, TagColors.dubbed, TagColors.subtitled, TagColors.national, TagColors.paid)
+                            val fromFull = if (p.kind == Kind.SEASON) setOf(TagColors.seasons) else setOf(TagColors.seasons, TagColors.dubbed, TagColors.subtitled, TagColors.foreign, TagColors.national, TagColors.paid)
                             p.tags().filter { it.color !in fromFull } + (t ?: p).tags().filter { it.color in fromFull }
                         }.orEmpty()
                         if (tags.isNotEmpty()) { TagRow(tags); Spacer(Modifier.height(6.dp)) }

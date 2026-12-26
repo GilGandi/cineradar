@@ -110,6 +110,12 @@ data class Title(
      */
     val subtitled: Boolean get() = !national && !dubbed && languagesKnown && offers.any { "pt" in it.subtitles }
 
+    /** Todas as plataformas informaram o áudio, e nenhuma tem o português. */
+    val undubbed: Boolean get() = !national && offers.isNotEmpty() && offers.all { it.audio.isNotEmpty() && "pt" !in it.audio }
+
+    /** Nem dublagem nem legenda: todas as plataformas informaram também as legendas, e nenhuma tem o português. */
+    val noPortuguese: Boolean get() = undubbed && offers.all { it.subtitles.isNotEmpty() && "pt" !in it.subtitles }
+
     /** Alguma plataforma informou os idiomas, e a Netflix não pode ter uma dublagem que as outras não têm. */
     val languagesKnown: Boolean
         get() = offers.any { it.audio.isNotEmpty() || it.subtitles.isNotEmpty() } && offers.none { it.isNetflix && it.audio.isEmpty() }
