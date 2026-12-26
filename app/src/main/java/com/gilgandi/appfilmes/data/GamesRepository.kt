@@ -28,8 +28,8 @@ data class SavedGame(val game: Game, val savedAt: Long, val played: Boolean = fa
 
 /**
  * Jogos de Xbox: só vêm do ramo "dados-jogos" do repositório, atualizado pelo GitHub Actions (jogos.yml).
- * A loja só é consultada na hora para a busca por nome, para abrir um jogo que não está na lista ou que o coletor ainda
- * não leu, e para o preço dos salvos que saíram da lista, uma vez por dia, todos juntos.
+ * A loja só é consultada na hora para a busca por nome, para os parecidos do jogo aberto, para abrir um jogo que não está na
+ * lista ou que o coletor ainda não leu, e para o preço dos salvos que saíram da lista, uma vez por dia, todos juntos.
  */
 class GamesRepository(private val context: Context) {
     private val dir = File(context.filesDir, "jogos").apply { mkdirs() }
@@ -72,7 +72,7 @@ class GamesRepository(private val context: Context) {
     /** Busca por nome na loja inteira. */
     suspend fun search(text: String): List<Game> = store.search(text).map { it.game }
 
-    /** A página do jogo na loja: idioma, recursos e planos de agora. */
+    /** A página do jogo na loja: idioma, recursos, planos de agora e parecidos. */
     suspend fun page(id: String): StoreGame = store.page(id)
 
     // ---------------- Salvos ----------------

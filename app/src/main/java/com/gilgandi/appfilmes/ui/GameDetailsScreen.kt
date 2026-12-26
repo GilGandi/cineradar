@@ -189,6 +189,16 @@ fun GameDetailsScreen(open: OpenGame, state: GamesState, vm: GamesViewModel, onR
                     }
                 }
             }
+
+            // Parecidos (sugestões da loja)
+            if (open.similar.isNotEmpty()) {
+                Column(Modifier.padding(horizontal = 20.dp)) { Heading(if (open.byGenre) "Do mesmo gênero" else "Parecidos") }
+                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(open.similar, key = { it.id }) { s ->
+                        Box(Modifier.width(132.dp)) { GameCard(s, s.coverDate()) { vm.open(s) } }
+                    }
+                }
+            }
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 Text("Dados: loja do Xbox no Brasil. O preço final é o da loja.", style = MaterialTheme.typography.labelSmall)
                 g.wikiPage?.let { page ->

@@ -161,6 +161,37 @@ object GameRules {
         GameGroup(main, same.filter { it.id != main.id }.sortedBy { it.price ?: Double.MAX_VALUE })
     }
 
+    /**
+     * O que a loja sugere para quem gosta de [g], na ordem dela, sem outras edições dele, o mesmo jogo duas vezes nem pacotes de "Upgrade".
+     * De quem está em [known], valem os dados do app, que são mais completos.
+     */
+    fun similar(g: Game, suggested: List<Game>, known: List<Game>, today: LocalDate): List<Game> {
+        val byId = known.associateBy { it.id }
+        val day = today.toString()
+        val all = suggested.map { s -> byId[s.id] ?: s.copy(upcoming = s.released?.let { it > day } == true) }
+        return group(all.filter { it.id != g.id && baseTitle(it.title) != baseTitle(g.title) && !UPGRADE.containsMatchIn(it.title) }).map { it.main }
+    }
+
+    private val UPGRADE = Regex("\\bupgrade$", RegexOption.IGNORE_CASE)
+    private const val SAME_GENRE = 20
+    private const val SAME_DEVELOPER = 5
+
+    /**
+     * Para quem a loja não sugere nada: jogos de [known] com gêneros em comum. Primeiro os do mesmo estúdio, depois os de
+     * gêneros mais iguais, com os mais avaliados antes. Para um jogo do Espaço infantil, só outros dele.
+     */
+    fun sameGenre(g: Game, known: List<Game>): List<Game> {
+        if (g.genres.isEmpty()) return emptyList()
+        val base = baseTitle(g.title)
+        fun likeness(o: Game) = o.genres.count { it in g.genres }.toDouble() / (o.genres + g.genres).distinct().size
+        val order = compareByDescending<Game> { likeness(it) }.thenByDescending { it.votes }
+        val all = known.filter { o -> o.id != g.id && !o.upcoming && o.genres.any { it in g.genres } && (!g.forKids || o.forKids) }.sortedWith(order)
+        val studio = group(all.filter { g.developer != null && it.developer.equals(g.developer, true) })
+        // As edições só são juntadas entre os primeiros: olhar o nome de milhares de jogos demora no aparelho.
+        return (studio.take(SAME_DEVELOPER) + group(all.take(SAME_GENRE * 4))).map { it.main }
+            .filter { baseTitle(it.title) != base }.distinctBy { it.id }.take(SAME_GENRE)
+    }
+
     fun isEdition(title: String): Boolean = baseTitle(title) != clean(title).lowercase()
 
     fun baseTitle(title: String): String = baseName(title).lowercase()

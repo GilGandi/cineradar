@@ -485,7 +485,7 @@ private fun FoundCard(g: GameGroup, price: Boolean, onClick: () -> Unit) =
     GameCard(g.main, g.main.coverDate(), price || g.main.discount > 0, g.editionDiscount, onClick = onClick)
 
 @Composable
-private fun GameCard(g: Game, date: String?, price: Boolean = false, editionDiscount: Int = 0, plan: Boolean = false, onClick: () -> Unit) = GameCover(
+internal fun GameCard(g: Game, date: String?, price: Boolean = false, editionDiscount: Int = 0, plan: Boolean = false, onClick: () -> Unit) = GameCover(
     g.posterAt(320), g.title, g.genres, date,
     top = listOfNotNull(
         when {
