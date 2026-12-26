@@ -40,6 +40,11 @@ class KidsTest {
         assertEquals(setOf("m2", "s1", "m3"), KidsRules.highlights(movies, shows, day).map { it.jwId }.toSet())
     }
 
+    @Test fun `titulo com muitos generos vai para o fim`() {
+        val list = listOf(title("a", genres = listOf("cmy", "scf", "drm", "act")), title("b", genres = listOf("cmy")), title("c", genres = listOf("cmy", "rma")))
+        assertEquals(listOf("b", "c", "a"), KidsRules.typical(list).map { it.jwId })
+    }
+
     @Test fun `destaque muda a cada dia`() {
         val list = (1..7).toList()
         assertEquals(7, (0L..6L).map { KidsRules.rotate(list, day.plusDays(it)).first() }.toSet().size)
