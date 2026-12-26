@@ -4,11 +4,21 @@ App Android que mostra os **lançamentos de cada plataforma de streaming no Bras
 os **jogos de Xbox**: lançamentos, próximos, promoções e Game Pass. Chamava-se CineRadar até a versão 1.10.1; o código do
 pacote e a assinatura são os mesmos, então instala por cima e mantém os dados.
 
-Versão atual: **2.4.1**
+Versão atual: **2.5.0**
 
 ## O que faz
 
 O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogos**, em verde. A cor vale para a tela inteira.
+
+### Espaço infantil
+
+Abre pelo cartão no alto das Estreias, em cada área. No topo, sete destaques, começando por um diferente a cada dia; as cores da
+tela saem da imagem do destaque e mudam com ele (`ArtPalette`, com tons fixos para o texto sempre dar para ler).
+
+- **Filmes e séries:** animação que também é do gênero família, Livre, 6 ou 10 anos: o que chegou em 30 dias, em breve e os mais
+  populares, pedidos ao JustWatch. Estreia ainda sem classificação entra com o aviso "Sem classificação".
+- **Jogos:** do gênero "Família e crianças", Livre, 6 ou 10 anos: lançamentos, em breve, Game Pass, promoções e mais avaliados.
+- **"Só em português"** vem ligado e diz quantos ficaram de fora. Não é um controle dos pais: os detalhes de um título levam a outros.
 
 ### Filmes e séries
 

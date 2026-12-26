@@ -109,6 +109,8 @@ data class GamesState(
     val soonLanguage: GameLanguage = GameLanguage.ANY,
     val sales: GameFilters = GameFilters(),
     val search: GameFilters = GameFilters(),
+    val kidsOpen: Boolean = false, // Espaço infantil
+    val kidsPortuguese: Boolean = true,
     val store: StoreResults? = null, // Buscar: o que veio da loja
     val saved: List<SavedGame> = emptyList(),
     val reminders: Map<String, Game> = emptyMap(),
@@ -190,6 +192,7 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
                     GameLanguage.entries.find { l -> l.name == v } ?: if (prefs.get("jogos_portugues", "") == "sim") GameLanguage.PORTUGUESE else GameLanguage.ANY
                 },
                 known = prefs.get("jogos_conhecidos", "") == "sim",
+                kidsPortuguese = prefs.get("jogos_infantil_portugues", "sim") == "sim",
             )
         }
     }
@@ -261,6 +264,14 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleKnown() {
         _state.update { it.copy(known = !it.known) }
         prefs.put("jogos_conhecidos", if (_state.value.known) "sim" else "")
+    }
+
+    fun openKids() = _state.update { it.copy(kidsOpen = true) }
+    fun closeKids() = _state.update { it.copy(kidsOpen = false) }
+
+    fun toggleKidsPortuguese() {
+        _state.update { it.copy(kidsPortuguese = !it.kidsPortuguese) }
+        prefs.put("jogos_infantil_portugues", if (_state.value.kidsPortuguese) "sim" else "nao")
     }
 
     fun selectSoonLanguage(l: GameLanguage) = _state.update { it.copy(soonLanguage = l) }
@@ -339,7 +350,7 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     /** Da notificação do Game Pass: abre a lista do que entrou, sem mudar os filtros guardados. */
     fun showPass() {
         setActive(true)
-        _state.update { it.copy(tab = GameTab.NEW, section = GameSection.PASS, period = Period.WEEK, language = GameLanguage.ANY, stack = emptyList()) }
+        _state.update { it.copy(tab = GameTab.NEW, kidsOpen = false, section = GameSection.PASS, period = Period.WEEK, language = GameLanguage.ANY, stack = emptyList()) }
     }
 
     fun retryDetails() {

@@ -64,24 +64,33 @@ data class Title(
     val episodes: Int? = null, // temporada: total de episódios previstos
     val dubbedAt: String? = null, // chegou sem dublagem e ganhou depois: dia em que o app percebeu
     val wikiPage: String? = null, // página da Dublagem Wiki de onde veio o áudio da Netflix
+    val backdropUrl: String? = null, // imagem larga, sem o nome escrito: só nos populares do Espaço infantil
 ) {
     private val streaming: List<Offer> get() = offers.filter { it.isStreaming }
 
     /**
-     * Infantil = desenho infantil: animação com classificação Livre ou 10 anos.
+     * Infantil = desenho infantil: animação com classificação Livre, 6 ou 10 anos.
      * Filme de família com atores, anime e animação adulta continuam aparecendo.
      * Sem classificação, conta como infantil se for animação e família ao mesmo tempo.
      */
     val isKids: Boolean
         get() {
             if ("ani" !in genreCodes) return false
-            val cert = ageCertification?.uppercase()?.trim() ?: return "fml" in genreCodes
-            return cert in setOf("L", "AL", "LIVRE", "10", "ER")
+            return (rating ?: return "fml" in genreCodes) in KIDS_RATINGS
         }
+
+    /**
+     * Entra no Espaço infantil: desenho infantil que também é do gênero família. Sem isso, viriam animes de luta que o
+     * JustWatch marca como Livre.
+     */
+    val forKids: Boolean get() = isKids && "fml" in genreCodes
+
+    /** A classificação sem o "A" da autoclassificação. */
+    private val rating: String? get() = ageCertification?.uppercase()?.trim()?.let { RATED.matchEntire(it)?.groupValues?.get(1) ?: it }
 
     /** Classificação para mostrar: "Livre" ou "14 anos". O JustWatch também manda "A14", "AL" e códigos de outros países. */
     val ageLabel: String?
-        get() = when (val cert = ageCertification?.uppercase()?.trim()?.let { RATED.matchEntire(it)?.groupValues?.get(1) ?: it }) {
+        get() = when (val cert = rating) {
             "L", "LIVRE" -> "Livre"
             "6", "10", "12", "14", "16", "18" -> "$cert anos"
             else -> null
@@ -146,6 +155,7 @@ data class Title(
 }
 
 /** Autoclassificação da plataforma ("A14", "AL") e textos que o JustWatch às vezes manda no lugar do número. */
+private val KIDS_RATINGS = setOf("L", "LIVRE", "6", "10", "ER")
 private val RATED = Regex("(?:A|E |NOT RECOMMENDED FOR AGES UNDER )(L|\\d+)")
 
 @Serializable
