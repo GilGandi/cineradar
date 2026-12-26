@@ -89,7 +89,16 @@ data class GameFilters(
 
 const val MIN_VOTES = 20
 
-data class OpenGame(val game: Game, val editions: List<Game> = emptyList(), val details: GameDetails? = null, val loading: Boolean = true, val error: String? = null)
+/** [similar] vem da loja; se ela não sugere nada, são os do mesmo gênero que o app acompanha ([byGenre]). */
+data class OpenGame(
+    val game: Game,
+    val editions: List<Game> = emptyList(),
+    val details: GameDetails? = null,
+    val loading: Boolean = true,
+    val error: String? = null,
+    val similar: List<Game> = emptyList(),
+    val byGenre: Boolean = false,
+)
 
 /** Resultado da busca na loja inteira, para o texto [query]. [read] = jogos cujo idioma já foi consultado. */
 data class StoreResults(val query: String, val games: List<Game> = emptyList(), val loading: Boolean = true, val error: String? = null, val read: Set<String> = emptySet(), val reading: Boolean = false)
@@ -179,6 +188,11 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
     private var loadJob: Job? = null
     private var storeJob: Job? = null
 
+    /** O que a loja sugeriu para cada jogo já aberto nesta sessão. Só é usado na linha principal. */
+    private val suggested = object : LinkedHashMap<String, List<Game>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, List<Game>>) = size > 64
+    }
+
     init {
         _state.update {
             it.copy(
@@ -214,7 +228,10 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
                 problems = f.problems,
                 saved = saved.map { it.copy(game = it.game.at(today)) },
                 reminders = prefs.gameReminders,
-                stack = s.stack.map { o -> byId[o.game.id]?.let { o.copy(game = it, editions = editions(it, games)) } ?: o },
+                stack = s.stack.map { o ->
+                    val open = byId[o.game.id]?.let { o.copy(game = it, editions = editions(it, games)) } ?: o
+                    open.copy(similar = open.similar.map { byId[it.id] ?: it })
+                },
             )
         }
     }
@@ -357,7 +374,10 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val listed = _state.value.games.any { it.id == id }
                 val d = if (listed) repo.details(id) else null
-                if (d?.read == true) return@launch updateOpen(id) { it.copy(details = d, loading = false) }
+                if (d?.read == true) {
+                    updateOpen(id) { it.copy(details = d, loading = false) }
+                    return@launch showSimilar(id, suggested[id] ?: suggestions(id))
+                }
                 updateOpen(id) { it.copy(details = d) }
                 // Fora da lista, ou ainda na fila do coletor: lê a página do jogo agora.
                 val page = repo.page(id)
@@ -371,11 +391,33 @@ class GamesViewModel(app: Application) : AndroidViewModel(app) {
                 val game = _state.value.stack.find { it.game.id == id }?.game ?: return@launch
                 val saved = repo.updateSaved { all -> all.map { if (it.game.id == id) it.copy(game = game) else it } }
                 _state.update { it.copy(saved = saved) }
+                suggested[id] = page.similar
+                showSimilar(id, page.similar)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 updateOpen(id) { it.copy(loading = false, error = e.message ?: e.toString()) }
+                showSimilar(id, emptyList())
             }
         }
+    }
+
+    /** O que a página do jogo sugere. Sem resposta da loja, nada: a tela continua completa sem isto. */
+    private suspend fun suggestions(id: String): List<Game> = try {
+        repo.page(id).similar.also { suggested[id] = it }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private suspend fun showSimilar(id: String, fromStore: List<Game>) {
+        val s = _state.value
+        val g = s.stack.find { it.game.id == id }?.game ?: return
+        val (list, byGenre) = withContext(Dispatchers.Default) {
+            val similar = GameRules.similar(g, fromStore, s.games, LocalDate.now())
+            if (similar.isNotEmpty()) similar to false else GameRules.sameGenre(g, s.games) to true
+        }
+        updateOpen(id) { it.copy(similar = list, byGenre = byGenre) }
     }
 
     private fun updateOpen(id: String, change: (OpenGame) -> OpenGame) = _state.update { s -> s.copy(stack = s.stack.map { if (it.game.id == id) change(it) else it }) }

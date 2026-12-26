@@ -198,6 +198,47 @@ class GamesTest {
         listOf(html("US"), "<html></html>").forEach { bad -> assertTrue(runCatching { XboxParser.browse(bad) }.exceptionOrNull() is ApiException) }
     }
 
+    @Test
+    fun paginaTrazOsParecidos() {
+        fun p(id: String, on: String = "XboxSeriesX", kind: String = "Game") = """"$id":{"productId":"$id","title":"Jogo $id","availableOn":["$on"],"productKind":"$kind"}"""
+        val html = """__PRELOADED_STATE__ = {"appContext":{"marketInfo":{"market":"BR"}},"core2":{"channels":{"channelData":{
+            "PRODUCTADDONS_A":{"data":{"products":[{"productId":"C"}]}},
+            "MORELIKE_A":{"data":{"products":[{"productId":"D"},{"productId":"PC"},{"productId":"DLC"},{"productId":"sumiu"},{"productId":"B"}]}}}},
+            "products":{"productSummaries":{${listOf(p("A"), p("B"), p("C"), p("D"), p("PC", on = "PC"), p("DLC", kind = "Durable")).joinToString()}}}}};"""
+        assertEquals(listOf("D", "B"), XboxParser.page(html, "A").similar.map { it.id })
+        assertTrue(XboxParser.page(html, "B").similar.isEmpty())
+    }
+
+    @Test
+    fun parecidosSemRepetirOJogo() {
+        val known = Game("c", "Avowed", portuguese = Portuguese.SUBTITLES)
+        val found = listOf(
+            Game("b", "Hogwarts Legacy - Deluxe Edition"), Game("d", "Fable", released = "2027-02-18"),
+            Game("c", "Avowed"), Game("c2", "Avowed - Premium Edition"), Game("e", "Oblivion - Deluxe Edition Upgrade"),
+        )
+        val out = GameRules.similar(Game("a", "Hogwarts Legacy"), found, listOf(known), today)
+        assertEquals(listOf("d", "c"), out.map { it.id })
+        assertTrue(out.first().upcoming)
+        assertEquals(known, out.last())
+    }
+
+    @Test
+    fun semSugestaoValemOsDoMesmoGenero() {
+        val g = Game("a", "Persona 6", genres = listOf("RPG"), developer = "ATLUS", upcoming = true)
+        val known = listOf(
+            g, Game("a2", "Persona 6 - Deluxe Edition", genres = listOf("RPG"), developer = "ATLUS"),
+            Game("misto", "Misto", genres = listOf("RPG", "Luta"), votes = 900), Game("rpg", "Puro", genres = listOf("RPG"), votes = 10),
+            Game("atlus", "Metaphor", genres = listOf("RPG", "Estratégia"), developer = "Atlus"), Game("luta", "Arena", genres = listOf("Luta"), developer = "ATLUS"),
+            Game("futuro", "Outro", genres = listOf("RPG"), upcoming = true),
+        )
+        assertEquals(listOf("atlus", "rpg", "misto"), GameRules.sameGenre(g, known).map { it.id })
+        assertTrue(GameRules.sameGenre(Game("x", "X"), known).isEmpty())
+        // Um jogo infantil não leva a um de adulto.
+        val family = listOf("Família e crianças")
+        val kids = listOf(Game("livre", "Livre", genres = family, age = "L"), Game("adulto", "Adulto", genres = family, age = "18"))
+        assertEquals(listOf("livre"), GameRules.sameGenre(Game("k", "Kids", genres = family, age = "L"), kids).map { it.id })
+    }
+
     private companion object {
         fun offer(price: Double, plan: String?) = """{"Actions":["Purchase"],"Conditions":{"EndDate":"2027-01-01T09:59:59.0000000Z"},
             "OrderManagementData":{"Price":{"ListPrice":$price,"MSRP":${if (price > 0) 249.5 else 0.0}}},"Remediations":[${plan?.let { "{\"BigId\":\"$it\"}" }.orEmpty()}]}"""

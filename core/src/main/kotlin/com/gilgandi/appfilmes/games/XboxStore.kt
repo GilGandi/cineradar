@@ -34,8 +34,8 @@ import java.util.concurrent.atomic.AtomicInteger
 /** Uma consulta à loja: até 25 jogos, com o total que existe e os filtros que ela aceita. */
 data class StorePage(val games: List<StoreGame>, val total: Int, val filters: Map<String, List<String>>)
 
-/** Um jogo como a loja o devolveu. */
-data class StoreGame(val game: Game, val details: GameDetails, val onConsole: Boolean = true, val isGame: Boolean = true)
+/** Um jogo como a loja o devolveu. [similar] só vem da página dele. */
+data class StoreGame(val game: Game, val details: GameDetails, val onConsole: Boolean = true, val isGame: Boolean = true, val similar: List<Game> = emptyList())
 
 /**
  * Loja Xbox do Brasil. Nada aqui é um serviço oficial para aplicativos: são os dados que as próprias páginas
@@ -137,9 +137,13 @@ object XboxParser {
     }
 
     fun page(html: String, id: String): StoreGame {
-        val state = state(html)
-        return summary(state.o("core2").o("products").o("productSummaries").o(id) ?: throw changed("página do jogo"), page = true)
-            ?: throw changed("página do jogo")
+        val core = state(html).o("core2")
+        val all = core.o("products").o("productSummaries").orEmpty()
+        val game = all[id].obj()?.let { summary(it, page = true) } ?: throw changed("página do jogo")
+        // "As pessoas também gostam". Muitos dos que ainda não saíram, ou acabaram de sair, não têm.
+        val similar = core.o("channels").o("channelData").o("MORELIKE_$id").o("data").a("products").mapNotNull { it.obj().s("productId") }
+            .mapNotNull { all[it].obj()?.let(::summary) }.filter { it.onConsole && it.isGame }.map { it.game }
+        return game.copy(similar = similar)
     }
 
     fun passList(text: String): List<String> = runCatching { json.parseToJsonElement(text) as List<*> }.getOrNull()

@@ -358,7 +358,7 @@ private fun SavedGames(state: GamesState, vm: GamesViewModel, list: LazyGridStat
 private fun LazyGridScope.games(groups: List<GameGroup>, vm: GamesViewModel, price: Boolean = false, date: (Game) -> String? = Game::coverDate) =
     items(groups, key = { it.main.id }) { g -> GameCard(g.main, date(g.main), price) { vm.open(g.main) } }
 
-private fun Game.coverDate(): String = formatIsoDate(released) ?: if (upcoming) "Sem data" else ""
+fun Game.coverDate(): String = formatIsoDate(released) ?: if (upcoming) "Sem data" else ""
 
 private fun count(n: Int) = if (n == 1) "1 jogo" else String.format(PT_BR, "%,d jogos", n)
 
@@ -467,7 +467,7 @@ fun Game.languageTag(): Tag? = when {
 }
 
 @Composable
-private fun GameCard(g: Game, date: String?, price: Boolean = false, onClick: () -> Unit) = GameCover(
+fun GameCard(g: Game, date: String?, price: Boolean = false, onClick: () -> Unit) = GameCover(
     g.posterAt(320), g.title, g.genres, date,
     top = listOfNotNull(
         when {
