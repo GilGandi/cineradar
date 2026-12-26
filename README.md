@@ -11,7 +11,7 @@ Versão atual: **2.9.0**
 O app tem duas áreas, nas abas do alto: **Filmes e séries**, em roxo, e **Jogos**, em verde. A cor vale para a tela inteira.
 
 Todas as listas são grades de capas com pouco texto: título, data e gênero, e os rótulos em cima da capa (`Cover.kt`). Nas listas separadas por dia, a data fica só no título do dia. O resto,
-e também salvar, marcar como visto e pedir lembrete, fica nos detalhes. Nas promoções, a capa mostra o preço e o desconto.
+e também salvar, marcar como visto e pedir lembrete, fica nos detalhes. Nas promoções, a capa mostra o preço e o desconto; na busca de jogos também, e avisa quando a promoção é só de outra edição.
 
 ### Espaço infantil
 

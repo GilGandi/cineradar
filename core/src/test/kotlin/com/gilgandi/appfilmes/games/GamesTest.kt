@@ -110,6 +110,18 @@ class GamesTest {
     }
 
     @Test
+    fun promocaoDeOutraEdicaoApareceNoGrupo() {
+        val base = Game("a", "Mortal Kombat 11", price = 199.99, fullPrice = 199.99)
+        val ultimate = Game("b", "Mortal Kombat 11 Ultimate", price = 41.85, fullPrice = 279.0)
+        val group = GameRules.group(listOf(ultimate, base)).single()
+        assertEquals("a", group.main.id)
+        assertEquals(85, group.editionDiscount)
+        // Com o próprio jogo em promoção, vale o desconto dele.
+        assertEquals(0, GameGroup(base.copy(price = 99.99), listOf(ultimate)).editionDiscount)
+        assertEquals(0, GameGroup(base, emptyList()).editionDiscount)
+    }
+
+    @Test
     fun listasPorPeriodo() {
         val games = listOf(
             Game("hoje", "a", released = "2026-12-24"), Game("semana", "b", released = "2026-12-18"), Game("antes", "c", released = "2026-12-17"),
