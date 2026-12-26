@@ -24,6 +24,7 @@ import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -312,7 +313,8 @@ private fun Highlights(list: List<KidsItem>, pager: PagerState) = Column(horizon
         Box(
             Modifier.fillMaxWidth().height(HIGHLIGHT_HEIGHT).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primaryContainer).clickable(onClick = item.onClick),
         ) {
-            AsyncImage(model = item.art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            // A capa de um jogo é alta: mostra mais a parte de baixo, porque o nome costuma ficar no alto.
+            AsyncImage(model = item.art, contentDescription = null, contentScale = ContentScale.Crop, alignment = BiasAlignment(0f, 0.5f), modifier = Modifier.fillMaxSize())
             Column(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000), Color(0xE6000000))))

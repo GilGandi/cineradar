@@ -8,6 +8,9 @@ object KidsRules {
     /** Um destaque por dia da semana: a cada dia a tela abre em outro. */
     const val HIGHLIGHTS = 7
 
+    /** Jogos com atletas de verdade, como os de Fórmula 1, continuam nas filas, mas não são um desenho para destacar. */
+    private const val SPORTS = "Esportes"
+
     /** Um filme, uma série, um filme…, só com imagem grande e áudio em português: quem ainda não lê precisa dele. */
     fun highlights(movies: List<Title>, shows: List<Title>, today: LocalDate): List<Title> {
         fun List<Title>.good() = filter { it.backdropUrl != null && it.available && it.portugueseAudio }.take(HIGHLIGHTS)
@@ -17,7 +20,7 @@ object KidsRules {
 
     /** Dublados primeiro, depois os mais avaliados. */
     fun highlights(games: List<Game>, today: LocalDate): List<Game> = rotate(
-        games.filter { it.poster != null && !it.upcoming && it.inPortuguese }
+        games.filter { it.poster != null && !it.upcoming && it.inPortuguese && SPORTS !in it.genres }
             .sortedWith(compareByDescending<Game> { it.dubbed }.thenByDescending { it.votes }).take(HIGHLIGHTS),
         today,
     )

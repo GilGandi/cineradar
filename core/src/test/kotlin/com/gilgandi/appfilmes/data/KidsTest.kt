@@ -51,7 +51,7 @@ class KidsTest {
         val b = Game("b", "B", poster = "p", votes = 5, portuguese = Portuguese.AUDIO)
         val c = Game("c", "C", poster = "p", votes = 5000, portuguese = Portuguese.NONE)
         val first = LocalDate.ofEpochDay(0)
-        assertEquals(listOf("b", "a"), KidsRules.highlights(listOf(a, b, c), first).map { it.id })
+        assertEquals(listOf("b", "a"), KidsRules.highlights(listOf(a, b, c, b.copy(id = "f1", genres = listOf("Esportes"))), first).map { it.id })
     }
 
     @Test fun `cores da imagem`() {
