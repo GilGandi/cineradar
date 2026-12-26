@@ -114,6 +114,9 @@ data class GameMemory(
 /** Um jogo com as outras edições dele que estão na mesma lista. */
 data class GameGroup(val main: Game, val others: List<Game>) {
     val all: List<Game> get() = listOf(main) + others
+
+    /** O maior desconto entre as outras edições, quando o jogo da capa não está em promoção. Zero = nenhum. */
+    val editionDiscount: Int get() = if (main.discount > 0) 0 else others.maxOfOrNull { it.discount } ?: 0
 }
 
 /** Regras sem rede. */

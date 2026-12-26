@@ -297,7 +297,7 @@ private fun SearchGames(state: GamesState, vm: GamesViewModel, list: LazyGridSta
             if (shown.groups.isEmpty() && (store == null || state.games.isEmpty())) wide("vazio") {
                 Empty(state, "Nenhum jogo com essa busca.", clear = if (f.active) { { vm.updateSearch { GameFilters(query = it.query, sort = it.sort) } } } else null)
             }
-            games(shown.groups, vm, price = byPrice)
+            items(shown.groups, key = { it.main.id }) { g -> FoundCard(g, byPrice) { vm.open(g.main) } }
             // O resto da loja, consultado na hora.
             if (store != null) {
                 wide("loja") {
@@ -320,7 +320,7 @@ private fun SearchGames(state: GamesState, vm: GamesViewModel, list: LazyGridSta
                     }
                 }
                 if (!store.loading) items(more?.groups.orEmpty(), key = { "loja-" + it.main.id }) { g ->
-                    GameCard(g.main, g.main.coverDate(), byPrice) { vm.open(g.main) }
+                    FoundCard(g, byPrice) { vm.open(g.main) }
                 }
                 wide("site") {
                     TextButton(
@@ -466,8 +466,13 @@ fun Game.languageTag(): Tag? = when {
     else -> Tag("Idioma não informado", TagColors.maybeDubbed)
 }
 
+/** Na busca, a promoção sempre aparece, mesmo que seja só de outra edição do jogo. [price] mostra também o preço cheio. */
 @Composable
-private fun GameCard(g: Game, date: String?, price: Boolean = false, onClick: () -> Unit) = GameCover(
+private fun FoundCard(g: GameGroup, price: Boolean, onClick: () -> Unit) =
+    GameCard(g.main, g.main.coverDate(), price || g.main.discount > 0, g.editionDiscount, onClick)
+
+@Composable
+private fun GameCard(g: Game, date: String?, price: Boolean = false, editionDiscount: Int = 0, onClick: () -> Unit) = GameCover(
     g.posterAt(320), g.title, g.genres, date,
     top = listOfNotNull(
         when {
@@ -479,6 +484,7 @@ private fun GameCard(g: Game, date: String?, price: Boolean = false, onClick: ()
         if (price) g.price?.let { now ->
             if (g.discount > 0) Tag("${formatPrice(now)} -${g.discount}%", TagColors.sale) else Tag(if (g.free) "Grátis" else formatPrice(now), TagColors.rank)
         } else null,
+        if (editionDiscount > 0) Tag("Edição -$editionDiscount%", TagColors.sale) else null,
     ),
     language = g.coverLanguage(),
     onClick = onClick,
