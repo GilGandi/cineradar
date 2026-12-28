@@ -186,12 +186,12 @@
   "description": "Um plano que quase funcionou.\r\n\r\nUma história inacabada, esquecida há vinte anos atrás, volta para ser concluída.\r\n\r\nUma história sobre decisões erradas.\r\n\r\nYour Computer Might Be At Risk é um jogo de quebra-cabeça narrativo em primeira pessoa. Trancado em uma sala após um acidente de carro misterioso, você deve desvendar como escapar, enquanto sobrevive aos desafios perigosos e solucionando dezenas de enigmas. Narrado paralelamente, vinte anos depois, seu filho desvenda a história de seu desaparecimento misterioso.\r\n\r\nO jogo inclui o capítulo especial \"La Rata Escarlata\". Este último capítulo explora as origens da história principal e acrescenta vários puzzles interligados num novo cenário.\r\n\r\nA partir de dezembro de 2023, o jogo inclui também o capítulo \"Xmas Special\". Este pequeno episódio temático de Natal contrasta com o tom do jogo principal e apresenta novos puzzles, música e cenários.",
   "publisher": "Tenebris Studio",
   "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.37765.13910019494861252.5d5a0efe-c017-4053-895e-1789125312ef.1e5b6c34-2ffa-43ef-8213-3bd71de5c697",
    "https://store-images.s-microsoft.com/image/apps.34908.13910019494861252.5d5a0efe-c017-4053-895e-1789125312ef.b405c200-0385-4482-9d1b-14ce4db1591a",
+   "https://store-images.s-microsoft.com/image/apps.55596.13910019494861252.e021b8d7-2014-4192-8db3-01acb4bb78d6.eec942e2-98a2-4a1f-b283-44592032b05e",
    "https://store-images.s-microsoft.com/image/apps.21619.13910019494861252.5d5a0efe-c017-4053-895e-1789125312ef.828356a1-14a3-4b02-9034-02e1a50ceccd",
    "https://store-images.s-microsoft.com/image/apps.14075.13910019494861252.73a5403a-ef05-42bd-b20e-c45a51bf3e6f.4b935952-452e-49b8-ba3b-49b74b088ea4",
-   "https://store-images.s-microsoft.com/image/apps.42862.13910019494861252.5d5a0efe-c017-4053-895e-1789125312ef.163b983e-e1c8-4b8c-8ad8-bfc3724a0fbe",
-   "https://store-images.s-microsoft.com/image/apps.24623.13910019494861252.73a5403a-ef05-42bd-b20e-c45a51bf3e6f.2066b2a4-546d-4fba-b904-7a5de43cf9cc",
-   "https://store-images.s-microsoft.com/image/apps.37765.13910019494861252.5d5a0efe-c017-4053-895e-1789125312ef.1e5b6c34-2ffa-43ef-8213-3bd71de5c697"
+   "https://store-images.s-microsoft.com/image/apps.10978.13910019494861252.5d5a0efe-c017-4053-895e-1789125312ef.792efbc8-567e-4778-b863-9f2bcff5cc70"
   ],
   "features": [
    "4K Ultra HD",
@@ -229,10 +229,10 @@
   "screenshots": [
    "https://store-images.s-microsoft.com/image/apps.16722.13965383722089887.600c7e38-3dd1-4aa1-8e5c-a9baed19197c.bcf413c5-a8ed-493d-ab8e-f408800299d1",
    "https://store-images.s-microsoft.com/image/apps.13720.13965383722089887.600c7e38-3dd1-4aa1-8e5c-a9baed19197c.527ef8f5-39f6-4a93-bcb3-d3e0b63ead9e",
+   "https://store-images.s-microsoft.com/image/apps.61325.13965383722089887.90142086-0cf9-483b-b2d2-7233814c872e.a55a73e9-a728-49af-be20-6dfbc14c56c6",
    "https://store-images.s-microsoft.com/image/apps.31214.13965383722089887.db70e3c6-249c-431b-af22-61e3c106e18e.8f8c8069-755c-414c-993e-1daadd68f10e",
-   "https://store-images.s-microsoft.com/image/apps.37212.13965383722089887.db70e3c6-249c-431b-af22-61e3c106e18e.abc63c20-3379-4244-afd4-ad67b30b81e7",
-   "https://store-images.s-microsoft.com/image/apps.52975.13965383722089887.db70e3c6-249c-431b-af22-61e3c106e18e.d5b7140b-0a2d-4489-ac69-e70303e3f181",
-   "https://store-images.s-microsoft.com/image/apps.7652.13965383722089887.db70e3c6-249c-431b-af22-61e3c106e18e.93d87ec0-8f0b-4e67-bc00-3b99373bf232"
+   "https://store-images.s-microsoft.com/image/apps.13488.13965383722089887.90142086-0cf9-483b-b2d2-7233814c872e.05ce9761-5897-4083-bf69-26271ea74ac9",
+   "https://store-images.s-microsoft.com/image/apps.37212.13965383722089887.db70e3c6-249c-431b-af22-61e3c106e18e.abc63c20-3379-4244-afd4-ad67b30b81e7"
   ],
   "features": [
    "Cooperação online (2-4)",
@@ -1038,6 +1038,25 @@
   "size": 3115323392,
   "read": true
  },
+ "9P6P724SLKDQ": {
+  "description": "Project Motor Racing traz à tona a beleza e a intensidade do automobilismo profissional.\n\nSó do bom e do melhor\nCorra através da história em 70 carros meticulosamente recriados, 13 classes emblemáticas e 28 pistas mundiais.\n\n* Carros: Dos hipercarros LMDh atuais às lendas mais emblemáticas da história, cada veículo é uma obra-prima original\n* Circuitos: Digitalizados detalhadamente com absoluta autenticidade\n\nPara todos os gostos\nAos jogadores veteranos e iniciantes, Project Motor Racing oferece:\n* Modo carreira solo\n* Modos de corrida online \n* Eventos no jogo\n* Todas as 4 classes de corrida disponíveis\n\nSimulação aprimorada\n* Física de primeiros princípios: O novo motor de física oferece realismo de manejo incomparável e FFB de fidelidade elevada \n* Motor de física inovador GIANTS Engine 10, ideal para mods\n* Teste de fábrica com pilotos: Manejo de cada carro cuidadosamente testado e aprovado por marcas parceiras e centenas de pilotos de nível internacional, garantindo precisão de manejo autêntica\n* Sonoplastia imersiva: Brutalidade do automobilismo reproduzida como nunca antes\n\nSinta cada momento\n* Cabine realista com mormaço, efeitos visíveis da aceleração da gravidade, etc.\n* True2Track\n   - Condições meteorológicas dinâmicas\n   - Traçado e faixa de pista seca adaptáveis \n   - Ciclo diurno completo",
+  "publisher": "GIANTS Software",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.32377.14616059537330133.a4f130d6-4729-4ae4-974a-544bd150c2bd.368b272f-e497-4835-a4f4-e13e886d4091",
+   "https://store-images.s-microsoft.com/image/apps.53184.14616059537330133.a4f130d6-4729-4ae4-974a-544bd150c2bd.efd53194-f88e-48fb-9c4d-f5d3ab996ccc",
+   "https://store-images.s-microsoft.com/image/apps.38267.14616059537330133.a4f130d6-4729-4ae4-974a-544bd150c2bd.80597589-a21c-4b2a-af8f-7a8c66ba1022",
+   "https://store-images.s-microsoft.com/image/apps.53343.14616059537330133.a4f130d6-4729-4ae4-974a-544bd150c2bd.a2747b5b-80cb-4f03-b286-f03b03e8ea6a",
+   "https://store-images.s-microsoft.com/image/apps.31124.14616059537330133.a4f130d6-4729-4ae4-974a-544bd150c2bd.77921249-9d6b-40b9-811d-67e382dffbd8",
+   "https://store-images.s-microsoft.com/image/apps.17100.14616059537330133.a4f130d6-4729-4ae4-974a-544bd150c2bd.01602bb3-64b6-42f3-994b-dbb1f5dd0ebe"
+  ],
+  "features": [
+   "Multijogador online (2-32)",
+   "Multijogadores entre plataformas do Xbox",
+   "Um jogador"
+  ],
+  "size": 76130807808,
+  "read": true
+ },
  "9P7CRZQG31RJ": {
   "description": "Restaure objetos antigos com cuidado, removendo poeira, ferrugem e as marcas do tempo. Reshine é uma experiência minimalista e relaxante, onde você usa diferentes ferramentas para ver anos de desgaste desaparecerem diante dos seus olhos. Sem pressão, sem complicações, só a satisfação de dar vida nova a tesouros esquecidos.\n\nRestaure objetos esquecidos e dê-lhes uma nova vida.\n\nReshine!\nUma experiência relaxante, com controles simples e sem estresse.\n\nDesmontar\nDesmonte objetos esquecidos peça por peça, no seu próprio ritmo.\n\nRestaurar\nLimpe, lixe, remova a ferrugem e dê nova vida às peças.\n\nRemontar\nMonte cada peça novamente e veja o objeto ganhar vida.\n\nComparar\nCompare o resultado com o original e restaure de novo com novas cores.",
   "publisher": "TESSERA",
@@ -1119,23 +1138,23 @@
   "size": 4957442048,
   "read": true
  },
- "9PBP993X01WC": {
-  "description": "O Police Simulator: Patrol Officers: Ultimate Duty Edition é a forma perfeita de dares início à tua carreira como um agente da polícia de Brighton sem perderes nenhum conteúdo. Este extenso pacote inclui tudo o que este jogo de simulação tem para oferecer e está disponível a um preço especial em comparação com a compra de todo o conteúdo incluído separadamente! Além do jogo principal, onde lidas com tarefas que vão desde infrações de trânsito até incidentes graves num mundo aberto realista, também poderás desfrutar de um grande número de DLCs: a Highway Patrol Expansion acrescenta uma área de autoestrada, perseguições de carro intensas, manobras PIT e mais ainda. O Unmarked e Special Police Vehicle Pack expandem a tua frota com 9 carros-patrulha adicionais e ainda 9 visuais diferentes, e o Tropical Taskforce Pack contém 6 trajes à paisana para o verão. Além disso, o Season Pass também está incluído e traz o Vehicle Customization Pack, dois carros-patrulha adicionais, outro pack de DLC e uma grande expansão, tudo isto agendado para lançamento ao longo de 2025. \n\nA Ultimate Duty Edition inclui:\nJogo principal\nHighway Patrol Expansion\nTropical Taskforce Pack\nUnmarked Police Vehicle Pack\nSpecial Police Vehicle Pack\nSeason Pass\n        Vehicle Customization Pack\n        Novo carro-patrulha (3ºT 2025)\n        Pack de DLC (3ºT 2025)\n        Novo carro-patrulha (4ºT 2025)\n        Grande expansão (2025/2026)",
-  "publisher": "astragon Entertainment",
+ "9P8WWCVTPD36": {
+  "description": "Joga com ilustrações bonitas e variadas, fotografias deslumbrantes e puzzles de vídeo especiais que são reproduzidos depois de completares um determinado puzzle.\n\nEsta Complete Edition inclui o jogo base e todos os 10 DLC, oferecendo um total de 522 imagens para montar! Descobre de tudo, desde animais, paisagens de cortar a respiração e cenários de fantasia até mandalas, pixel art nostálgica e muito mais.\n\nCHEGARAM NOVOS MODOS!\nExperimenta duas formas completamente novas de jogar:\n• Rodar - todas as peças já estão nos lugares certos, mas estão viradas na direção errada. Roda-as 90 graus até que toda a imagem fique corretamente alinhada.\n• Trocar - escolhe duas peças mal colocadas e troca as suas posições até que cada peça fique no lugar certo.\n\nCaracterísticas:\n• 522 imagens para montar!\n• Uma enorme variedade de temas e estilos artísticos\n• 4 modos de puzzle: Clássico, Deslizar, Rodar e Trocar\n• Modo para um jogador e multijogador (até 2 jogadores)\n• Número de peças: 6, 15, 28, 40, 56, 60, 96, 150\n\nUma coleção relaxante criada para todos os que apreciam a calma e a concentração de resolver puzzles.",
+  "publisher": "QubicGames",
   "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.37215.14114826835834302.1b8e8845-b75b-4dd5-a078-6af8456a17a2.0dec0de8-8ebd-47c8-919b-a64921f28c16",
-   "https://store-images.s-microsoft.com/image/apps.50421.14114826835834302.1b8e8845-b75b-4dd5-a078-6af8456a17a2.e3891713-39d8-43cc-ae51-059005111681",
-   "https://store-images.s-microsoft.com/image/apps.4404.14114826835834302.1b8e8845-b75b-4dd5-a078-6af8456a17a2.70469639-c34a-4e03-b7b8-c83952e4cd95",
-   "https://store-images.s-microsoft.com/image/apps.12810.14114826835834302.1b8e8845-b75b-4dd5-a078-6af8456a17a2.2c616833-e7e1-40d0-92a0-f2c2a2228469",
-   "https://store-images.s-microsoft.com/image/apps.15166.14114826835834302.1b8e8845-b75b-4dd5-a078-6af8456a17a2.7426f425-42df-4cf0-acd9-8c9daaecb3c0",
-   "https://store-images.s-microsoft.com/image/apps.42720.14114826835834302.1b8e8845-b75b-4dd5-a078-6af8456a17a2.8c75db1f-653a-4b96-a0c2-221d1dc765a9"
+   "https://store-images.s-microsoft.com/image/apps.1875.14079662381624991.bfdfcfc6-a8ef-44c3-bb4c-cb55a722df07.6dbbd9a1-5a66-45d3-8c4c-310165218b93",
+   "https://store-images.s-microsoft.com/image/apps.62956.14079662381624991.bfdfcfc6-a8ef-44c3-bb4c-cb55a722df07.5b38cdab-f06a-49b4-842f-66da92383349",
+   "https://store-images.s-microsoft.com/image/apps.35925.14079662381624991.bfdfcfc6-a8ef-44c3-bb4c-cb55a722df07.7bff9b9a-6546-408d-a743-5e6ab319150d",
+   "https://store-images.s-microsoft.com/image/apps.38610.14079662381624991.bfdfcfc6-a8ef-44c3-bb4c-cb55a722df07.fd16412a-2261-45b8-9c42-3df73b27d50e",
+   "https://store-images.s-microsoft.com/image/apps.34091.14079662381624991.bfdfcfc6-a8ef-44c3-bb4c-cb55a722df07.de5c2d2e-00ec-46a4-bf32-f3c461752d9b",
+   "https://store-images.s-microsoft.com/image/apps.52901.14079662381624991.bfdfcfc6-a8ef-44c3-bb4c-cb55a722df07.f32ed89f-0391-4d53-aaa0-85a68dc1cf6a"
   ],
   "features": [
-   "Cooperação online (2-2)",
-   "Multijogador online (2-2)",
-   "Um jogador"
+   "Multijogadores locais do Xbox (2-2)",
+   "Um jogador",
+   "Tela compartilhada/dividida"
   ],
-  "size": 18891214848,
+  "size": 1796374528,
   "read": true
  },
  "9PD9JPN9X0N0": {
@@ -1156,6 +1175,29 @@
    "Um jogador"
   ],
   "size": 752918528,
+  "read": true
+ },
+ "9PDSSP3KMCQ7": {
+  "description": "Obtenha todos os brinquedos do baú de brinquedos com este pacote duplo, que inclui tanto o Toy Story: Retro Roundup! quanto o Toy Story 3 Complete Edition. Jogue com personagens clássicos enquanto navega por mundos familiares e enfrenta desafios inspirados nos filmes. O Toy Story: Retro Roundup! inclui 11 jogos clássicos, com versions para console e portátil de quatro jogos Toy Story, além do A Bug’s Life. O Toy Story 3 Complete Edition traz de volta a aventura 3D favorita dos fãs para os consoles modernos.\n\nToy Story: Retro Roundup!\n\nRegressa ao quarto de Andy com Woody, Buzz Lightyear e outras personagens clássicas no Toy Story: Retro Roundup! Além das versões para consola e consola portátil de quatro jogos antigos da série Toy Story, esta coleção de cinco títulos também inclui o jogo A Bug’s Life. Todos os jogos incluem novas funcionalidades, melhorias de qualidade de vida e uma arca de brinquedos repleta de conteúdos que revelam os bastidores da série. Redescobre os títulos populares dos anos 90 e inícios da década de 2000 e partilha estes títulos com uma nova geração de fãs do Toy Story. \n\nToy Story 3 Complete Edition\n\nVolta a abrir a arca dos brinquedos e entra em ação como Woody, Buzz Lightyear e Jessie no Toy Story 3 Complete Edition, uma aventura 3D baseada em Toy Story 3, o filme de animação de 2010. Esta atualização do jogo inclui gráficos melhorados e algumas surpresas. Joga cenas do filme no modo de história ou visita o faroeste do Rodeio do Woody no modo Toy Box.",
+  "publisher": "Atari",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.52470.14148128644665464.8ff44244-9f8d-454b-a8fa-0f7191077079.75e374c9-4b52-482e-8758-c378a22b4133",
+   "https://store-images.s-microsoft.com/image/apps.29741.14148128644665464.8ff44244-9f8d-454b-a8fa-0f7191077079.b9a83078-8d89-480a-8317-d516625f3ba9",
+   "https://store-images.s-microsoft.com/image/apps.59406.14148128644665464.8ff44244-9f8d-454b-a8fa-0f7191077079.c93a3a61-e18e-413a-a125-db1486765533",
+   "https://store-images.s-microsoft.com/image/apps.51901.14148128644665464.8ff44244-9f8d-454b-a8fa-0f7191077079.8b69784b-9b91-4d8a-af9f-f38de623edd0",
+   "https://store-images.s-microsoft.com/image/apps.47155.14148128644665464.8ff44244-9f8d-454b-a8fa-0f7191077079.5d85ad75-1556-456e-9df5-f1c264a61425",
+   "https://store-images.s-microsoft.com/image/apps.54551.14148128644665464.8ff44244-9f8d-454b-a8fa-0f7191077079.10b72efd-5b08-4ab6-bb19-e0d08cab35b1"
+  ],
+  "features": [
+   "Cooperação local do Xbox (2-2)",
+   "Multijogadores locais do Xbox (2-2)",
+   "4K Ultra HD",
+   "Um jogador",
+   "Tela compartilhada/dividida",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 9126998016,
   "read": true
  },
  "9PF4B4MD1QZC": {
@@ -1619,22 +1661,6 @@
    "https://store-images.s-microsoft.com/image/apps.63607.70810867970347130.410142ba-8532-4103-a57d-3ce3ad8a5b6f.b45baa71-2e0e-4239-b4fd-ecbf9113011a"
   ],
   "size": 1698996224,
-  "read": true
- },
- "BXX0NHDR1FNZ": {
-  "description": "Fractured Minds é um jogo imersivo artístico e curto, o mesmo explora a ansiedade e outros problemas de saúde mental. \r\n\r\nVencedor do BAFTA Young Game Designers Award, Fractured Minds foi criado pela jovem Emily Mitchell, de 17 anos, com a intenção de ajudar na compreensão e conscientização de problemas mentais.\r\n\r\nFaça parte de uma jornada através da mente humana em seis capítulos atmosféricos e provocantes, cada capítulo representa um dos vários aspectos ou desafios relacionados com problemas de saúde mental; desde o isolamento à ansiedade, com situações comuns sendo completamente distorcidas.\r\n\r\nDireto, emocional e sincero, Fractured Minds mostra que os jogos eletrônicos podem transmitir mensagens vitais através de maneiras inovadoras. o mesmo pretende incentivar empatia e obter apoio para milhões de pessoas que vivem com problemas de saúde mental.\r\n\r\nWired Productions orgulhosamente apoia a Safe In Our World, uma iniciativa da indústria de jogos que luta para informar sobre os problemas de saúde mental. 80% dos lucros ajudarão a financiar a carreira de Emily e iniciativas futuras da Safe In Our World.",
-  "publisher": "Wired Productions",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.65013.63913435932326454.e2b842ea-6d9b-4f6a-8954-699c7d61d0bc.8e57c429-b693-4e0a-846e-8a422186236f",
-   "https://store-images.s-microsoft.com/image/apps.42209.63913435932326454.e2b842ea-6d9b-4f6a-8954-699c7d61d0bc.4241ee0d-5c24-4d17-a972-638fc1b4d5c0",
-   "https://store-images.s-microsoft.com/image/apps.44158.63913435932326454.e2b842ea-6d9b-4f6a-8954-699c7d61d0bc.6fc38e35-1cc3-4ff1-85dc-17508feb87da",
-   "https://store-images.s-microsoft.com/image/apps.33237.63913435932326454.e2b842ea-6d9b-4f6a-8954-699c7d61d0bc.f017fdc8-226d-419a-b8a1-92290e55a9b5",
-   "https://store-images.s-microsoft.com/image/apps.54755.63913435932326454.525c7050-d130-4499-9877-17f95a4036bd.9bfe6490-2894-4fef-8716-d0728d8c0df5"
-  ],
-  "features": [
-   "Um jogador"
-  ],
-  "size": 1876070400,
   "read": true
  },
  "C0FZNGPNQQRQ": {
