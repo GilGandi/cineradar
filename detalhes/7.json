@@ -1,4 +1,18 @@
 {
+ "9MTQH2J33TQ3": {
+  "description": "RoboJump é um jogo em que você controla um personagem, escolhendo a direção e a força de cada salto, enviando-o ao longo de um arco. Durante o percurso, você deve evitar inimigos e outros obstáculos para não perder. Objetos colecionáveis ​​estão espalhados por cada fase, e alcançar o objetivo após coletá-los todos permite completar o jogo totalmente.",
+  "publisher": "Xitilon",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.26533.13808079418586996.0e154eca-ba58-4fe4-b7d7-66a8e2885aca.5af0df89-b43a-4f7f-86a2-2148f1d0850a",
+   "https://store-images.s-microsoft.com/image/apps.49383.13808079418586996.0e154eca-ba58-4fe4-b7d7-66a8e2885aca.a86d3c34-5ef1-4604-aef2-61182724ba26"
+  ],
+  "features": [
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 391536640,
+  "read": true
+ },
  "9MWMNGMBKC6M": {
   "description": "A Deluxe Edition contém o jogo e uma coleção de conteúdos digitais adicionais para Curse of the Crimson Stag:\n\n- Jogo completo Curse of the Crimson Stag\n- Banda sonora original: 25 músicas compostas para o jogo, mais 8 composições musicais adicionais das cassetes de áudio do jogo\n- Livro de arte digital: 23 páginas de arte conceptual do processo de design, personagens e locais do jogo\n- Uma seleção de fundos de ecrã adicionais para o teu telemóvel dentro do jogo\n- Uma seleção de tons de toque adicionais para o teu telemóvel dentro do jogo",
   "publisher": "Daedalic Entertainment",
@@ -119,12 +133,12 @@
   "description": "COMBATE CORPO A CORPO REVOLUCIONÁRIO\nFaça da sua lâmina uma extensão do seu corpo com o exclusivo sistema de combate em 3 direções: a Arte da Guerra. Ataque, faça aparada e bloqueie em 3 direções em combate corpo a corpo envolvente. Escolha entre uma ampla variedade de armas e estilos de luta inspirados por guerreiros lendários.\n\nPvP ONLINE EM EQUIPE\nEnfrente outros jogadores no brutal modo Domínio 4v4 em equipe. Assegure objetivos para rechaçar a equipe inimiga, ou aproveite uma experiência mais pessoal no 2v2 e 1v1. Assim que estiver pronto, prove o seu valor nos nossos modos de jogo ranqueados.\n\nTORNE-SE UM GUERREIRO LENDÁRIO\nEscolha entre uma grande seleção de heróis únicos, cada um com suas próprias armas e estilos de combate. Seja um Cavaleiro, Samurai, Viking, Wu Lin ou Forasteiro e personalize seu herói com uma ampla variedade de armaduras, armas, cores e materiais para se destacar no campo de batalha.\n\n10 ANOS DE CONTEÚDO EM EVOLUÇÃO\nO For Honor fez 10 anos! Dez anos de conteúdo novo esperam por você, e novos heróis, eventos de modos de jogo e mapas renovarão a sua experiência com regularidade. Sempre tem algo de novo para aproveitar no For Honor!",
   "publisher": "Ubisoft",
   "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.25918.13933975769179739.4e1fb761-d30f-4726-8660-882d8322cd42.91aed205-2456-40d4-ba84-e3a9092ff6fd",
    "https://store-images.s-microsoft.com/image/apps.15683.66061984908082265.523575e6-0782-4164-9c8b-5895fae0535a.a19f76a4-e53a-44d3-8aef-b776432e93f2",
    "https://store-images.s-microsoft.com/image/apps.57209.66061984908082265.523575e6-0782-4164-9c8b-5895fae0535a.d56581cc-cb10-4c68-af5a-8625e055d4e4",
    "https://store-images.s-microsoft.com/image/apps.29897.66061984908082265.523575e6-0782-4164-9c8b-5895fae0535a.1d355c3a-1bd0-4b44-acf3-a01786ac9103",
    "https://store-images.s-microsoft.com/image/apps.29808.66061984908082265.523575e6-0782-4164-9c8b-5895fae0535a.76beee6a-059a-4c80-945a-b04007d96bbf",
-   "https://store-images.s-microsoft.com/image/apps.48658.66061984908082265.523575e6-0782-4164-9c8b-5895fae0535a.d4253335-b3e0-48c8-9d65-3702e63c76e5"
+   "https://store-images.s-microsoft.com/image/apps.48658.66061984908082265.523575e6-0782-4164-9c8b-5895fae0535a.d4253335-b3e0-48c8-9d65-3702e63c76e5",
+   "https://store-images.s-microsoft.com/image/apps.49226.66061984908082265.523575e6-0782-4164-9c8b-5895fae0535a.e39809c5-a4b0-43bd-a228-cd70b69add65"
   ],
   "features": [
    "Cooperação online (2-2)",

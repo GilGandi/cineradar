@@ -100,6 +100,22 @@
   "size": 1354133504,
   "read": true
  },
+ "9MZ3Q7GTQ9SC": {
+  "description": "Este pacote contém dois jogos: «Infection Free Zone» e «I Am Your President».\n«Infection Free Zone»\nEscolha qualquer região real do mundo. Selecione a sua base de operações e, em seguida, reconstrua e adapte os edifícios circundantes para criar um povoado autossustentável. Assuma o comando de um grupo de sobreviventes e, quando a noite cair, defenda a sua zona dos infetados!\nI Am Your President\nAssuma o papel do presidente fictício dos Estados Unidos e tome decisões que moldam o futuro do país. Faça a gestão dos assuntos internos e externos, responda a eventos inesperados e equilibre os interesses de diferentes grupos políticos.",
+  "publisher": "Ultimate Games S.A.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.10315.13877825187910456.a470ca7c-ea15-4f94-b636-50faacef0ce2.b9d7d807-ad94-4886-9224-323d55281c96",
+   "https://store-images.s-microsoft.com/image/apps.29553.13877825187910456.a470ca7c-ea15-4f94-b636-50faacef0ce2.eeb9fb18-e7d3-47bf-bb2a-facea96b4215",
+   "https://store-images.s-microsoft.com/image/apps.2570.13877825187910456.a470ca7c-ea15-4f94-b636-50faacef0ce2.b7c62b52-04f7-4cc8-8ff9-1d092cb071c2",
+   "https://store-images.s-microsoft.com/image/apps.10027.13877825187910456.a470ca7c-ea15-4f94-b636-50faacef0ce2.dfc6c904-6e7f-43d2-a059-4efe4de76088"
+  ],
+  "features": [
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 9714769920,
+  "read": true
+ },
  "9MZK7PDD342K": {
   "description": "WARP DRIVE é um jogo de corrida em alta velocidade, com um novo jeito de dirigir: TELEPORTE pela pista para encontrar atalhos e rotas secretas! Assuma o volante de um QUADRICÓPTERO para testar suas capacidades de direção criativa. Dirija pelo teto, pule sobre enorme cânions e corra cachoeira acima em uma batalha de corrida invertida épica! APRIMORE seu quadricóptero entre as corridas, gradualmente melhorando suas capacidades, peças e aparência. Siga os conselhos do seu empresário falastrão, Lenny, ou ignore o que ele disser... O que aliens entendem de corrida, afinal?! Use MÍSSEIS TELEGUIADOS para aniquilar adversários, ou crie armadilhas com MINAS EXPLOSIVAS. Dirija com sabedoria, enfrente rivais, use e abuse de boosts e warpe até a vitória!",
   "publisher": "Supergonk",
@@ -285,30 +301,6 @@
    "Xbox Play Anywhere"
   ],
   "size": 174656819200,
-  "read": true
- },
- "9NBPZ48WH7F3": {
-  "description": "As apostas acabaram de aumentar! Nesta sequência de alta octanagem, prove sua coragem em alguns dos rachas e corridas de veículos drag mais difíceis e implacáveis dos Estados Unidos. Seu sucesso e sua reputação dependem do seu desempenho, da sua estratégia para modificar o carro e de quantos pontos você ganha ao longo do caminho.\r\n\r\nO Unreal Engine leva Street Outlaws a um nível totalmente novo de fidelidade visual com iluminação, texturas e outros aprimoramentos! Você pode personalizar seu carro e a garagem de sua equipe para deixá-los com a sua cara. Com os rachas vistos na TV, você também poderá participar de corridas e acrobacias únicas enquanto interage com seus membros do elenco favoritos do programa! Será que você tem talento para ser coroado como o campeão nacional de todos os tempos?",
-  "publisher": "GameMill Entertainment",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.7893.13513251807696186.ec4cbaf1-5d50-4985-ad03-f2b973b231db.b17b53e8-4d39-4c09-a0de-be7dd51c8b81",
-   "https://store-images.s-microsoft.com/image/apps.56721.13513251807696186.ec4cbaf1-5d50-4985-ad03-f2b973b231db.a5883091-c897-450e-99fe-35e85a62b4f5",
-   "https://store-images.s-microsoft.com/image/apps.40078.13513251807696186.ec4cbaf1-5d50-4985-ad03-f2b973b231db.718f4443-b5cf-4ba4-a7ae-d9f80e671b60",
-   "https://store-images.s-microsoft.com/image/apps.26289.13513251807696186.ec4cbaf1-5d50-4985-ad03-f2b973b231db.1e566448-a1d4-460f-9cb2-0f58e3b30c44",
-   "https://store-images.s-microsoft.com/image/apps.61396.13513251807696186.ec4cbaf1-5d50-4985-ad03-f2b973b231db.517dc855-1720-40cb-8622-e16745f9a547",
-   "https://store-images.s-microsoft.com/image/apps.11463.13513251807696186.ec4cbaf1-5d50-4985-ad03-f2b973b231db.b1d35806-9e10-465b-b8c2-6cea1de6c785"
-  ],
-  "features": [
-   "Multijogadores locais do Xbox (2-2)",
-   "Multijogador online (2-2)",
-   "HDR10",
-   "Um jogador",
-   "Tela compartilhada/dividida",
-   "60fps+",
-   "Otimizado para o Xbox Series X|S",
-   "Entrega inteligente"
-  ],
-  "size": 12364427264,
   "read": true
  },
  "9NBRLCPW4ZGV": {
@@ -761,20 +753,6 @@
    "Xbox Play Anywhere"
   ],
   "size": 4083695616,
-  "read": true
- },
- "9NRGSQGQ55S9": {
-  "description": "Tudo o que um camionista precisa para começar a sua carreira nas estrelas, no mesmo local!\n\nCompleta a tua coleção do Star Trucker com este pacote de conteúdo extra.\n\nEste conjunto inclui:\n\n- Star Trucker\n- The Amped Pack DLC\n- Heavy Duty Pack DLC\n- Hallow's Eve Pack DLC\n- Cultivation Content Pack",
-  "publisher": "Raw Fury",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.65272.14383322919869826.e646e5e1-6f97-4d6c-bb00-4a62e1b4257d.37560238-90f9-4b00-967e-266abf3cd889",
-   "https://store-images.s-microsoft.com/image/apps.55835.14383322919869826.e646e5e1-6f97-4d6c-bb00-4a62e1b4257d.04478a5e-1003-4305-8550-8d099fe7fc6b",
-   "https://store-images.s-microsoft.com/image/apps.40578.14383322919869826.e646e5e1-6f97-4d6c-bb00-4a62e1b4257d.596756b7-6593-4a3a-a170-bc30c507eda3",
-   "https://store-images.s-microsoft.com/image/apps.34038.14383322919869826.e646e5e1-6f97-4d6c-bb00-4a62e1b4257d.9e3ca6c8-5ceb-4b24-94ae-ce256be7e395",
-   "https://store-images.s-microsoft.com/image/apps.8002.14383322919869826.e646e5e1-6f97-4d6c-bb00-4a62e1b4257d.2aa739c9-edd9-48f6-afd5-fa8130436c4e",
-   "https://store-images.s-microsoft.com/image/apps.12737.14383322919869826.e646e5e1-6f97-4d6c-bb00-4a62e1b4257d.8b5ba0b6-91df-48d9-b999-7a0eaf833cc1"
-  ],
-  "size": 6828658688,
   "read": true
  },
  "9NS2WX21Q2QT": {
@@ -1383,24 +1361,6 @@
    "Xbox Play Anywhere"
   ],
   "size": 4477734912,
-  "read": true
- },
- "9PP8M9DRHLV1": {
-  "description": "Apenas a Power Out Edition inclui os dois jogos Steel Titans e os três pacotes de veículos de DLC do Steel Titans original. Com um desconto especial de coleção.",
-  "publisher": "THQ Nordic",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.14372.14329077032233578.1acc86a8-adc8-4ba4-ae6d-a37651eeb0e1.51df3f53-106c-4e57-8c85-fe16f6dff542",
-   "https://store-images.s-microsoft.com/image/apps.19666.14329077032233578.1acc86a8-adc8-4ba4-ae6d-a37651eeb0e1.19dd2aa0-c4ad-4e94-be93-86005d8970b6",
-   "https://store-images.s-microsoft.com/image/apps.16705.14329077032233578.38b289eb-8032-47ef-bfef-06d8bccec829.324d6d11-7099-4bba-8739-7fca0988d026",
-   "https://store-images.s-microsoft.com/image/apps.47281.14329077032233578.38b289eb-8032-47ef-bfef-06d8bccec829.335fa0b0-3ade-496b-8ca7-adaca3b0e63a",
-   "https://store-images.s-microsoft.com/image/apps.50393.14329077032233578.38b289eb-8032-47ef-bfef-06d8bccec829.4a3d447d-98e7-492c-9d05-c7795e356faf",
-   "https://store-images.s-microsoft.com/image/apps.18569.14329077032233578.38b289eb-8032-47ef-bfef-06d8bccec829.98fa9a2a-da0d-4a2f-9ce2-01b2bdcba9ad"
-  ],
-  "features": [
-   "Multijogadores locais do Xbox (2-2)",
-   "Multijogador online (2-6)"
-  ],
-  "size": 16353337344,
   "read": true
  },
  "BPBKTSC16MWT": {

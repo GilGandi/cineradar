@@ -164,6 +164,19 @@
   "size": 1693593600,
   "read": true
  },
+ "9MZQK7V7G4RP": {
+  "description": "RoboJump é um jogo em que você controla um personagem, escolhendo a direção e a força de cada salto, enviando-o ao longo de um arco. Durante o percurso, você deve evitar inimigos e outros obstáculos para não perder. Objetos colecionáveis ​​estão espalhados por cada fase, e alcançar o objetivo após coletá-los todos permite completar o jogo totalmente.",
+  "publisher": "Xitilon",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.26533.13869832190178992.1704c2cf-433a-4c65-9626-dd86ceaafa52.d10ed76f-d7a2-4753-9849-df2542036030",
+   "https://store-images.s-microsoft.com/image/apps.49383.13869832190178992.1704c2cf-433a-4c65-9626-dd86ceaafa52.fd5db521-3fe9-4903-8f06-db78a42b0e61"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 391667712,
+  "read": true
+ },
  "9MZSD5MN74M4": {
   "description": "SOBRE LIES OF P\nEste jogo é um RPG de ação baseado num antigo conto de fadas reinterpretado para ser perverso e sinistro.\n Lute em batalhas ferozes e elaboradas contra títeres loucos e inimigos inesperados com combinações de armas e Braços Legionários por toda a cidade de Krat, que serve de ambiente do jogo.\n Fora da batalha, você aprenderá a mentir e a lidar com as emoções para se tornar humano à medida que cresce e conhece uma variedade de indivíduos.\n Descubra o seu destino ao final de sua longa jornada para se transformar do boneco de Geppetto num ser humano.\n\nSOBRE LIES OF P: OVERTURE\nLies of P: Overture é um dramático prólogo do aclamado RPG de ação soulslike, Lies of P. A expansão levará você à cidade de Krat em seus últimos dias de beleza assombrosa da Belle Époque do final do século XIX. À véspera do massacre do Frenesi dos Títeres, você seguirá a Espreitadora Lendária — uma guia misteriosa — através de histórias não contadas e segredos arrepiantes. Como o títere letal de Geppetto, você viajará por Krat e seus arredores, descobrirá histórias ocultas e enfrentará batalhas épicas que moldam o passado e o futuro de Lies of P.\n\nComo o títere de Geppetto, você encontra um artefato misterioso que transporta você de volta à Krat em seus últimos dias de grandeza. À sombra de uma tragédia iminente, sua missão é explorar o passado e descobrir seus segredos sinistros — assombrado por surpresas, perda e vingança. As escolhas que você faz reverberam pelo passado e presente no mundo de Lies of P, revelando verdades ocultas e deixando consequências duradouras.\nEmbarque em uma aventura inesquecível onde a sinfonia do aço se choca com a melodia assombrosa do desconhecido. Ouse desvendar os mistérios do passado, pois no coração das trevas está a chave para libertar os segredos de uma fábula atemporal renascida.\n\"Títere de Geppetto… Precisamos da sua ajuda.\"",
   "publisher": "NEOWIZ",
@@ -923,6 +936,26 @@
    "60fps+"
   ],
   "size": 3473436672,
+  "read": true
+ },
+ "9NR79DGZCSSN": {
+  "description": "\"KUNG-FU TAIKUN\" is an action game released by SEIBU KAIHATSU in 1984.\nPlayer 1 controls CHEN and Player 2 controls KIMPO. Knock on doors throughout the stage to reveal items and form pairs. Form pairs with all the items to make a golden egg appear and clear the stage.\nAlong the way, you can enjoy a variety of action scenes, such as summoning a cloud (Kinto-un) to move between levels or transforming into a winged horse to head toward the castle.\n\nThe “Arcade Archives” series is developed with the concept of faithfully reproducing classic arcade games. It also includes convenient features such as difficulty and screen settings, rewind, rapid-fire, and multiple save slots. In addition, players can compete for the best scores with players around the world through online rankings.\n“Arcade Archives 2” adds a new “TIME ATTACK MODE” to the lineup of “ORIGINAL MODE,” “HI SCORE MODE,” and “CARAVAN MODE” included in the Arcade Archives series. In “TIME ATTACK MODE,” players compete to clear the game as quickly as possible, regardless of the score achieved. VRR (Variable Refresh Rate) support has also been added, allowing gameplay to be reproduced even closer to the original arcade experience.\n\nPlease enjoy these iconic arcade games that defined an era with the “Arcade Archives” series!\n\n*The options menu and manual are available in Japanese, English, French, German, Italian, and Spanish.",
+  "publisher": "HAMSTER Corporation",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.64314.13759503049325467.3d361a42-a3e0-4c18-aff5-ceb12651f2c9.b4851279-a302-4594-8c81-d2a9015196d5",
+   "https://store-images.s-microsoft.com/image/apps.35935.13759503049325467.3d361a42-a3e0-4c18-aff5-ceb12651f2c9.222e9dec-135b-428b-bdf5-bb7f26000d37",
+   "https://store-images.s-microsoft.com/image/apps.53786.13759503049325467.3d361a42-a3e0-4c18-aff5-ceb12651f2c9.e270ca73-59da-4d4d-94c3-08d2ca46648d",
+   "https://store-images.s-microsoft.com/image/apps.64885.13759503049325467.3d361a42-a3e0-4c18-aff5-ceb12651f2c9.c74e21f7-4bce-48e5-8657-50caa369810e",
+   "https://store-images.s-microsoft.com/image/apps.34106.13759503049325467.3d361a42-a3e0-4c18-aff5-ceb12651f2c9.d672ca98-4e78-455c-a7db-6158340e6456"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-2)",
+   "4K Ultra HD",
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S",
+   "Xbox Play Anywhere"
+  ],
+  "size": 477270016,
   "read": true
  },
  "9NSL68D814GC": {

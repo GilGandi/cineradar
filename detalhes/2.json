@@ -164,6 +164,23 @@
   "size": 1297190912,
   "read": true
  },
+ "9N26PBCMZ8DS": {
+  "description": "Este pacote inclui:\n\n- Gunsmith Simulator: Torne-se um armeiro e descubra o grande prazer de trabalhar na sua própria oficina! Repare, restaure e personalize armas para criar peças únicas que todos os amantes de armas de fogo irão apreciar.\n\n- Gunsmith Simulator - Flint & Powder: No DLC «Gunsmith Simulator - Flint & Powder», mergulhe no fascinante mundo das armas históricas de pederneira da era da pólvora negra. Adquira novas habilidades reparando, reconstruindo e testando cinco modelos únicos que deixaram a sua marca na história das armas de fogo. Torne-se um verdadeiro conhecedor do artesanato dos antigos armeiros!",
+  "publisher": "PlayWay S.A.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.65427.13961894484371823.822933b6-3572-42b4-91a2-71f49dfadc13.cdee3350-b839-44cc-a264-0e259c1b4d13",
+   "https://store-images.s-microsoft.com/image/apps.27546.13961894484371823.822933b6-3572-42b4-91a2-71f49dfadc13.d34f5092-09c4-4560-8767-e8c2f28e4edf",
+   "https://store-images.s-microsoft.com/image/apps.28620.13961894484371823.822933b6-3572-42b4-91a2-71f49dfadc13.72155cb4-033b-4287-ab64-c1fd7d3b990e",
+   "https://store-images.s-microsoft.com/image/apps.45504.13961894484371823.822933b6-3572-42b4-91a2-71f49dfadc13.a8233bdf-f311-423d-bb16-a30abbd59233",
+   "https://store-images.s-microsoft.com/image/apps.21194.13961894484371823.822933b6-3572-42b4-91a2-71f49dfadc13.b09b89b7-3d27-4647-b558-a6edf8484552",
+   "https://store-images.s-microsoft.com/image/apps.40372.13961894484371823.822933b6-3572-42b4-91a2-71f49dfadc13.9093ccc6-e05b-4fc8-8912-14d25dbcb579"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 10581970944,
+  "read": true
+ },
  "9N3VNL013JRF": {
   "description": "Gladio Mori é um jogo de luta baseado em física que redefine a arena de gladiadores. Seja jogando sozinho ou desafiando outros jogadores em batalhas multiplayer, você empunhará armas afiadíssimas e desencadeará golpes únicos em combates brutais e táticos. Cada decisão, cada golpe e cada passo contam enquanto você abre seu caminho rumo à vitória",
   "publisher": "Bonus Stage Publishing",
@@ -1512,10 +1529,10 @@
   "publisher": "CAPCOM CO., LTD.",
   "screenshots": [
    "https://store-images.s-microsoft.com/image/apps.426.71880157815410720.768ba6e5-793f-45af-8f98-a14bc261e1c1.5c6c2ea3-c283-4473-b640-c06f5c271f8a",
-   "https://store-images.s-microsoft.com/image/apps.57493.71880157815410720.768ba6e5-793f-45af-8f98-a14bc261e1c1.47276e64-291d-4ca2-93ca-6e368605e09c",
    "https://store-images.s-microsoft.com/image/apps.8005.71880157815410720.768ba6e5-793f-45af-8f98-a14bc261e1c1.c2fbf7f1-d4f0-4d31-9ad7-ef730134317b",
    "https://store-images.s-microsoft.com/image/apps.12946.71880157815410720.768ba6e5-793f-45af-8f98-a14bc261e1c1.97c595c6-3315-4707-8185-221817387bb5",
-   "https://store-images.s-microsoft.com/image/apps.27312.71880157815410720.768ba6e5-793f-45af-8f98-a14bc261e1c1.04966e96-8731-4647-9871-f80fd3ec2198"
+   "https://store-images.s-microsoft.com/image/apps.27312.71880157815410720.768ba6e5-793f-45af-8f98-a14bc261e1c1.04966e96-8731-4647-9871-f80fd3ec2198",
+   "https://store-images.s-microsoft.com/image/apps.57493.71880157815410720.768ba6e5-793f-45af-8f98-a14bc261e1c1.47276e64-291d-4ca2-93ca-6e368605e09c"
   ],
   "features": [
    "4K Ultra HD",

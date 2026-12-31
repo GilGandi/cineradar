@@ -1091,12 +1091,12 @@
   "description": "Este pacote inclui:\n\nUsed Cars Simulator - No Used Cars Simulator, você vai consertar carros, colocá-los à venda, expandir seu negócio em um velho galpão, dirigir por uma cidade abandonada, beber cerveja e explorar o deserto com um detector de metais.\n\nO Weed Supermarket Simulator é um simulador de loja descontraído onde cultivas erva, desenvolves novas variedades, defines preços e manténs as prateleiras abastecidas. Expande o teu negócio e otimiza-o para obter o máximo lucro. Gere os funcionários, gere o inventário e transforma a tua loja num negócio de alto rendimento.",
   "publisher": "PlayWay S.A.",
   "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.36514.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.55cc3845-069b-4032-bf74-3a5093e47cc2",
-   "https://store-images.s-microsoft.com/image/apps.2875.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.26f126f2-37f5-4738-8864-94aabe288a2c",
-   "https://store-images.s-microsoft.com/image/apps.35123.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.f794b259-a9a7-4e2d-b84e-151ba681fb89",
-   "https://store-images.s-microsoft.com/image/apps.35305.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.af34444f-225f-4e47-b139-ca149c1b66e1",
-   "https://store-images.s-microsoft.com/image/apps.4465.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.2fa47c41-2183-40f8-b310-58a9216e0783",
-   "https://store-images.s-microsoft.com/image/apps.18504.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.718c306d-e34b-443e-81dd-a19733a1ac8f"
+   "https://store-images.s-microsoft.com/image/apps.18504.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.718c306d-e34b-443e-81dd-a19733a1ac8f",
+   "https://store-images.s-microsoft.com/image/apps.33429.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.7110600a-6065-4a6a-9761-f016a4172365",
+   "https://store-images.s-microsoft.com/image/apps.15503.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.a458f74b-4ca9-405c-9f6e-828568a34fa2",
+   "https://store-images.s-microsoft.com/image/apps.22685.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.7aaa7c85-5da8-491e-b76c-8804dff4e779",
+   "https://store-images.s-microsoft.com/image/apps.36682.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.2dbb0503-b581-4362-90ad-c4865385d30f",
+   "https://store-images.s-microsoft.com/image/apps.36514.14176592621242370.d15614ef-46de-4d90-b934-2fba2e7c3658.55cc3845-069b-4032-bf74-3a5093e47cc2"
   ],
   "size": 10110763008,
   "read": true
@@ -1237,6 +1237,27 @@
    "Xbox Play Anywhere"
   ],
   "size": 9629880320,
+  "read": true
+ },
+ "9PJ9G8K8DR95": {
+  "description": "Swarm Me é um jogo de sobrevivência com visão superior, onde os jogadores enfrentam hordas de inimigos atraindo-os para armadilhas, perigos e elementos do cenário, dependendo de movimentação, uso de itens e posicionamento.\n\nSwarm Me se inspira nas fases finais de Kino der Toten em Call of Duty: Black Ops, onde a saúde dos inimigos aumenta significativamente e a sobrevivência depende inteiramente de movimentação, posicionamento e gerenciamento de armadilhas. O projeto busca recriar o pânico controlado dessas fases finais, onde os zumbis são numerosos, as armas se tornam ineficazes e apenas o uso criterioso de armadilhas, manipulação de multidões e o uso de um número limitado de ferramentas poderosas podem garantir a sobrevivência do jogador.\n\nEm vez de recriar um jogo de tiro, Swarm Me destila essa tensão final em um sistema autossuficiente onde o dano direto é opcional. Os inimigos são projetados para sobrecarregar o jogador, não para serem eliminados rapidamente, forçando-o a pensar estrategicamente e taticamente. Ao longo do tempo, o jogo foi enriquecido com diversos modos, itens utilizáveis, chefes e armas opcionais, mantendo sua filosofia central: sobrevivência através do controle, não do poder de fogo.",
+  "publisher": "EpiXR Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.26212.14215838620868232.68b50e3f-27ec-47d2-ba9f-0c9664184d60.d7263955-064f-455e-8164-963030a3ab58",
+   "https://store-images.s-microsoft.com/image/apps.34106.14215838620868232.68b50e3f-27ec-47d2-ba9f-0c9664184d60.e4692423-c43f-4686-b522-0b60b2b31ad6",
+   "https://store-images.s-microsoft.com/image/apps.60186.14215838620868232.68b50e3f-27ec-47d2-ba9f-0c9664184d60.fb802ca2-f74c-4a67-a985-0bcabdbcf5a9",
+   "https://store-images.s-microsoft.com/image/apps.44630.14215838620868232.68b50e3f-27ec-47d2-ba9f-0c9664184d60.2c30e6c7-0740-4354-b2b6-338dac8b9ae5",
+   "https://store-images.s-microsoft.com/image/apps.35155.14215838620868232.68b50e3f-27ec-47d2-ba9f-0c9664184d60.3c2cdf58-992a-4529-b84a-f9c9ea4c5d11",
+   "https://store-images.s-microsoft.com/image/apps.23603.14215838620868232.68b50e3f-27ec-47d2-ba9f-0c9664184d60.195ff70b-67e8-4206-9045-8c41126f1f96"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "60fps+",
+   "120fps",
+   "Otimizado para o Xbox Series X|S"
+  ],
+  "size": 2720972800,
   "read": true
  },
  "9PJD2KMX7TZ6": {
