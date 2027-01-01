@@ -23,9 +23,9 @@
    "https://store-images.s-microsoft.com/image/apps.47704.14526188916505277.cfbb0aed-3c74-48c4-90e7-6ce3be5a3ef1.1d37908f-91be-4770-815a-922df09a3fe3",
    "https://store-images.s-microsoft.com/image/apps.14387.14526188916505277.cfbb0aed-3c74-48c4-90e7-6ce3be5a3ef1.aea7f14c-e49b-437e-87e7-332c252b3fa0",
    "https://store-images.s-microsoft.com/image/apps.24330.14526188916505277.cfbb0aed-3c74-48c4-90e7-6ce3be5a3ef1.b5ef50ff-e0c5-4c0f-89b2-48856f9f219e",
+   "https://store-images.s-microsoft.com/image/apps.40772.14526188916505277.cfbb0aed-3c74-48c4-90e7-6ce3be5a3ef1.adc1b6e4-0b67-4c77-862d-cf155b00b502",
    "https://store-images.s-microsoft.com/image/apps.15404.13861838618789979.6c49f6f9-f978-476c-ba95-8038c43bcb40.c817a35f-a1e8-4738-a695-166b22b7656b",
-   "https://store-images.s-microsoft.com/image/apps.8297.13861838618789979.6c49f6f9-f978-476c-ba95-8038c43bcb40.4952472b-49c7-48d1-bb4c-277f99a5e404",
-   "https://store-images.s-microsoft.com/image/apps.25328.13861838618789979.6c49f6f9-f978-476c-ba95-8038c43bcb40.de621c6e-944f-4641-b47e-bf7f2e5a1adf"
+   "https://store-images.s-microsoft.com/image/apps.8297.13861838618789979.6c49f6f9-f978-476c-ba95-8038c43bcb40.4952472b-49c7-48d1-bb4c-277f99a5e404"
   ],
   "features": [
    "4K Ultra HD",
@@ -666,24 +666,6 @@
   "size": 8803700736,
   "read": true
  },
- "9NG4X9B9N6SR": {
-  "description": "Thomas e Martha decidem se mudar para Mjolkebo, uma pacata vila no interior. Tudo parece bem até que um dia Thomas acorda e faz uma descoberta horrível: Martha se foi.\n\nNext of Kin é um emocionante jogo cinematográfico 2D que segue os esforços de Thomas para encontrar sua esposa perdida, Martha.\n\nPrincipais recursos:\n* Uma história emocionante que trata de assuntos leves e sérios\n* Uma trilha sonora original que aprimora o ritmo da história\n* Inspirado em jogos de aventura clássicos com uma mistura de estética de RPG de 16 bits\n* Encontre pistas, resolva quebra-cabeças e descubra a verdade sobre o desaparecimento de Martha\n* Projetado para ser uma experiência curta e agradável",
-  "publisher": "Spelkväll Games",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.47264.13581756073555336.edeb6638-d2f1-49a4-809e-96bdac61021c.5250ee9e-db94-4df6-83f3-d956a729900a",
-   "https://store-images.s-microsoft.com/image/apps.292.13581756073555336.edeb6638-d2f1-49a4-809e-96bdac61021c.f2cb0e7d-983e-4b17-b047-063f762a14a3",
-   "https://store-images.s-microsoft.com/image/apps.27347.13581756073555336.edeb6638-d2f1-49a4-809e-96bdac61021c.8a11b7a9-22af-46cc-a7da-d13305b209d9",
-   "https://store-images.s-microsoft.com/image/apps.20551.13581756073555336.edeb6638-d2f1-49a4-809e-96bdac61021c.046ffba1-0c43-4865-9c90-dd1fda93cb7a",
-   "https://store-images.s-microsoft.com/image/apps.835.13581756073555336.edeb6638-d2f1-49a4-809e-96bdac61021c.405b8323-0b3c-46c6-a9e7-519672890f4f",
-   "https://store-images.s-microsoft.com/image/apps.61349.13581756073555336.edeb6638-d2f1-49a4-809e-96bdac61021c.2b596269-ce67-4f70-9e65-001b027e2d7e"
-  ],
-  "features": [
-   "Um jogador",
-   "Otimizado para o Xbox Series X|S"
-  ],
-  "size": 1045565440,
-  "read": true
- },
  "9NGD5TGPJ3T2": {
   "description": "Encontre seu caminho em Train Sim World 7 com a UK Regional Edition! Apresentando o tráfego de passageiros e de carga a noroeste de Leeds com a Airedale & Wharfedale Network, que inclui os trens Northern Class 331, LNER Class 801 e DB Class 66, além do Northern Class 333 adicional!",
   "publisher": "Dovetail Games",
@@ -762,6 +744,23 @@
    "Um jogador"
   ],
   "size": 11452092416,
+  "read": true
+ },
+ "9NJ4V7LK8S0W": {
+  "description": "Explora um mundo de enigmas de objetos escondidos inspirados no dadaísmo.\n\nEmbarca numa viagem dadaísta e desvenda os mistérios da natureza e da tecnologia ao longo de 36 níveis cativantes.\n«Gallery of Things: Reveries» é um jogo de objetos escondidos único, profundamente influenciado pelo dadaísmo, o movimento artístico excêntrico e provocador.\nCada um dos 36 níveis foi meticulosamente concebido para ser um desafio visual e intelectual.\nVais mergulhar em montagens que misturam o surreal com o familiar e que te convidam a refletir mais profundamente sobre a relação entre o ser humano, a natureza e a tecnologia.\n\nEste jogo é muito mais do que um simples desafio de procura.\nÉ uma viagem artística que cativa a mente e toca a alma.",
+  "publisher": "Ocean Media",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.39437.13683208005911212.023c05f5-c463-47c4-8aea-3d430f95fb8d.0487e86c-a49f-4039-995a-bd6417acc2f4",
+   "https://store-images.s-microsoft.com/image/apps.40784.13683208005911212.023c05f5-c463-47c4-8aea-3d430f95fb8d.229d395c-4f95-4396-8823-b1529b17bbe1",
+   "https://store-images.s-microsoft.com/image/apps.30443.13683208005911212.023c05f5-c463-47c4-8aea-3d430f95fb8d.940f78ad-0f08-43ef-acd9-916a09654325",
+   "https://store-images.s-microsoft.com/image/apps.9041.13683208005911212.023c05f5-c463-47c4-8aea-3d430f95fb8d.b3b501cf-6bcd-4d0d-ab06-f66e9c907c02",
+   "https://store-images.s-microsoft.com/image/apps.33770.13683208005911212.023c05f5-c463-47c4-8aea-3d430f95fb8d.f22c24c7-d9da-429e-b1ae-3e284b1bf15f",
+   "https://store-images.s-microsoft.com/image/apps.43651.13683208005911212.023c05f5-c463-47c4-8aea-3d430f95fb8d.2a29bf1c-3c84-498d-899e-f0ab598ee267"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 2115629056,
   "read": true
  },
  "9NJCJM1C4ZBZ": {
@@ -980,6 +979,28 @@
    "Tela compartilhada/dividida"
   ],
   "size": 67366178816,
+  "read": true
+ },
+ "9NVR6HDTQZT9": {
+  "description": "O GreedFall Gold Edition é a forma mais completa de descobrires o RPG aclamado pela crítica, e inclui o jogo de base e a expansão The de Vespe Conspiracy. Explore uma ilha remota cheia de magia e riquezas, segredos perdidos e criaturas fantásticas.\r\n\r\nForja o destino deste novo mundo fazendo amizades ou traindo companheiros e fações inteiras. Com diplomacia, dissimulação e força, torna-te parte de um mundo vivo e em evolução, e influencia o seu destino e dá forma à tua história.\r\n\r\n• Envolve-te numa complexa experiência de RPG – cumpre missões e objetivos de diversas formas: combate, diplomacia, dissimulação ou furtividade.\r\n• Liberdade total de progressão de personagem – joga como género masculino ou feminino, personalize a tua aparência e escolhe livremente aptidões, feitiços e habilidades.\r\n• Mergulha num misterioso mundo de magia – parte numa viagem incrível e descobre segredos antigos protegidos por seres sobrenaturais, manifestações da magia da ilha.\r\n\r\nForja o teu próprio destino com resolução 4K, gráficos altamente melhorados, carregamento rápido e 60 FPS em modo desempenho!",
+  "publisher": "Focus Entertainment",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.20396.14393432588899436.8181ee37-07d7-4497-86d8-9131771cceb4.e5e8204f-5cba-4bc8-a147-6fb750669f4d",
+   "https://store-images.s-microsoft.com/image/apps.52113.14393432588899436.8181ee37-07d7-4497-86d8-9131771cceb4.8f547e5a-28fe-4bad-b766-f36aa266afc9",
+   "https://store-images.s-microsoft.com/image/apps.11423.14393432588899436.8181ee37-07d7-4497-86d8-9131771cceb4.1309d8e3-3680-4484-aa72-6a80717d7687",
+   "https://store-images.s-microsoft.com/image/apps.12528.14393432588899436.8181ee37-07d7-4497-86d8-9131771cceb4.c32ce48b-0d9d-48ba-a163-a8141edaaeb2",
+   "https://store-images.s-microsoft.com/image/apps.63877.14393432588899436.8181ee37-07d7-4497-86d8-9131771cceb4.b063b3cd-dc3f-4394-851a-c6125fb702b6",
+   "https://store-images.s-microsoft.com/image/apps.3798.14393432588899436.8181ee37-07d7-4497-86d8-9131771cceb4.e146b1c6-4afe-44bb-8302-539a75cb55f9"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "HDR10",
+   "Um jogador",
+   "60fps+",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 21794009088,
   "read": true
  },
  "9NW6JK0ZC9J6": {
@@ -1743,23 +1764,6 @@
   "size": 3480260608,
   "read": true
  },
- "BPGSNT88MPR0": {
-  "description": "Descubra os jogos da Artifex Mundi com esta excelente seleção de temas diversos! Percorra florestas mágicas repletas de ruínas enfeitiçadas, mistérios e animais encantados. Descubra o reino oculto do demônio Boruta e outras criaturas famosas da mitologia eslava. Aventure-se no mundo perverso no outro lado do espelho do parque de diversões e salve uma jovem de um destino terrível.",
-  "publisher": "Artifex Mundi",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.10093.68517505725907273.6cdcec55-1287-4407-af92-a1160f1be62a.20c99291-61ea-4874-b56c-d5fb0549c4bd",
-   "https://store-images.s-microsoft.com/image/apps.19689.68517505725907273.6cdcec55-1287-4407-af92-a1160f1be62a.1ac7b41f-bbc2-49eb-8d43-8033696888c3",
-   "https://store-images.s-microsoft.com/image/apps.3466.68517505725907273.6cdcec55-1287-4407-af92-a1160f1be62a.335ea34b-38d7-4901-80b7-4e41588685b5",
-   "https://store-images.s-microsoft.com/image/apps.7159.68517505725907273.6cdcec55-1287-4407-af92-a1160f1be62a.b66fba22-14e0-4681-a296-beaefa4af548",
-   "https://store-images.s-microsoft.com/image/apps.11037.68517505725907273.6cdcec55-1287-4407-af92-a1160f1be62a.213aa019-3b3e-41b4-a540-26ebe2c7bade",
-   "https://store-images.s-microsoft.com/image/apps.35728.68517505725907273.6cdcec55-1287-4407-af92-a1160f1be62a.5190a95a-ad75-47c9-a49a-e5f613d8b370"
-  ],
-  "features": [
-   "Um jogador"
-  ],
-  "size": 1662914560,
-  "read": true
- },
  "BPX57N768756": {
   "description": "A versão Jogos sob Demanda oferece suporte aos idiomas inglês, francês, italiano, alemão, espanhol. Baixe o manual deste jogo localizando-o em http://marketplace.xbox.com e selecionando \"Ver Manual do Jogo\".Além do limite da civilização há uma ilha misteriosa que foi tomada pela violência e pelo sofrimento. Enquanto viaja com seus amigos, você é sequestrado brutalmente. Agora, você precisa revelar os segredos perversos da ilha e de seus habitantes dementes para conseguir sobreviver. Sozinho e isolado, onde nada é o que parece ser, você precisa encontrar um jeito de revidar e fugir dessa ilha insana. Os recursos multiplayer e online não estão mais disponíveis para este produto.",
   "publisher": "Ubisoft",
@@ -1946,6 +1950,23 @@
    "https://store-images.s-microsoft.com/image/apps.28572.65514775774164697.93aba639-de28-44f8-9500-809a22ecc733.e2a21c85-1b6f-477b-8450-ec85fd1dcdc3"
   ],
   "size": 3145891840,
+  "read": true
+ },
+ "C2T1SFV91Q3R": {
+  "description": "Os mutantes e monstros desencadeiam uma carnificina neste futebol americano excitante do estilo arcade. A Mutant Football League é a acção multiplayer on-line cheia de fúria, estratégia profunda e incrível humor.\r\n\r\nAs competições são realizadas nas arenas fantásticas repletas de armadilhas e perigos mortais. Os jogadores podem vencer apenas arrecadando o maior número possível de pontos ou matando e neutralizando so seus adversários. Nisto lhes ajudarão Truques Sujos exclusivos para cada uma das equipas, tratando-se, em particular, de \"Suborno do árbitro\" que faz com que o árbitro altere a decisão no seu favor, ou \"Gigante\"  que transforma o jogador numa gigantesca máquina da morte esmagando tudo em seu caminho. Ao começar o jogo, você descubrirá logo que a única coisa garantida é que nunca manterá os seus ossos íntegros. \r\n\r\nMutant Football League é o jogo de nova geração, sucessor espiritual do Futebol americano do estilo arcade que tira inspiração de tais jogos como NFL Blitz e Mutant League Football. O Digital Dreams Mutant Football League é um jogo profundamente estratégico com os ossos a estalar,  murros a quebrar dentes e humor negro pesado e cruel. E, certo, com sangue... mares de sangue.\r\n\r\nPrincipais particularidades do Mutant Football League:\r\n – O multiplayer para dois jogadores on-line ou para quatro jogadores localmente proporciona a possibilidade de desafiarem um ao outro ou unirem-se para eliminar o adversário \r\n – Participam no jogo 18 equipas integradas por esqueletos sanguinários, robots armados,  extraterrestres bélicos, humanos mutantes e orcos monstruosos.\r\n – Comentários inesqueciveis de Tim Kitzrow – famoso comentarista da NBA e NFL.\r\n – Faça uso de Truques Sujos para subornar o árbitro ou  lançar uma bomba. Pegue a espingarda ou motoserra e, no ponto crucial do jogo, corte cruelmente em pedaços o seu adversário que nada suspeita.\r\n – 18 arenas exclusivas e únicas repletas de minas, armadilhas, fossas de fogo, valas com toxinas e serras de disco ou seja, de tudo aquilo que é preciso para um show perfeito.\r\n – Jogue craques da Mutant Football League – Wham Neutron, Bomb Shady, Ghoulio Bones e outros quem  domina a liga graças à enorme variedade de homicídios e ao comportamento furioso e selvagem.\r\n – Diferentes regimes do jogo, tais como: jogo rápido, treino, eliminatórias. Ou tenta sobreviver no campeonato e desfrutar glória do vencedor da taça – THE MAYHEM BOWL!\r\n – Use o máximo da possibilidade de dar cabo do seu adversário após o apito final por meio de murros, derrubadas e pancadas fraturando costelas.\r\n – Corpos a explodir, mortes comicamente terríveis e respingos de sangue \r\n\r\nMutant Football League é o jogo paródia que NÃO é licenciado pela NFL nem pela NFLPA.\r\n\r\nTodos os direitos reservados 2018 Digital Dreams Entertainment LLC",
+  "publisher": "Digital Dreams Entertainment Inc.",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.24974.66183681047185334.ba4fc3e4-f4e1-4970-91e6-431d782756cb.8ad63185-9d3e-4103-af1e-ad864b690d73",
+   "https://store-images.s-microsoft.com/image/apps.54847.66183681047185334.ba4fc3e4-f4e1-4970-91e6-431d782756cb.d49d2ed3-f43d-44a9-9bbe-d2905a87b7cf",
+   "https://store-images.s-microsoft.com/image/apps.18510.66183681047185334.ba4fc3e4-f4e1-4970-91e6-431d782756cb.925d2352-20b8-4b71-8975-d16929c5fc1c",
+   "https://store-images.s-microsoft.com/image/apps.10915.66183681047185334.ba4fc3e4-f4e1-4970-91e6-431d782756cb.8f726250-e5cf-4da0-a031-8f6b5bcd2bdc",
+   "https://store-images.s-microsoft.com/image/apps.30566.66183681047185334.ba4fc3e4-f4e1-4970-91e6-431d782756cb.f3638e58-6df4-4aba-8d8d-39638e7e1206"
+  ],
+  "features": [
+   "Multijogadores locais do Xbox (2-4)",
+   "Multijogador online (2-2)"
+  ],
+  "size": 6931574784,
   "read": true
  },
  "C40860J5R2MP": {

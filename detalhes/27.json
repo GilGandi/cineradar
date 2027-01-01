@@ -313,21 +313,6 @@
   "size": 25120550912,
   "read": true
  },
- "9N7D38VPJSG8": {
-  "description": "Checkmate survivor é um jogo top-down shooter automático onde você controla o Rei em um tabuleiro de xadrez onde todas as outras peças se revoltam contra a tirania do Rei. Sua missão é derrotar as peças inimigas, como peões, cavalos, torres e rainhas, utilizando upgrades de armas e movimentação, gerenciamento de build e posicionamento para enfrentar os inimigos. Cada peça inimiga possui padrões de movimento e ataque distintos, desafiando o jogador a usar tática e rapidez para sobreviver e avançar.",
-  "publisher": "RainForest Game Studio",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.21897.14335752963577677.da9d0c3d-fe27-440e-b1fa-537e348f8167.f4ecc112-0baf-4cc0-9c28-dfe3a232e7bc",
-   "https://store-images.s-microsoft.com/image/apps.42878.14335752963577677.da9d0c3d-fe27-440e-b1fa-537e348f8167.da481f85-36a2-4b70-a0e4-329993f976d8",
-   "https://store-images.s-microsoft.com/image/apps.1267.14335752963577677.da9d0c3d-fe27-440e-b1fa-537e348f8167.efc63207-15da-47ee-9c1c-b2d6663f3720",
-   "https://store-images.s-microsoft.com/image/apps.19145.14335752963577677.da9d0c3d-fe27-440e-b1fa-537e348f8167.daf196f6-6046-4cb4-b644-3bae4a350b79"
-  ],
-  "features": [
-   "Um jogador"
-  ],
-  "size": 384786432,
-  "read": true
- },
  "9N7J4DKK7V15": {
   "description": "Premium Deluxe Edition\nExplore o mundo com a nossa maior frota de aviões Premium Deluxe Edition e leve a simulação a novas alturas em sua carreira de aviador com o Microsoft Flight Simulator 2024. A Premium Deluxe Edition inclui tudo que você encontra na Standard Edition, mais 25 aeronaves e 10 aeroportos internacionais criados a mão.\n\nVoe com propósito\n·       Inicie sua carreira na aviação em qualquer lugar do mundo. Obtenha experiência, desenvolva sua reputação e complete certificações para obter acesso a atividades de aviação autênticas, de evacuações médicas, operações de frete remoto, combate aéreo, busca e resgate e muito mais ao longo da sua jornada para se tornar um piloto de transporte de passageiros de linha aérea. Inicie uma aventura de aviação verdadeiramente global com missões praticamente ilimitadas em todo o mundo.\n·       Compita contra outros pilotos no novo modo Liga de Desafios ou aprimore suas habilidades com diversas Atividades, de empolgantes Corridas de Rali e Aterrizagens Precisas a desafios de Baixa Altitude e muito mais. Voe em alta velocidade nas icônicas Red Bull Air Races e nas lendárias Reno Air Races, incluindo os novos percursos de Roswell.\n·       Seja um Fotógrafo Global e viaje pelo nosso lindo planeta para capturar estonteantes vistas naturais, visitar pontos famosos e registrar essas aventuras com fotos em seu caderno de viagens. Desafios fotográficos únicos testam sua criatividade juntamente com suas habilidades de pilotagem enquanto você se esforça para capturar o momento perfeito.\n\nSimulação avançada\n·       O sistema de física avançada permite mais de 10.000 superfícies de corpo rígido que possibilitam a simulação de qualquer formato de aeronave. A física de corpo maleável oferece suporte a tecidos, cordas, balões e muito mais. A manipulação aprimorada de solo e água aumentam ainda mais o realismo.\n·       Novos sistemas de aeronave altamente precisos, que incluem sistemas elétricos, pneumáticos, de combustível e hidráulico, sistemas de passageiro e payload, e aviônica semelhante ao Universal UNS-1 FMS e ao Honeywell Primus Epic 2. Inspeções pré-decolagem e checklists agregam à imersão.\n·       Planeje seus voos com um inovador planejador de voo que oferece suporte a camadas de mapa IFR e CFR, gráficos IFR, planejamento de rota, planejamento de combustível e payload, planejamento de perfil vertical e planejamento de ETOPS. Ele também oferece informações sobre aeroportos, incluindo dados climáticos e NOTAMS, estando disponível de forma nativa no simulador, em dispositivos móveis ou navegadores da web para planejamento de voos fora do simulador.\n\nExplore nosso gêmeo digital visualmente estonteante\n·       Explore nossa mais detalhada recriação do planeta Terra vista até então. Mapas de elevação digitais aprimorados, mais de 500 cidades com TIN (redes triangulares irregulares) e mais de 100.000 quilômetros quadrados de fotogrametria de paisagem possibilitam experiências estonteantes no gêmeo digital. Mais de 150 aeroportos, 2.000 aeroportos de planadores, 10.000 heliportos, 2.000 pontos de interesse e 900 plataformas de petróleo foram cuidadosamente criados enquanto um sistema de procedimento gera todos os 40.000 aeroportos, 80.000 heliportos, 1,5 bilhões de edifícios e quase 3 trilhões de árvores do nosso planeta.\n·       Pouse em qualquer lugar e, pela primeira vez no Microsoft Flight Simulator, saia da sua aeronave para explorar 27 biomas altamente detalhados, com centenas de espécies de vegetação e detalhes dinamicamente criados, incluindo grama, pedras e flores – tudo influenciado por mudanças de estação. O novo sistema de iluminação fotométrica renderiza o mundo com ainda mais precisão do que nunca, e recursos climáticos avançados como novos tipos de nuvem, auroras e outros fenômenos climáticos produzem experiências atmosféricas inovadoras e atraentes. \n·       O mundo ganha vida com uma ampla gama de animais silvestres terrestres em seus habitats naturais e animais de fazenda andando livremente em seus espaços por todo o mundo. Os oceanos e as vias fluviais estão repletos de tráfego marítimo global, de grandes navios-tanque e cargueiros a trawlers, rebocadores e muito mais. Uma representação amplamente diversa e regionalmente precisa da humanidade dá vida aos aeroportos, aeronaves e cabines de passageiros do mundo. O tráfego aéreo aprimorado do mundo real preenche os céus e as pistas dos aeroportos com centenas de modelos de aviões altamente precisos e dezenas de uniformes oficialmente licenciados.",
   "publisher": "Xbox Game Studios",
@@ -482,6 +467,23 @@
    "Otimizado para o Xbox Series X|S"
   ],
   "size": 37580963840,
+  "read": true
+ },
+ "9NFN8LV9SZQQ": {
+  "description": "Decifre o código para revelar a citação neste quebra-cabeça de criptograma clássico.\r\nDescriptografe as cifras para encontrar 180 mensagens engraçadas e inspiradoras.",
+  "publisher": "Lightwood Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.17533.13591373018869449.f3c18693-374c-4f07-b369-166be605e76c.c3d8e986-0ba5-411e-955c-a318a6e31608",
+   "https://store-images.s-microsoft.com/image/apps.46001.13591373018869449.f3c18693-374c-4f07-b369-166be605e76c.5a4c63d3-8905-4e21-8aae-9bd06b15d5e9",
+   "https://store-images.s-microsoft.com/image/apps.49312.13591373018869449.f3c18693-374c-4f07-b369-166be605e76c.e7f8561b-10f9-493d-9c1b-9659e428388e"
+  ],
+  "features": [
+   "4K Ultra HD",
+   "Um jogador",
+   "Otimizado para o Xbox Series X|S",
+   "Entrega inteligente"
+  ],
+  "size": 375754752,
   "read": true
  },
  "9NG6VZHN5GQL": {
@@ -860,6 +862,23 @@
   "size": 802734080,
   "read": true
  },
+ "9NXDR9SSKTJ4": {
+  "description": "What really happened at Varney Lake?\r\n1954. During the long, hot summer, Jimmy, Doug and Christine are spending their fourth vacation together at Varney Lake. Teenage crushes, pranks and card tricks, long days of adventure, a pipe dream of saving the local drive-in from demolition; they’re kids, coming of age.\r\n\r\nUntil they find the Vampire.\r\n\r\n1981. Lou Hill, paranormal investigator, has a lead on a mind-blowing case. Will he be able to convince the now 40-something Christine and Jimmy to tell him the truth about that Summer? Do they even know themselves?\r\n\r\nAnd what really happened to Doug?\r\n\r\nThe follow-up to Mothmen 1966\r\nVarney Lake is the second of the Pixel Pulps; a new series of interactive adventures created by novelist Nico Saraintaris and artist Fernando Martinez Ruppel. Pixel Pulps tell gripping stories inspired by mid-20th century pulp fiction and illustrated by 80s home computer-inspired graphics. The Pixel Pulps Collection comprises three games: Mothmen 1966, Varney Lake, and Bahnsen Knights.",
+  "publisher": "Chorus Worldwide Games",
+  "screenshots": [
+   "https://store-images.s-microsoft.com/image/apps.57099.14427194738162023.6e791d39-de26-4986-a128-1da96012d080.a3426e5d-6d45-4ef7-b218-b8976a44adb5",
+   "https://store-images.s-microsoft.com/image/apps.52385.14427194738162023.6e791d39-de26-4986-a128-1da96012d080.88e561e1-8e2b-4dc9-b3ac-83a98dd76df0",
+   "https://store-images.s-microsoft.com/image/apps.48785.14427194738162023.6e791d39-de26-4986-a128-1da96012d080.cf5bd4c7-e53a-4634-ab51-8547bdc1f579",
+   "https://store-images.s-microsoft.com/image/apps.34566.14427194738162023.6e791d39-de26-4986-a128-1da96012d080.e00f349d-bf32-4ad0-b215-573d9ce6fd0d",
+   "https://store-images.s-microsoft.com/image/apps.13561.14427194738162023.6e791d39-de26-4986-a128-1da96012d080.6b7b3336-86ba-4e9f-9fdb-c27f1ef23f1c",
+   "https://store-images.s-microsoft.com/image/apps.64212.14427194738162023.6e791d39-de26-4986-a128-1da96012d080.4048fcbf-399d-4ad2-b300-d9f6e5b877e7"
+  ],
+  "features": [
+   "Um jogador"
+  ],
+  "size": 495951872,
+  "read": true
+ },
  "9P0073G9FW5Z": {
   "description": "Faça parkour em um mundo pós-apocalíptico brutalista com gameplay responsivo, e encare arenas de combates de maneira continua. Você deve usar todas as suas habilidades e agilidade para encontrar seu caminho nesse local desolado.\n\nJogue com uma garota chamada 'P', e use tudo que estiver a sua disposição para escapar de armadilhas mortais. Corra, escale, deslize, agache, corra na parede, faça acrobacias e até mesmo use sua motosserra para atravessar distancias impossíveis.\n\nMÁQUINAS PESADAS\nDe pequenas máquinas de construção autônomas, para caminhões basculantes massivos, sobreviva esse ambiente hostil onde tudo está tentando te matar. Quem vai ganhar? Uma garota sonolenta, ou um exercito de máquinas corrompidas?\n\nAtaque primeiro, ou morra. Um simples erro pode custar a sua vida no duelo entre metais. Muito grande para destruir com um golpe? Suba em chefes e fatie-os em pedaços, tornando máquinas colossais em pó.\n\nMEGAESTRUTURA\nNem tudo pode ser resolvido com uma motosserra. Sozinho com uma lanterna, você é impotente contra a atmosfera esmagadora da estrutura. Corra pela escuridão em corredores infinitos e atravesse locais liminares.\n\nSendo insignificante comparado com a escala desse local amaldiçoado, você deve encarar seus medos e completar o trabalho. Mas você é capaz de lutar contra sua megalofobia?\n\nSLICE OF LIFE\nEntre, elimine todas as máquinas, caia fora. Esse era o trabalho. Mas ao chegar numa megaestrutura abandonada, P descobre uma máquina terrível, e logo descobre que isso não vai ser um trabalho rotineiro.\n\nJunte-se com um drone esfera defeituoso, e embarque na vida rotineira de um \"Slicer\". Equipada com nada mais do que uma motosserra, ela deve destruir esse local., não importa o que aconteça.\n\nCARACTERÍSTICAS\n- Gameplay acrobático flu'ido. Escale, corra e deslize ao redor do mundo.\n- Combate brutal. Você morre facilmente, mas mata facilmente.\n- Escale máquinas pesadas colossais em Boss Fights épicos.\n- Atravesse espaços liminares, e faça parkour em paisagens brutalistas.\n- Aventura atmosférica e minimalista recheado de desafios.\n- História 'Slice of life' sobre uma moça fazendo um trabalho de rotina numa megaestrutura.\n- Visuais lindos pixelizados com low-poly moderno.\n- Solucione problemas com objetos orientados à física.\n- Trilha DnB/Jungle espetacular feita por Pizza Hotline.",
   "publisher": "Top Hat Studios, Inc.",
@@ -919,25 +938,6 @@
    "Entrega inteligente"
   ],
   "size": 14600204288,
-  "read": true
- },
- "9P1K2M7CCWF5": {
-  "description": "Quando os estudantes Graff e Ott são convidados a celebrar o “Natal Untail”, uma versão distorcida da antiga tradição de Atlasia, eles descobrirão que, mesmo em um mundo decadente, os maiores tesouros são os valores de compartilhar e da amizade.\n\nEsta edição “Special” adiciona interatividade por meio de escolhas e consequências, feita exclusivamente para consoles.\n\n- Visual novel de 2 horas, perfeita para ler com crianças\n- Conheça personagens animados e vibrantes do universo BROK\n- Modo de reprodução automática ou leia no seu próprio ritmo\n- Suas escolhas podem levar a surpresas divertidas… ou travessuras!\n- Conquistas para desbloquear\n- Texto em português.\n\nParte do universo BROK the InvestiGator, este prelúdio apresenta os personagens principais e pode ser jogado de forma independente.",
-  "publisher": "COWCAT",
-  "screenshots": [
-   "https://store-images.s-microsoft.com/image/apps.60148.14506125066902600.e2a10ddb-667a-4ecc-96dd-492946265f82.1f7ed6f2-62c6-4fb2-854b-8799b3337af0",
-   "https://store-images.s-microsoft.com/image/apps.31645.14506125066902600.e2a10ddb-667a-4ecc-96dd-492946265f82.2e65d814-fe62-4d2c-b08e-e2c77cb61135",
-   "https://store-images.s-microsoft.com/image/apps.23578.14506125066902600.e2a10ddb-667a-4ecc-96dd-492946265f82.7df3adf4-48c1-4c49-8e65-3b10f7ba7741",
-   "https://store-images.s-microsoft.com/image/apps.4396.14506125066902600.e2a10ddb-667a-4ecc-96dd-492946265f82.9c896f47-1243-40fe-a49a-608f012271d4",
-   "https://store-images.s-microsoft.com/image/apps.44341.14506125066902600.e2a10ddb-667a-4ecc-96dd-492946265f82.4f0a090c-5061-4e0f-b7d4-432f541ef118",
-   "https://store-images.s-microsoft.com/image/apps.38940.14506125066902600.e2a10ddb-667a-4ecc-96dd-492946265f82.190cbe75-a1c7-43b9-aecb-63330e15c816"
-  ],
-  "features": [
-   "Um jogador",
-   "60fps+",
-   "Xbox Play Anywhere"
-  ],
-  "size": 626937856,
   "read": true
  },
  "9P1Q29V9SPW4": {
